@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import GuestNavbar from '../../components/GuestNavbar';
 import CustomerFooter from '../../components/CustomerFooter';
-import Logo from '../../components/Logo';
 import '../../styles/customer-landing.css';
 
 const FEATURES = [
@@ -96,10 +95,42 @@ const HOW_IT_WORKS = [
 ];
 
 const POPULAR_TEES = [
-  { id: 1, name: 'AeroFit Running Tee', price: 249000, category: 'Essentials', badge: 'NEW', badgeClass: 'new' },
-  { id: 2, name: 'CoolDry Run Tee', price: 389000, category: 'Performance', badge: 'BESTSELLER', badgeClass: 'bestseller' },
-  { id: 3, name: 'Pace Lite Tee', price: 279000, category: 'Race Day', badge: 'LIMITED', badgeClass: 'limited' },
-  { id: 4, name: 'Race Day Tee', price: 159000, category: 'Trail', badge: null, badgeClass: '' },
+  {
+    id: 1,
+    name: 'AeroFit Running Tee',
+    price: 249000,
+    sizes: 'Sizes: S · M · L · XL',
+    badge: 'NEW',
+    badgeClass: 'new',
+    mediaVariant: '',
+  },
+  {
+    id: 2,
+    name: 'CoolDry Run Tee',
+    price: 389000,
+    sizes: 'Sizes: M · L · XL',
+    badge: 'PRE-LOVED',
+    badgeClass: 'preloved',
+    mediaVariant: 'variant-neutral',
+  },
+  {
+    id: 3,
+    name: 'Pace Lite Tee',
+    price: 279000,
+    sizes: 'Sizes: S · M · L',
+    badge: 'LIMITED',
+    badgeClass: 'limited',
+    mediaVariant: '',
+  },
+  {
+    id: 4,
+    name: 'Race Day Tee',
+    price: 159000,
+    sizes: 'Sizes: S · M · L · XL',
+    badge: null,
+    badgeClass: '',
+    mediaVariant: 'variant-neutral',
+  },
 ];
 
 const FAQ_ITEMS = [
@@ -125,12 +156,32 @@ const FAQ_ITEMS = [
   },
 ];
 
-function TshirtOutline({ size = 140, strokeWidth = 1.2 }) {
+function TshirtOutline({ size = 140, strokeWidth = 1.1 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth}>
       <path
         d="M8.5 4.5C9.3 5.7 10.6 6.3 12 6.3C13.4 6.3 14.7 5.7 15.5 4.5L20 6.8L18.3 10.8L16 9.8V19.2C16 19.64 15.64 20 15.2 20H8.8C8.36 20 8 19.64 8 19.2V9.8L5.7 10.8L4 6.8L8.5 4.5Z"
         strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function TshirtSilhouette({ size = 86 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+      <path d="M21.5 11C23.6 14.1 27.4 16 32 16C36.6 16 40.4 14.1 42.5 11L54.5 16.8C55.6 17.3 56.1 18.6 55.6 19.7L51.3 29.2C50.8 30.3 49.5 30.8 48.4 30.3L43 28V50.5C43 52.4 41.4 54 39.5 54H24.5C22.6 54 21 52.4 21 50.5V28L15.6 30.3C14.5 30.8 13.2 30.3 12.7 29.2L8.4 19.7C7.9 18.6 8.4 17.3 9.5 16.8L21.5 11Z" />
+    </svg>
+  );
+}
+
+function RerunDartMark() {
+  return (
+    <svg width="46" height="28" viewBox="0 0 36 24" fill="none" aria-hidden="true">
+      <line x1="2" y1="21.5" x2="19.5" y2="13.2" stroke="var(--color-primary-navy)" strokeWidth="1.25" strokeLinecap="round" />
+      <path
+        d="M34 5.5L12.5 12.2C15.5 12.6 17.8 13 19.5 13.2C19.3 15.2 18.6 17.7 17.4 20.4C23.5 16.8 29.2 11.7 34 5.5Z"
+        fill="var(--color-primary-navy)"
       />
     </svg>
   );
@@ -148,15 +199,16 @@ export default function LandingGuest() {
       <section className="hero-split">
         <div className="hero-left">
           <div className="hero-left-inner">
-            <span className="hero-eyebrow">Running Apparel &middot; Made to Move</span>
+            <span className="hero-eyebrow">Running T-Shirts &middot; Built to Move</span>
             <h1 className="hero-title">Tees made for every kilometer.</h1>
             <p className="hero-desc">
-              Engineered running tees in breathable, quick-dry fabrics built for daily miles, tempo sessions, and race day efforts.
+              Re-Run is an online store for lightweight, breathable short-sleeve running T-shirts.
+              Create an account to browse the collection, pay securely, and track every order.
             </p>
 
             <div className="hero-cta-row">
               <Link to="/register" className="hero-btn-primary">
-                Create an Account
+                Create Account
               </Link>
               <Link to="/login" className="hero-btn-secondary">
                 Login
@@ -168,19 +220,19 @@ export default function LandingGuest() {
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="var(--color-royal-blue)" strokeWidth="2">
                   <path d="M3.5 8.5L6.5 11.5L12.5 4.5" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-                <span>Quick-dry fabrics</span>
+                <span>Free to join</span>
               </span>
               <span className="hero-trust-item">
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="var(--color-royal-blue)" strokeWidth="2">
                   <path d="M3.5 8.5L6.5 11.5L12.5 4.5" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-                <span>Flatlock anti-chafe seams</span>
+                <span>QRIS, VA &amp; e-wallet</span>
               </span>
               <span className="hero-trust-item">
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="var(--color-royal-blue)" strokeWidth="2">
                   <path d="M3.5 8.5L6.5 11.5L12.5 4.5" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-                <span>Fast nationwide delivery</span>
+                <span>Track every order</span>
               </span>
             </div>
           </div>
@@ -188,13 +240,13 @@ export default function LandingGuest() {
 
         <div className="hero-right-visual" aria-hidden="true">
           <span className="hero-floating-tee top-right">
-            <TshirtOutline size={74} strokeWidth={1.3} />
+            <TshirtOutline size={96} strokeWidth={1.1} />
           </span>
           <div className="hero-glow-ring">
-            <TshirtOutline size={160} strokeWidth={1.15} />
+            <TshirtOutline size={235} strokeWidth={1.05} />
           </div>
           <span className="hero-floating-tee bottom-left">
-            <TshirtOutline size={64} strokeWidth={1.3} />
+            <TshirtOutline size={88} strokeWidth={1.1} />
           </span>
         </div>
       </section>
@@ -206,7 +258,8 @@ export default function LandingGuest() {
             <div className="about-brand-card" aria-hidden="true">
               <div className="about-brand-ring">
                 <div className="about-logo-circle">
-                  <Logo variant="dark" />
+                  <RerunDartMark />
+                  <span className="about-logo-text">RERUN</span>
                 </div>
               </div>
             </div>
@@ -321,32 +374,25 @@ export default function LandingGuest() {
                   }
                 }}
               >
-                <div className="guest-prod-media">
+                <div className={`guest-prod-media ${tee.mediaVariant}`}>
                   {tee.badge && (
-                    <span className={`guest-prod-badge ${tee.badgeClass}`}>{tee.badge}</span>
-                  )}
-
-                  <button
-                    type="button"
-                    className="guest-prod-wish-btn"
-                    title="Log in to save to wishlist"
-                    aria-label={`Save ${tee.name} to wishlist`}
+                    <span className={`guest-prod-badge ${tee.badgeClass}`}>{tee.badge}</span> )}  <button type="button" className="guest-prod-wish-btn" title="Log in to save to wishlist" aria-label={`Save ${tee.name} to wishlist`}
                     onClick={(e) => {
                       e.stopPropagation();
                       navigate('/login');
                     }}
                   >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
                       <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
                     </svg>
                   </button>
 
-                  <TshirtOutline size={78} strokeWidth={1.35} />
+                  <TshirtSilhouette size={86} />
                 </div>
 
                 <div className="guest-prod-name">{tee.name}</div>
                 <div className="guest-prod-price">Rp {tee.price.toLocaleString('id-ID')}</div>
-                <div className="guest-prod-cat">{tee.category}</div>
+                <div className="guest-prod-sizes">{tee.sizes}</div>
               </div>
             ))}
           </div>
