@@ -30,7 +30,7 @@
   text-align: center;
 }
 
-/* Guest Navbar (Diam di atas, tidak ikut scroll ke bawah) */
+/* Navbar (Diam di atas, tidak ikut scroll ke bawah) */
 .cust-navbar {
   position: relative;
   background-color: var(--color-white);
@@ -137,6 +137,192 @@
 
 .cust-btn-register-pill:hover {
   background-color: var(--color-royal-blue-hover);
+}
+
+/* Logged-in Customer Navbar Additions */
+.cnav-left-cluster {
+  display: flex;
+  align-items: center;
+  gap: 48px;
+}
+
+.cnav-right-cluster {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cnav-search-form {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.cnav-search-icon {
+  position: absolute;
+  left: 13px;
+  color: var(--color-text-secondary);
+  display: inline-flex;
+  pointer-events: none;
+}
+
+.cnav-search-input {
+  width: 230px;
+  height: 36px;
+  padding: 0 14px 0 36px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border-gray);
+  background-color: #F4F6F9;
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  color: var(--color-text-dark);
+  outline: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease, width 0.2s ease;
+}
+
+.cnav-search-input::placeholder {
+  color: var(--color-text-secondary);
+}
+
+.cnav-search-input:focus {
+  background-color: var(--color-white);
+  border-color: var(--color-royal-blue);
+}
+
+.cnav-icon-btn {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background-color: transparent;
+  color: var(--color-dark-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.cnav-icon-btn:hover {
+  background-color: #F4F6F9;
+  color: var(--color-royal-blue);
+}
+
+.cnav-dot-badge {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background-color: var(--color-royal-blue);
+  color: var(--color-white);
+  font-size: 9.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cnav-account-wrap {
+  position: relative;
+}
+
+.cnav-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 210px;
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border-gray);
+  border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(15, 34, 58, 0.12);
+  padding: 6px;
+  z-index: 60;
+}
+
+.cnav-dropdown-header {
+  padding: 8px 10px 10px;
+  border-bottom: 1px solid var(--color-border-gray);
+  margin-bottom: 4px;
+}
+
+.cnav-dropdown-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-primary-navy);
+}
+
+.cnav-dropdown-email {
+  font-size: 11.5px;
+  color: var(--color-text-secondary);
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cnav-dropdown-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: none;
+  background: none;
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--color-text-dark);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.cnav-dropdown-item:hover {
+  background-color: #F4F6F9;
+}
+
+.cnav-dropdown-item.danger {
+  color: var(--color-danger);
+  margin-top: 2px;
+  border-top: 1px solid var(--color-border-gray);
+  border-radius: 0 0 8px 8px;
+}
+
+.cnav-cart-pill {
+  height: 36px;
+  padding: 0 12px 0 14px;
+  border-radius: 999px;
+  background-color: var(--color-dark-navy);
+  color: var(--color-white);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: background-color 0.15s ease;
+}
+
+.cnav-cart-pill:hover {
+  background-color: var(--color-primary-navy);
+}
+
+.cnav-cart-count {
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background-color: var(--color-white);
+  color: var(--color-dark-navy);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* Section 1: Hero Split */
@@ -272,10 +458,18 @@
   flex-shrink: 0;
 }
 
+.hero-glow-ring.solid-tee {
+  color: rgba(255, 255, 255, 0.14);
+}
+
 .hero-floating-tee {
   position: absolute;
   color: rgba(255, 255, 255, 0.16);
   pointer-events: none;
+}
+
+.hero-floating-tee.solid-tee {
+  color: rgba(255, 255, 255, 0.11);
 }
 
 .hero-floating-tee.top-right {
@@ -425,6 +619,27 @@
   flex-shrink: 0;
 }
 
+.home-story-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 20px;
+  margin-top: 24px;
+  border-radius: 8px;
+  border: 1.5px solid var(--color-primary-navy);
+  background-color: var(--color-white);
+  color: var(--color-primary-navy);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.home-story-btn:hover {
+  background-color: #EDF2F8;
+}
+
 /* Section 3: Features Grid (3x2) */
 .features-grid {
   display: grid;
@@ -513,9 +728,34 @@
   color: var(--color-text-secondary);
 }
 
-/* Section 5: Popular Right Now (4 Product Cards - Sesuai Figma Product Grid.jpg) */
+/* Section 5: Product Grid & Section Headers */
 .popular-header {
   margin-bottom: 28px;
+}
+
+.home-sec-header-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.home-view-all-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-royal-blue);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.15s ease;
+}
+
+.home-view-all-link:hover {
+  color: var(--color-royal-blue-hover);
+  text-decoration: underline;
 }
 
 .popular-grid {
@@ -606,6 +846,10 @@
 .guest-prod-wish-btn:hover {
   color: var(--color-danger);
   transform: scale(1.06);
+}
+
+.guest-prod-wish-btn.is-active {
+  color: var(--color-danger);
 }
 
 .guest-prod-name {
@@ -936,6 +1180,9 @@
 
 /* Responsive */
 @media (max-width: 960px) {
+  .cnav-search-input {
+    width: 170px;
+  }
   .hero-split,
   .about-grid {
     grid-template-columns: 1fr;
@@ -963,7 +1210,8 @@
 }
 
 @media (max-width: 640px) {
-  .cust-nav-links {
+  .cust-nav-links,
+  .cnav-search-form {
     display: none;
   }
   .hero-title {
