@@ -14,7 +14,10 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'phone', 'password', 'role', 'google_id'])]
+#[Fillable([
+    'name', 'email', 'phone', 'password', 'role', 'google_id',
+    'favorite_size', 'address', 'city', 'postal_code',
+])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -34,10 +37,16 @@ class User extends Authenticatable
         ];
     }
 
-    /** Produk yang di-wishlist user: $user->wishlist()->toggle($productId) */
-    public function wishlist(): BelongsToMany
+    /** Produk yang di-wishlist user: $user->wishlists()->toggle($productId) */
+    public function wishlists(): BelongsToMany
     {
         return $this->belongsToMany(Product::class, 'wishlists')->withTimestamps();
+    }
+
+    /** Alias nama lama, supaya kode rekan yang sudah memakai wishlist() tidak rusak. */
+    public function wishlist(): BelongsToMany
+    {
+        return $this->wishlists();
     }
 
     /** Satu user punya satu keranjang. */

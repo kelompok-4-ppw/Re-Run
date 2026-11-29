@@ -12,6 +12,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('product_id')->constrained('products')->cascadeOnDelete();
             $table->string('size', 20);                                   // S, M, L, XL, dst.
+            $table->string('sku', 50)->nullable()->unique();             // kode barang (boleh kosong, tapi tidak boleh kembar)
             $table->unsignedInteger('stock')->default(0);                 // unsigned = tidak bisa minus
             $table->unsignedInteger('low_stock_threshold')->default(5);   // batas "Low Stock" di halaman Inventory
             $table->timestamps();

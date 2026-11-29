@@ -7,7 +7,7 @@ use Illuminate\Database\Seeder;
 /**
  * Pintu masuk seeder. Dijalankan oleh: php artisan migrate --seed
  * Urutan penting: kategori harus ada sebelum produk.
- * Fase 2 akan menambah skenario data uji (stok habis/menipis, promo kedaluwarsa).
+ * Skenario data uji (stok habis/menipis, promo kedaluwarsa) ada di ProductSeeder dan PromoSeeder.
  */
 class DatabaseSeeder extends Seeder
 {

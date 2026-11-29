@@ -8,16 +8,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Cart extends Model
 {
-    protected $fillable = ['user_id', 'promo_id'];
+    protected $fillable = ['user_id'];
 
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
-    }
-
-    public function promo(): BelongsTo
-    {
-        return $this->belongsTo(Promo::class);
     }
 
     public function items(): HasMany

@@ -13,9 +13,10 @@ class PromoSeeder extends Seeder
         Promo::updateOrCreate(
             ['code' => 'WELCOME10'],
             [
-                'discount_type'  => 'percent',
+                'discount_type'  => 'percentage',
                 'discount_value' => 10,
                 'min_purchase'   => 100000,
+                'is_active'      => true,
                 'expires_at'     => now()->addMonths(6),
             ]
         );
@@ -27,7 +28,20 @@ class PromoSeeder extends Seeder
                 'discount_type'  => 'fixed',
                 'discount_value' => 25000,
                 'min_purchase'   => 200000,
+                'is_active'      => true,
                 'expires_at'     => now()->addMonths(6),
+            ]
+        );
+
+        // Promo KEDALUWARSA: untuk menguji validasi "kode promo sudah tidak berlaku".
+        Promo::updateOrCreate(
+            ['code' => 'OLDPROMO'],
+            [
+                'discount_type'  => 'percentage',
+                'discount_value' => 15,
+                'min_purchase'   => 50000,
+                'is_active'      => true,
+                'expires_at'     => now()->subDays(7),
             ]
         );
     }

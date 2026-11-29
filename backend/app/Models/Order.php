@@ -5,21 +5,22 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Order extends Model
 {
     protected $fillable = [
         'user_id', 'order_number',
-        'customer_name', 'customer_email', 'customer_phone',
-        'shipping_address', 'city', 'postal_code',
-        'promo_code', 'subtotal', 'discount_amount', 'total',
+        'name', 'email', 'phone', 'address', 'city', 'postal_code', 'notes',
+        'promo_code', 'subtotal', 'discount_amount', 'shipping_cost', 'grand_total',
         'status', 'payment_method', 'payment_status',
     ];
 
     protected $casts = [
-        'subtotal'        => 'decimal:2',
-        'discount_amount' => 'decimal:2',
-        'total'           => 'decimal:2',
+        'subtotal'        => 'integer',
+        'discount_amount' => 'integer',
+        'shipping_cost'   => 'integer',
+        'grand_total'     => 'integer',
     ];
 
     /** Bisa null: pesanan dari guest checkout tidak punya user. */
@@ -37,5 +38,11 @@ class Order extends Model
     public function histories(): HasMany
     {
         return $this->hasMany(OrderHistory::class)->latest();
+    }
+
+    /** Data pembayaran Midtrans untuk pesanan ini. */
+    public function payment(): HasOne
+    {
+        return $this->hasOne(Payment::class);
     }
 }

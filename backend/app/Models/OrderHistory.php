@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class OrderHistory extends Model
 {
-    protected $fillable = ['order_id', 'status', 'note', 'changed_by'];
+    protected $fillable = ['order_id', 'status', 'payment_status', 'note', 'created_by'];
 
     public function order(): BelongsTo
     {
@@ -15,8 +15,8 @@ class OrderHistory extends Model
     }
 
     /** Admin yang mengubah status (null bila dicatat otomatis oleh sistem). */
-    public function changedBy(): BelongsTo
+    public function createdBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'changed_by');
+        return $this->belongsTo(User::class, 'created_by');
     }
 }

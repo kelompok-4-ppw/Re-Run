@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ProductVariant extends Model
 {
-    protected $fillable = ['product_id', 'size', 'stock', 'low_stock_threshold'];
+    protected $fillable = ['product_id', 'size', 'sku', 'stock', 'low_stock_threshold'];
 
     protected $casts = [
         'stock'               => 'integer',

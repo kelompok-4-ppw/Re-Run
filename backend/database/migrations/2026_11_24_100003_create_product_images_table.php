@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('product_images', function (Blueprint $table) {
             $table->id();
             $table->foreignId('product_id')->constrained('products')->cascadeOnDelete();
-            $table->string('path');                                  // lokasi file di Storage
+            $table->string('image_path');                            // lokasi file di Storage
             $table->boolean('is_primary')->default(false);           // foto utama produk
             $table->unsignedSmallInteger('sort_order')->default(0);  // urutan galeri (untuk promosi foto utama berikutnya)
             $table->timestamps();

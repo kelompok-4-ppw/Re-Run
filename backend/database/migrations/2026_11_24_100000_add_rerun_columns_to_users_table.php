@@ -25,6 +25,20 @@ return new class extends Migration
                 // diisi saat user login lewat Google (Socialite)
                 $table->string('google_id')->nullable()->unique()->after('role');
             }
+
+            // Data profil (halaman Profil customer), semuanya boleh kosong.
+            if (! Schema::hasColumn('users', 'favorite_size')) {
+                $table->string('favorite_size', 20)->nullable();
+            }
+            if (! Schema::hasColumn('users', 'address')) {
+                $table->text('address')->nullable();
+            }
+            if (! Schema::hasColumn('users', 'city')) {
+                $table->string('city', 100)->nullable();
+            }
+            if (! Schema::hasColumn('users', 'postal_code')) {
+                $table->string('postal_code', 10)->nullable();
+            }
         });
 
         // Akun yang dibuat lewat Google tidak punya password, jadi kolomnya boleh kosong.
@@ -37,7 +51,10 @@ return new class extends Migration
     {
         Schema::table('users', function (Blueprint $table) {
             $table->dropUnique(['google_id']);
-            $table->dropColumn(['phone', 'role', 'google_id']);
+            $table->dropColumn([
+                'phone', 'role', 'google_id',
+                'favorite_size', 'address', 'city', 'postal_code',
+            ]);
         });
     }
 };

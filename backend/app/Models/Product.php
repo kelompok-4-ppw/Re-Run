@@ -16,13 +16,15 @@ class Product extends Model
 
     // Kolom yang boleh diisi lewat Product::create([...]) / update([...]).
     protected $fillable = [
-        'category_id', 'name', 'slug', 'description', 'price',
-        'item_condition', 'is_limited', 'is_featured',
+        'category_id', 'name', 'slug', 'description', 'base_price',
+        'badge',                       // new | pre_loved | limited
+        'condition', 'material', 'fit',
+        'size_guide', 'care_instructions', 'shipping_return_info',
+        'is_featured',
     ];
 
     protected $casts = [
-        'price'       => 'decimal:2',
-        'is_limited'  => 'boolean',
+        'base_price'  => 'integer',    // Rupiah, bilangan bulat
         'is_featured' => 'boolean',
     ];
 

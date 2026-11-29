@@ -6,11 +6,15 @@ use Illuminate\Database\Eloquent\Model;
 
 class Promo extends Model
 {
-    protected $fillable = ['code', 'discount_type', 'discount_value', 'min_purchase', 'expires_at'];
+    protected $fillable = [
+        'code', 'discount_type', 'discount_value', 'min_purchase',
+        'is_active', 'expires_at',
+    ];
 
     protected $casts = [
-        'discount_value' => 'decimal:2',
-        'min_purchase'   => 'decimal:2',
+        'discount_value' => 'integer',   // 10 (percentage) atau Rupiah (fixed)
+        'min_purchase'   => 'integer',
+        'is_active'      => 'boolean',
         'expires_at'     => 'datetime',
     ];
 
@@ -18,5 +22,11 @@ class Promo extends Model
     public function isExpired(): bool
     {
         return $this->expires_at !== null && $this->expires_at->isPast();
+    }
+
+    /** true bila promo aktif dan belum kedaluwarsa. */
+    public function isUsable(): bool
+    {
+        return $this->is_active && ! $this->isExpired();
     }
 }

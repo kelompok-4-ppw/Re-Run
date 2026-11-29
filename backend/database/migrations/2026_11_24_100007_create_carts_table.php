@@ -10,10 +10,9 @@ return new class extends Migration
     {
         Schema::create('carts', function (Blueprint $table) {
             $table->id();
-            // unique() = setiap user hanya punya satu keranjang
+            // unique() = setiap user hanya punya satu keranjang.
+            // Kode promo tidak disimpan di keranjang: dikirim lewat payload promo_code saat checkout.
             $table->foreignId('user_id')->unique()->constrained('users')->cascadeOnDelete();
-            // promo yang sedang dipakai di keranjang (POST /api/cart/promo)
-            $table->foreignId('promo_id')->nullable()->constrained('promos')->nullOnDelete();
             $table->timestamps();
         });
     }
