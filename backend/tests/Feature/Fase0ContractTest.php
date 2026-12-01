@@ -3,12 +3,15 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class Fase0ContractTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_registers_all_38_api_routes(): void
     {
         $apiRoutes = collect(Route::getRoutes()->getRoutes())
@@ -22,13 +25,16 @@ class Fase0ContractTest extends TestCase
         $response = $this->get('/api/home');
 
         $response->assertOk()
-            ->assertJson([
-                'status' => true,
-                'message' => 'API Active',
+            ->assertJsonStructure([
+                'status',
+                'message',
                 'data' => [
-                    'service' => 'Re-Run API',
+                    'featured_products',
+                    'new_arrivals',
+                    'categories',
                 ],
-            ]);
+            ])
+            ->assertJsonPath('status', true);
     }
 
     public function test_unknown_api_endpoint_returns_404_json_without_accept_header(): void
