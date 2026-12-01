@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Models\ProductImage;
 use App\Models\ProductVariant;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -387,7 +388,52 @@ class ProductController extends Controller
     // DELETE /api/admin/products/images/{imageId}
     public function destroyImage(string $imageId): JsonResponse
     {
-        return $this->errorResponse('Endpoint belum diimplementasikan.', 501);
+        $image = ProductImage::find($imageId);
+
+        if (! $image) {
+            return $this->errorResponse('Gambar produk tidak ditemukan.', 404);
+        }
+
+        $productId = $image->product_id;
+        $wasPrimary = (bool) $image->is_primary;
+        $imagePath = $image->image_path;
+        $promotedImage = null;
+
+        DB::transaction(function () use ($image, $productId, $wasPrimary, &$promotedImage): void {
+            $image->delete();
+
+            if ($wasPrimary) {
+                $promotedImage = ProductImage::query()
+                    ->where('product_id', $productId)
+                    ->orderBy('sort_order')
+                    ->orderBy('id')
+                    ->first();
+
+                if ($promotedImage) {
+                    $promotedImage->update(['is_primary' => true]);
+                }
+            }
+        });
+
+        if ($imagePath && Storage::disk('public')->exists($imagePath)) {
+            Storage::disk('public')->delete($imagePath);
+        }
+
+        $remainingImages = ProductImage::query()
+            ->where('product_id', $productId)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        $remainingImages->each(function (ProductImage $item): void {
+            $item->setAttribute('image_url', Storage::disk('public')->url($item->image_path));
+        });
+
+        return $this->apiResponse([
+            'deleted_image_id' => (int) $imageId,
+            'promoted_primary_image_id' => $promotedImage?->id,
+            'images' => $remainingImages,
+        ], 'Gambar produk berhasil dihapus');
     }
 
     /**
