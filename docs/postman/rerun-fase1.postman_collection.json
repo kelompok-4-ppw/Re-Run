@@ -1,0 +1,1681 @@
+{
+  "info": {
+    "_postman_id": "82ecff54-44dc-4c3e-910d-fbebf98b59b2",
+    "name": "Re-Run API — Fase 1 (Auth, Profil & Katalog)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60358062",
+    "_collection_link": "https://go.postman.co/collection/60358062-82ecff54-44dc-4c3e-910d-fbebf98b59b2?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Modul 1 - Auth & Profil",
+      "item": [
+        {
+          "name": "1. [201 Created] Register Customer Valid",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"name\": \"Derry Customer\",\r\n  \"email\": \"derry.customer@rerun.test\",\r\n  \"password\": \"Password123!\",\r\n  \"password_confirmation\": \"Password123!\",\r\n  \"phone\": \"081234567890\",\r\n  \"terms_accepted\": true\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "register"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "1. [201 Created] Register Customer Valid",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"name\": \"Derry Customer\",\r\n  \"email\": \"derry.customer@rerun.test\",\r\n  \"password\": \"Password123!\",\r\n  \"password_confirmation\": \"Password123!\",\r\n  \"phone\": \"081234567890\",\r\n  \"terms_accepted\": true\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/register",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "register"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Server",
+                  "value": "nginx/1.31.10"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "X-Powered-By",
+                  "value": "PHP/8.3.37"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 01 Dec 2026 06:27:03 GMT"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Registrasi berhasil.\",\n  \"data\": {\n    \"user\": {\n      \"id\": 3,\n      \"name\": \"Derry Customer\",\n      \"email\": \"derry.customer@rerun.test\",\n      \"phone\": \"081234567890\",\n      \"role\": \"customer\"\n    },\n    \"token\": \"1|jW2Uva4LhPSt108ASU5AqnkWu8iNbVVzXdDu0n68bb1658ed\",\n    \"token_type\": \"Bearer\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "2. [422 Unprocessable] Register Gagal Validasi",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"name\": \"\",\r\n  \"email\": \"bukan-format-email\",\r\n  \"password\": \"123\",\r\n  \"terms_accepted\": false\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "register"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "2. [422 Unprocessable] Register Gagal Validasi",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"name\": \"\",\r\n  \"email\": \"bukan-format-email\",\r\n  \"password\": \"123\",\r\n  \"terms_accepted\": false\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/register",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "register"
+                  ]
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Server",
+                  "value": "nginx/1.31.10"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "X-Powered-By",
+                  "value": "PHP/8.3.37"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 01 Dec 2026 06:28:37 GMT"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": false,\n  \"message\": \"Validasi input gagal.\",\n  \"data\": null,\n  \"errors\": {\n    \"name\": [\n      \"The name field is required.\"\n    ],\n    \"email\": [\n      \"The email field must be a valid email address.\"\n    ],\n    \"password\": [\n      \"The password field must be at least 8 characters.\",\n      \"The password field confirmation does not match.\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "3. [200 OK] Login Customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.status && res.data && res.data.token) {",
+                  "    pm.environment.set(\"customer_token\", res.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"customer@rerun.test\",\r\n  \"password\": \"password123\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "login"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "3. [200 OK] Login Customer",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"email\": \"customer@rerun.test\",\r\n  \"password\": \"password123\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "login"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Server",
+                  "value": "nginx/1.31.10"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "X-Powered-By",
+                  "value": "PHP/8.3.37"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 01 Dec 2026 06:29:39 GMT"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Login berhasil.\",\n  \"data\": {\n    \"user\": {\n      \"id\": 2,\n      \"name\": \"Customer Demo\",\n      \"email\": \"customer@rerun.test\",\n      \"phone\": \"081200000002\",\n      \"role\": \"customer\"\n    },\n    \"token\": \"2|93vCBcfBldWt8NS5fERbnDCVmPEt7K5sQOKOuqbned600aa3\",\n    \"token_type\": \"Bearer\"\n  }\n}"
+            },
+            {
+              "name": "3. [200 OK] Login Customer Changed Password",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"email\": \"customer@rerun.test\",\r\n  \"password\": \"PasswordBaru123!\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "login"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Server",
+                  "value": "nginx/1.31.10"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "X-Powered-By",
+                  "value": "PHP/8.3.37"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 01 Dec 2026 07:04:26 GMT"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Login berhasil.\",\n  \"data\": {\n    \"user\": {\n      \"id\": 2,\n      \"name\": \"Customer Demo\",\n      \"email\": \"customer@rerun.test\",\n      \"phone\": \"081200000002\",\n      \"role\": \"customer\"\n    },\n    \"token\": \"4|CLdF1UAVr2GSQ6VmH9b5WnjK7aZXqVMh1bhUKR5I774ad08a\",\n    \"token_type\": \"Bearer\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "4. [200 OK] Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.status && res.data && res.data.token) {",
+                  "    pm.environment.set(\"admin_token\", res.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"admin@rerun.test\",\r\n  \"password\": \"password123\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "login"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "4. [200 OK] Login Admin",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"email\": \"admin@rerun.test\",\r\n  \"password\": \"password123\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "login"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Server",
+                  "value": "nginx/1.31.10"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "X-Powered-By",
+                  "value": "PHP/8.3.37"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 01 Dec 2026 06:30:44 GMT"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Login berhasil.\",\n  \"data\": {\n    \"user\": {\n      \"id\": 1,\n      \"name\": \"Admin Re-Run\",\n      \"email\": \"admin@rerun.test\",\n      \"phone\": \"081200000001\",\n      \"role\": \"admin\"\n    },\n    \"token\": \"3|XPvz25kzeJ2QFXqs35XLmkUqzcSnf1RgrfpYjoDe166ac59a\",\n    \"token_type\": \"Bearer\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "5. [200 OK] Get Profil Saya",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customer_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "me"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "5. [200 OK] Get Profil Saya",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/me",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "me"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Server",
+                  "value": "nginx/1.31.10"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "X-Powered-By",
+                  "value": "PHP/8.3.37"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 01 Dec 2026 13:45:15 GMT"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Data profil berhasil diambil.\",\n  \"data\": {\n    \"id\": 2,\n    \"name\": \"Customer Demo\",\n    \"email\": \"customer@rerun.test\",\n    \"phone\": \"081200000002\",\n    \"role\": \"customer\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "6. [200 OK] Update Profil Saya",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customer_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"name\": \"Alya Putri Updated\",\r\n  \"phone\": \"081298765432\",\r\n  \"favorite_size\": \"L\",\r\n  \"address\": \"Jl. Rawamangun Muka No. 1\",\r\n  \"city\": \"Jakarta Timur\",\r\n  \"postal_code\": \"13220\"\r\n} ",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "7. [200 OK] Logout Customer",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customer_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "logout"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "7. [200 OK] Logout Customer",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/logout",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "logout"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Server",
+                  "value": "nginx/1.31.10"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "X-Powered-By",
+                  "value": "PHP/8.3.37"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 01 Dec 2026 07:06:16 GMT"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Logout berhasil.\",\n  \"data\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "8. [200 OK] Forgot Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"customer@rerun.test\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/forgot-password",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "forgot-password"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "8. [200 OK] Forgot Password",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"email\": \"customer@rerun.test\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/forgot-password",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "forgot-password"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Server",
+                  "value": "nginx/1.31.10"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "X-Powered-By",
+                  "value": "PHP/8.3.37"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 01 Dec 2026 06:44:36 GMT"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Tautan dan token reset password telah dikirim ke email Anda.\",\n  \"data\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "9. [200 OK] Reset Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"token\": \"YUaZGiaHW8ITKx12KJVfQaGHRJ1kBR6q9P8VqTJhWOWn6n0fngkgD3fYAtmnPMSG\",\r\n  \"email\": \"customer@rerun.test\",\r\n  \"password\": \"PasswordBaru123!\",\r\n  \"password_confirmation\": \"PasswordBaru123!\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/reset-password",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reset-password"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "9. [200 OK] Reset Password",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"token\": \"YUaZGiaHW8ITKx12KJVfQaGHRJ1kBR6q9P8VqTJhWOWn6n0fngkgD3fYAtmnPMSG\",\r\n  \"email\": \"customer@rerun.test\",\r\n  \"password\": \"PasswordBaru123!\",\r\n  \"password_confirmation\": \"PasswordBaru123!\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/reset-password",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "reset-password"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Server",
+                  "value": "nginx/1.31.10"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "X-Powered-By",
+                  "value": "PHP/8.3.37"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 01 Dec 2026 06:55:44 GMT"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Password berhasil diperbarui. Silakan login kembali.\",\n  \"data\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "10. [200/302] Redirect Google OAuth",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/google",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "google"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "10. [200/302] Redirect Google OAuth",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/auth/google",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "google"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Server",
+                  "value": "nginx/1.31.10"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "X-Powered-By",
+                  "value": "PHP/8.3.37"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 01 Dec 2026 12:57:12 GMT"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": true,\n  \"message\": \"URL autentikasi Google berhasil dibuat.\",\n  \"data\": {\n    \"redirect_url\": \"https://accounts.google.com/o/oauth2/auth?client_id=dummy-client-id.apps.googleusercontent.com&redirect_uri=http%3A%2F%2Flocalhost%3A8000%2Fapi%2Fauth%2Fgoogle%2Fcallback&scope=openid+profile+email&response_type=code\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "11. [401 Unauthorized] Google Callback Kode Tidak Valid",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"status\": false,\r\n  \"message\": \"Autentikasi Google gagal atau kode otorisasi tidak valid.\",\r\n  \"data\": null\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/google/callback?code=kode_palsu",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "google",
+                "callback"
+              ],
+              "query": [
+                {
+                  "key": "code",
+                  "value": "kode_palsu"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "11. [401 Unauthorized] Google Callback Kode Tidak Valid",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"status\": false,\r\n  \"message\": \"Autentikasi Google gagal atau kode otorisasi tidak valid.\",\r\n  \"data\": null\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/auth/google/callback?code=kode_palsu",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "google",
+                    "callback"
+                  ],
+                  "query": [
+                    {
+                      "key": "code",
+                      "value": "kode_palsu"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Server",
+                  "value": "nginx/1.31.10"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "X-Powered-By",
+                  "value": "PHP/8.3.37"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 01 Dec 2026 12:58:34 GMT"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": false,\n  \"message\": \"Autentikasi Google gagal atau kode otorisasi tidak valid.\",\n  \"data\": null\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Modul 2 - Katalog & Newsletter",
+      "item": [
+        {
+          "name": "1. [201 Created] Daftar Newsletter",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"derry.newsletter@rerun.test\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/newsletter",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "newsletter"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "1. [201 Created] Daftar Newsletter",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"email\": \"derry.newsletter@rerun.test\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/newsletter",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "newsletter"
+                  ]
+                }
+              },
+              "status": "Not Implemented",
+              "code": 501,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Server",
+                  "value": "nginx/1.31.10"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "X-Powered-By",
+                  "value": "PHP/8.3.37"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 01 Dec 2026 13:51:19 GMT"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": false,\n  \"message\": \"Endpoint belum diimplementasikan.\",\n  \"data\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "2. [200 OK] Get Halaman Home",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/home",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "home"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "2. [200 OK] Get Halaman Home",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/home",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "home"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Server",
+                  "value": "nginx/1.31.10"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "X-Powered-By",
+                  "value": "PHP/8.3.37"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 01 Dec 2026 13:52:59 GMT"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Data halaman utama berhasil diambil\",\n  \"data\": {\n    \"featured_products\": [\n      {\n        \"id\": 8,\n        \"category_id\": 4,\n        \"name\": \"Utility Cargo Pants\",\n        \"slug\": \"utility-cargo-pants\",\n        \"description\": \"Relaxed cargo pants with six pockets.\",\n        \"base_price\": 259000,\n        \"badge\": \"new\",\n        \"condition\": \"Brand new\",\n        \"material\": \"Cotton twill\",\n        \"fit\": \"Relaxed fit\",\n        \"size_guide\": \"S: lebar dada 50 cm | M: 53 cm | L: 56 cm | XL: 59 cm. Toleransi ukuran 1-2 cm.\",\n        \"care_instructions\": \"Cuci dengan air dingin, balik pakaian sebelum dicuci, jangan diperas, jemur di tempat teduh.\",\n        \"shipping_return_info\": \"Dikirim dalam 1-2 hari kerja. Tukar ukuran maksimal 7 hari setelah barang diterima (barang belum dipakai).\",\n        \"is_featured\": true,\n        \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n        \"updated_at\": \"2026-12-01T13:42:07.000000Z\",\n        \"deleted_at\": null,\n        \"is_available\": true,\n        \"total_stock\": 25,\n        \"is_wishlisted\": false,\n        \"category\": {\n          \"id\": 4,\n          \"name\": \"Pants\",\n          \"slug\": \"pants\"\n        },\n        \"primary_image\": {\n          \"id\": 15,\n          \"product_id\": 8,\n          \"image_path\": \"products/utility-cargo-pants-1.jpg\",\n          \"is_primary\": true,\n          \"sort_order\": 0,\n          \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n        },\n        \"variants\": [\n          {\n            \"id\": 29,\n            \"product_id\": 8,\n            \"size\": \"S\",\n            \"sku\": \"RR-008-S\",\n            \"stock\": 5,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n          },\n          {\n            \"id\": 30,\n            \"product_id\": 8,\n            \"size\": \"M\",\n            \"sku\": \"RR-008-M\",\n            \"stock\": 8,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n          },\n          {\n            \"id\": 31,\n            \"product_id\": 8,\n            \"size\": \"L\",\n            \"sku\": \"RR-008-L\",\n            \"stock\": 8,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n          },\n          {\n            \"id\": 32,\n            \"product_id\": 8,\n            \"size\": \"XL\",\n            \"sku\": \"RR-008-XL\",\n            \"stock\": 4,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n          }\n        ]\n      },\n      {\n        \"id\": 4,\n        \"category_id\": 2,\n        \"name\": \"Linen Button-Up Shirt\",\n        \"slug\": \"linen-button-up-shirt\",\n        \"description\": \"Breathable linen shirt for hot days.\",\n        \"base_price\": 179000,\n        \"badge\": \"new\",\n        \"condition\": \"Brand new\",\n        \"material\": \"Linen\",\n        \"fit\": \"Relaxed fit\",\n        \"size_guide\": \"S: lebar dada 50 cm | M: 53 cm | L: 56 cm | XL: 59 cm. Toleransi ukuran 1-2 cm.\",\n        \"care_instructions\": \"Cuci dengan air dingin, balik pakaian sebelum dicuci, jangan diperas, jemur di tempat teduh.\",\n        \"shipping_return_info\": \"Dikirim dalam 1-2 hari kerja. Tukar ukuran maksimal 7 hari setelah barang diterima (barang belum dipakai).\",\n        \"is_featured\": true,\n        \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n        \"updated_at\": \"2026-12-01T13:42:06.000000Z\",\n        \"deleted_at\": null,\n        \"is_available\": true,\n        \"total_stock\": 21,\n        \"is_wishlisted\": false,\n        \"category\": {\n          \"id\": 2,\n          \"name\": \"Shirts\",\n          \"slug\": \"shirts\"\n        },\n        \"primary_image\": {\n          \"id\": 7,\n          \"product_id\": 4,\n          \"image_path\": \"products/linen-button-up-shirt-1.jpg\",\n          \"is_primary\": true,\n          \"sort_order\": 0,\n          \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n        },\n        \"variants\": [\n          {\n            \"id\": 13,\n            \"product_id\": 4,\n            \"size\": \"S\",\n            \"sku\": \"RR-004-S\",\n            \"stock\": 4,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n          },\n          {\n            \"id\": 14,\n            \"product_id\": 4,\n            \"size\": \"M\",\n            \"sku\": \"RR-004-M\",\n            \"stock\": 7,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n          },\n          {\n            \"id\": 15,\n            \"product_id\": 4,\n            \"size\": \"L\",\n            \"sku\": \"RR-004-L\",\n            \"stock\": 7,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n          },\n          {\n            \"id\": 16,\n            \"product_id\": 4,\n            \"size\": \"XL\",\n            \"sku\": \"RR-004-XL\",\n            \"stock\": 3,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n          }\n        ]\n      },\n      {\n        \"id\": 5,\n        \"category_id\": 3,\n        \"name\": \"Denim Trucker Jacket\",\n        \"slug\": \"denim-trucker-jacket\",\n        \"description\": \"One-of-a-kind washed denim jacket.\",\n        \"base_price\": 349000,\n        \"badge\": \"limited\",\n        \"condition\": \"Preloved, 9/10\",\n        \"material\": \"Denim\",\n        \"fit\": \"Regular fit\",\n        \"size_guide\": \"S: lebar dada 50 cm | M: 53 cm | L: 56 cm | XL: 59 cm. Toleransi ukuran 1-2 cm.\",\n        \"care_instructions\": \"Cuci dengan air dingin, balik pakaian sebelum dicuci, jangan diperas, jemur di tempat teduh.\",\n        \"shipping_return_info\": \"Dikirim dalam 1-2 hari kerja. Tukar ukuran maksimal 7 hari setelah barang diterima (barang belum dipakai).\",\n        \"is_featured\": true,\n        \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n        \"updated_at\": \"2026-12-01T13:42:06.000000Z\",\n        \"deleted_at\": null,\n        \"is_available\": true,\n        \"total_stock\": 8,\n        \"is_wishlisted\": false,\n        \"category\": {\n          \"id\": 3,\n          \"name\": \"Jackets\",\n          \"slug\": \"jackets\"\n        },\n        \"primary_image\": {\n          \"id\": 9,\n          \"product_id\": 5,\n          \"image_path\": \"products/denim-trucker-jacket-1.jpg\",\n          \"is_primary\": true,\n          \"sort_order\": 0,\n          \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n        },\n        \"variants\": [\n          {\n            \"id\": 17,\n            \"product_id\": 5,\n            \"size\": \"S\",\n            \"sku\": \"RR-005-S\",\n            \"stock\": 2,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n          },\n          {\n            \"id\": 18,\n            \"product_id\": 5,\n            \"size\": \"M\",\n            \"sku\": \"RR-005-M\",\n            \"stock\": 3,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n          },\n          {\n            \"id\": 19,\n            \"product_id\": 5,\n            \"size\": \"L\",\n            \"sku\": \"RR-005-L\",\n            \"stock\": 3,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n          },\n          {\n            \"id\": 20,\n            \"product_id\": 5,\n            \"size\": \"XL\",\n            \"sku\": \"RR-005-XL\",\n            \"stock\": 0,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n          }\n        ]\n      },\n      {\n        \"id\": 1,\n        \"category_id\": 1,\n        \"name\": \"Vintage Band Tee\",\n        \"slug\": \"vintage-band-tee\",\n        \"description\": \"Soft washed cotton tee with a faded band print.\",\n        \"base_price\": 85000,\n        \"badge\": \"pre_loved\",\n        \"condition\": \"Preloved, 9/10\",\n        \"material\": \"Cotton\",\n        \"fit\": \"Regular fit\",\n        \"size_guide\": \"S: lebar dada 50 cm | M: 53 cm | L: 56 cm | XL: 59 cm. Toleransi ukuran 1-2 cm.\",\n        \"care_instructions\": \"Cuci dengan air dingin, balik pakaian sebelum dicuci, jangan diperas, jemur di tempat teduh.\",\n        \"shipping_return_info\": \"Dikirim dalam 1-2 hari kerja. Tukar ukuran maksimal 7 hari setelah barang diterima (barang belum dipakai).\",\n        \"is_featured\": true,\n        \"created_at\": \"2026-12-01T13:42:05.000000Z\",\n        \"updated_at\": \"2026-12-01T13:42:05.000000Z\",\n        \"deleted_at\": null,\n        \"is_available\": true,\n        \"total_stock\": 22,\n        \"is_wishlisted\": false,\n        \"category\": {\n          \"id\": 1,\n          \"name\": \"T-Shirts\",\n          \"slug\": \"t-shirts\"\n        },\n        \"primary_image\": {\n          \"id\": 1,\n          \"product_id\": 1,\n          \"image_path\": \"products/vintage-band-tee-1.jpg\",\n          \"is_primary\": true,\n          \"sort_order\": 0,\n          \"created_at\": \"2026-12-01T13:42:05.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:05.000000Z\"\n        },\n        \"variants\": [\n          {\n            \"id\": 1,\n            \"product_id\": 1,\n            \"size\": \"S\",\n            \"sku\": \"RR-001-S\",\n            \"stock\": 5,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:05.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:05.000000Z\"\n          },\n          {\n            \"id\": 2,\n            \"product_id\": 1,\n            \"size\": \"M\",\n            \"sku\": \"RR-001-M\",\n            \"stock\": 8,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:05.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:05.000000Z\"\n          },\n          {\n            \"id\": 3,\n            \"product_id\": 1,\n            \"size\": \"L\",\n            \"sku\": \"RR-001-L\",\n            \"stock\": 6,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:05.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:05.000000Z\"\n          },\n          {\n            \"id\": 4,\n            \"product_id\": 1,\n            \"size\": \"XL\",\n            \"sku\": \"RR-001-XL\",\n            \"stock\": 3,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:05.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:05.000000Z\"\n          }\n        ]\n      },\n      {\n        \"id\": 2,\n        \"category_id\": 1,\n        \"name\": \"Oversized Graphic Tee\",\n        \"slug\": \"oversized-graphic-tee\",\n        \"description\": \"Boxy oversized fit with a bold front graphic.\",\n        \"base_price\": 99000,\n        \"badge\": \"new\",\n        \"condition\": \"Brand new\",\n        \"material\": \"Cotton combed\",\n        \"fit\": \"Oversized fit\",\n        \"size_guide\": \"S: lebar dada 50 cm | M: 53 cm | L: 56 cm | XL: 59 cm. Toleransi ukuran 1-2 cm.\",\n        \"care_instructions\": \"Cuci dengan air dingin, balik pakaian sebelum dicuci, jangan diperas, jemur di tempat teduh.\",\n        \"shipping_return_info\": \"Dikirim dalam 1-2 hari kerja. Tukar ukuran maksimal 7 hari setelah barang diterima (barang belum dipakai).\",\n        \"is_featured\": true,\n        \"created_at\": \"2026-12-01T13:42:05.000000Z\",\n        \"updated_at\": \"2026-12-01T13:42:05.000000Z\",\n        \"deleted_at\": null,\n        \"is_available\": true,\n        \"total_stock\": 30,\n        \"is_wishlisted\": false,\n        \"category\": {\n          \"id\": 1,\n          \"name\": \"T-Shirts\",\n          \"slug\": \"t-shirts\"\n        },\n        \"primary_image\": {\n          \"id\": 3,\n          \"product_id\": 2,\n          \"image_path\": \"products/oversized-graphic-tee-1.jpg\",\n          \"is_primary\": true,\n          \"sort_order\": 0,\n          \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n        },\n        \"variants\": [\n          {\n            \"id\": 5,\n            \"product_id\": 2,\n            \"size\": \"S\",\n            \"sku\": \"RR-002-S\",\n            \"stock\": 6,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:05.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:05.000000Z\"\n          },\n          {\n            \"id\": 6,\n            \"product_id\": 2,\n            \"size\": \"M\",\n            \"sku\": \"RR-002-M\",\n            \"stock\": 10,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:05.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:05.000000Z\"\n          },\n          {\n            \"id\": 7,\n            \"product_id\": 2,\n            \"size\": \"L\",\n            \"sku\": \"RR-002-L\",\n            \"stock\": 10,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:05.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:05.000000Z\"\n          },\n          {\n            \"id\": 8,\n            \"product_id\": 2,\n            \"size\": \"XL\",\n            \"sku\": \"RR-002-XL\",\n            \"stock\": 4,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n          }\n        ]\n      }\n    ],\n    \"new_arrivals\": [\n      {\n        \"id\": 10,\n        \"category_id\": 6,\n        \"name\": \"Canvas Tote Bag\",\n        \"slug\": \"canvas-tote-bag\",\n        \"description\": \"Sturdy canvas tote for everyday use.\",\n        \"base_price\": 79000,\n        \"badge\": null,\n        \"condition\": \"Brand new\",\n        \"material\": \"Canvas\",\n        \"fit\": \"One size\",\n        \"size_guide\": \"S: lebar dada 50 cm | M: 53 cm | L: 56 cm | XL: 59 cm. Toleransi ukuran 1-2 cm.\",\n        \"care_instructions\": \"Cuci dengan air dingin, balik pakaian sebelum dicuci, jangan diperas, jemur di tempat teduh.\",\n        \"shipping_return_info\": \"Dikirim dalam 1-2 hari kerja. Tukar ukuran maksimal 7 hari setelah barang diterima (barang belum dipakai).\",\n        \"is_featured\": false,\n        \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n        \"updated_at\": \"2026-12-01T13:42:07.000000Z\",\n        \"deleted_at\": null,\n        \"is_available\": true,\n        \"total_stock\": 20,\n        \"is_wishlisted\": false,\n        \"category\": {\n          \"id\": 6,\n          \"name\": \"Accessories\",\n          \"slug\": \"accessories\"\n        },\n        \"primary_image\": {\n          \"id\": 19,\n          \"product_id\": 10,\n          \"image_path\": \"products/canvas-tote-bag-1.jpg\",\n          \"is_primary\": true,\n          \"sort_order\": 0,\n          \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n        },\n        \"variants\": [\n          {\n            \"id\": 37,\n            \"product_id\": 10,\n            \"size\": \"All Size\",\n            \"sku\": \"RR-010-ALLSIZE\",\n            \"stock\": 20,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n          }\n        ]\n      },\n      {\n        \"id\": 9,\n        \"category_id\": 5,\n        \"name\": \"Floral Midi Dress\",\n        \"slug\": \"floral-midi-dress\",\n        \"description\": \"Lightweight midi dress with a floral print.\",\n        \"base_price\": 249000,\n        \"badge\": \"new\",\n        \"condition\": \"Brand new\",\n        \"material\": \"Viscose\",\n        \"fit\": \"A-line\",\n        \"size_guide\": \"S: lebar dada 50 cm | M: 53 cm | L: 56 cm | XL: 59 cm. Toleransi ukuran 1-2 cm.\",\n        \"care_instructions\": \"Cuci dengan air dingin, balik pakaian sebelum dicuci, jangan diperas, jemur di tempat teduh.\",\n        \"shipping_return_info\": \"Dikirim dalam 1-2 hari kerja. Tukar ukuran maksimal 7 hari setelah barang diterima (barang belum dipakai).\",\n        \"is_featured\": false,\n        \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n        \"updated_at\": \"2026-12-01T13:42:07.000000Z\",\n        \"deleted_at\": null,\n        \"is_available\": true,\n        \"total_stock\": 17,\n        \"is_wishlisted\": false,\n        \"category\": {\n          \"id\": 5,\n          \"name\": \"Dresses\",\n          \"slug\": \"dresses\"\n        },\n        \"primary_image\": {\n          \"id\": 17,\n          \"product_id\": 9,\n          \"image_path\": \"products/floral-midi-dress-1.jpg\",\n          \"is_primary\": true,\n          \"sort_order\": 0,\n          \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n        },\n        \"variants\": [\n          {\n            \"id\": 33,\n            \"product_id\": 9,\n            \"size\": \"S\",\n            \"sku\": \"RR-009-S\",\n            \"stock\": 4,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n          },\n          {\n            \"id\": 34,\n            \"product_id\": 9,\n            \"size\": \"M\",\n            \"sku\": \"RR-009-M\",\n            \"stock\": 6,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n          },\n          {\n            \"id\": 35,\n            \"product_id\": 9,\n            \"size\": \"L\",\n            \"sku\": \"RR-009-L\",\n            \"stock\": 5,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n          },\n          {\n            \"id\": 36,\n            \"product_id\": 9,\n            \"size\": \"XL\",\n            \"sku\": \"RR-009-XL\",\n            \"stock\": 2,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n          }\n        ]\n      },\n      {\n        \"id\": 8,\n        \"category_id\": 4,\n        \"name\": \"Utility Cargo Pants\",\n        \"slug\": \"utility-cargo-pants\",\n        \"description\": \"Relaxed cargo pants with six pockets.\",\n        \"base_price\": 259000,\n        \"badge\": \"new\",\n        \"condition\": \"Brand new\",\n        \"material\": \"Cotton twill\",\n        \"fit\": \"Relaxed fit\",\n        \"size_guide\": \"S: lebar dada 50 cm | M: 53 cm | L: 56 cm | XL: 59 cm. Toleransi ukuran 1-2 cm.\",\n        \"care_instructions\": \"Cuci dengan air dingin, balik pakaian sebelum dicuci, jangan diperas, jemur di tempat teduh.\",\n        \"shipping_return_info\": \"Dikirim dalam 1-2 hari kerja. Tukar ukuran maksimal 7 hari setelah barang diterima (barang belum dipakai).\",\n        \"is_featured\": true,\n        \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n        \"updated_at\": \"2026-12-01T13:42:07.000000Z\",\n        \"deleted_at\": null,\n        \"is_available\": true,\n        \"total_stock\": 25,\n        \"is_wishlisted\": false,\n        \"category\": {\n          \"id\": 4,\n          \"name\": \"Pants\",\n          \"slug\": \"pants\"\n        },\n        \"primary_image\": {\n          \"id\": 15,\n          \"product_id\": 8,\n          \"image_path\": \"products/utility-cargo-pants-1.jpg\",\n          \"is_primary\": true,\n          \"sort_order\": 0,\n          \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n        },\n        \"variants\": [\n          {\n            \"id\": 29,\n            \"product_id\": 8,\n            \"size\": \"S\",\n            \"sku\": \"RR-008-S\",\n            \"stock\": 5,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n          },\n          {\n            \"id\": 30,\n            \"product_id\": 8,\n            \"size\": \"M\",\n            \"sku\": \"RR-008-M\",\n            \"stock\": 8,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n          },\n          {\n            \"id\": 31,\n            \"product_id\": 8,\n            \"size\": \"L\",\n            \"sku\": \"RR-008-L\",\n            \"stock\": 8,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n          },\n          {\n            \"id\": 32,\n            \"product_id\": 8,\n            \"size\": \"XL\",\n            \"sku\": \"RR-008-XL\",\n            \"stock\": 4,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n          }\n        ]\n      },\n      {\n        \"id\": 7,\n        \"category_id\": 4,\n        \"name\": \"Straight Cut Jeans\",\n        \"slug\": \"straight-cut-jeans\",\n        \"description\": \"Mid-rise straight cut jeans in dark wash.\",\n        \"base_price\": 229000,\n        \"badge\": \"pre_loved\",\n        \"condition\": \"Preloved, 8/10\",\n        \"material\": \"Denim\",\n        \"fit\": \"Straight fit\",\n        \"size_guide\": \"S: lebar dada 50 cm | M: 53 cm | L: 56 cm | XL: 59 cm. Toleransi ukuran 1-2 cm.\",\n        \"care_instructions\": \"Cuci dengan air dingin, balik pakaian sebelum dicuci, jangan diperas, jemur di tempat teduh.\",\n        \"shipping_return_info\": \"Dikirim dalam 1-2 hari kerja. Tukar ukuran maksimal 7 hari setelah barang diterima (barang belum dipakai).\",\n        \"is_featured\": false,\n        \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n        \"updated_at\": \"2026-12-01T13:42:06.000000Z\",\n        \"deleted_at\": null,\n        \"is_available\": true,\n        \"total_stock\": 19,\n        \"is_wishlisted\": false,\n        \"category\": {\n          \"id\": 4,\n          \"name\": \"Pants\",\n          \"slug\": \"pants\"\n        },\n        \"primary_image\": {\n          \"id\": 13,\n          \"product_id\": 7,\n          \"image_path\": \"products/straight-cut-jeans-1.jpg\",\n          \"is_primary\": true,\n          \"sort_order\": 0,\n          \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n        },\n        \"variants\": [\n          {\n            \"id\": 25,\n            \"product_id\": 7,\n            \"size\": \"S\",\n            \"sku\": \"RR-007-S\",\n            \"stock\": 4,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n          },\n          {\n            \"id\": 26,\n            \"product_id\": 7,\n            \"size\": \"M\",\n            \"sku\": \"RR-007-M\",\n            \"stock\": 6,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n          },\n          {\n            \"id\": 27,\n            \"product_id\": 7,\n            \"size\": \"L\",\n            \"sku\": \"RR-007-L\",\n            \"stock\": 6,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n          },\n          {\n            \"id\": 28,\n            \"product_id\": 7,\n            \"size\": \"XL\",\n            \"sku\": \"RR-007-XL\",\n            \"stock\": 3,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n          }\n        ]\n      },\n      {\n        \"id\": 6,\n        \"category_id\": 3,\n        \"name\": \"Classic Bomber Jacket\",\n        \"slug\": \"classic-bomber-jacket\",\n        \"description\": \"Limited run bomber with ribbed cuffs and hem.\",\n        \"base_price\": 399000,\n        \"badge\": \"limited\",\n        \"condition\": \"Brand new\",\n        \"material\": \"Nylon\",\n        \"fit\": \"Regular fit\",\n        \"size_guide\": \"S: lebar dada 50 cm | M: 53 cm | L: 56 cm | XL: 59 cm. Toleransi ukuran 1-2 cm.\",\n        \"care_instructions\": \"Cuci dengan air dingin, balik pakaian sebelum dicuci, jangan diperas, jemur di tempat teduh.\",\n        \"shipping_return_info\": \"Dikirim dalam 1-2 hari kerja. Tukar ukuran maksimal 7 hari setelah barang diterima (barang belum dipakai).\",\n        \"is_featured\": false,\n        \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n        \"updated_at\": \"2026-12-01T13:42:06.000000Z\",\n        \"deleted_at\": null,\n        \"is_available\": false,\n        \"total_stock\": 0,\n        \"is_wishlisted\": false,\n        \"category\": {\n          \"id\": 3,\n          \"name\": \"Jackets\",\n          \"slug\": \"jackets\"\n        },\n        \"primary_image\": {\n          \"id\": 11,\n          \"product_id\": 6,\n          \"image_path\": \"products/classic-bomber-jacket-1.jpg\",\n          \"is_primary\": true,\n          \"sort_order\": 0,\n          \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n        },\n        \"variants\": [\n          {\n            \"id\": 21,\n            \"product_id\": 6,\n            \"size\": \"S\",\n            \"sku\": \"RR-006-S\",\n            \"stock\": 0,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n          },\n          {\n            \"id\": 22,\n            \"product_id\": 6,\n            \"size\": \"M\",\n            \"sku\": \"RR-006-M\",\n            \"stock\": 0,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n          },\n          {\n            \"id\": 23,\n            \"product_id\": 6,\n            \"size\": \"L\",\n            \"sku\": \"RR-006-L\",\n            \"stock\": 0,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n          },\n          {\n            \"id\": 24,\n            \"product_id\": 6,\n            \"size\": \"XL\",\n            \"sku\": \"RR-006-XL\",\n            \"stock\": 0,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n          }\n        ]\n      },\n      {\n        \"id\": 5,\n        \"category_id\": 3,\n        \"name\": \"Denim Trucker Jacket\",\n        \"slug\": \"denim-trucker-jacket\",\n        \"description\": \"One-of-a-kind washed denim jacket.\",\n        \"base_price\": 349000,\n        \"badge\": \"limited\",\n        \"condition\": \"Preloved, 9/10\",\n        \"material\": \"Denim\",\n        \"fit\": \"Regular fit\",\n        \"size_guide\": \"S: lebar dada 50 cm | M: 53 cm | L: 56 cm | XL: 59 cm. Toleransi ukuran 1-2 cm.\",\n        \"care_instructions\": \"Cuci dengan air dingin, balik pakaian sebelum dicuci, jangan diperas, jemur di tempat teduh.\",\n        \"shipping_return_info\": \"Dikirim dalam 1-2 hari kerja. Tukar ukuran maksimal 7 hari setelah barang diterima (barang belum dipakai).\",\n        \"is_featured\": true,\n        \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n        \"updated_at\": \"2026-12-01T13:42:06.000000Z\",\n        \"deleted_at\": null,\n        \"is_available\": true,\n        \"total_stock\": 8,\n        \"is_wishlisted\": false,\n        \"category\": {\n          \"id\": 3,\n          \"name\": \"Jackets\",\n          \"slug\": \"jackets\"\n        },\n        \"primary_image\": {\n          \"id\": 9,\n          \"product_id\": 5,\n          \"image_path\": \"products/denim-trucker-jacket-1.jpg\",\n          \"is_primary\": true,\n          \"sort_order\": 0,\n          \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n        },\n        \"variants\": [\n          {\n            \"id\": 17,\n            \"product_id\": 5,\n            \"size\": \"S\",\n            \"sku\": \"RR-005-S\",\n            \"stock\": 2,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n          },\n          {\n            \"id\": 18,\n            \"product_id\": 5,\n            \"size\": \"M\",\n            \"sku\": \"RR-005-M\",\n            \"stock\": 3,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n          },\n          {\n            \"id\": 19,\n            \"product_id\": 5,\n            \"size\": \"L\",\n            \"sku\": \"RR-005-L\",\n            \"stock\": 3,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n          },\n          {\n            \"id\": 20,\n            \"product_id\": 5,\n            \"size\": \"XL\",\n            \"sku\": \"RR-005-XL\",\n            \"stock\": 0,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n          }\n        ]\n      },\n      {\n        \"id\": 4,\n        \"category_id\": 2,\n        \"name\": \"Linen Button-Up Shirt\",\n        \"slug\": \"linen-button-up-shirt\",\n        \"description\": \"Breathable linen shirt for hot days.\",\n        \"base_price\": 179000,\n        \"badge\": \"new\",\n        \"condition\": \"Brand new\",\n        \"material\": \"Linen\",\n        \"fit\": \"Relaxed fit\",\n        \"size_guide\": \"S: lebar dada 50 cm | M: 53 cm | L: 56 cm | XL: 59 cm. Toleransi ukuran 1-2 cm.\",\n        \"care_instructions\": \"Cuci dengan air dingin, balik pakaian sebelum dicuci, jangan diperas, jemur di tempat teduh.\",\n        \"shipping_return_info\": \"Dikirim dalam 1-2 hari kerja. Tukar ukuran maksimal 7 hari setelah barang diterima (barang belum dipakai).\",\n        \"is_featured\": true,\n        \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n        \"updated_at\": \"2026-12-01T13:42:06.000000Z\",\n        \"deleted_at\": null,\n        \"is_available\": true,\n        \"total_stock\": 21,\n        \"is_wishlisted\": false,\n        \"category\": {\n          \"id\": 2,\n          \"name\": \"Shirts\",\n          \"slug\": \"shirts\"\n        },\n        \"primary_image\": {\n          \"id\": 7,\n          \"product_id\": 4,\n          \"image_path\": \"products/linen-button-up-shirt-1.jpg\",\n          \"is_primary\": true,\n          \"sort_order\": 0,\n          \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n        },\n        \"variants\": [\n          {\n            \"id\": 13,\n            \"product_id\": 4,\n            \"size\": \"S\",\n            \"sku\": \"RR-004-S\",\n            \"stock\": 4,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n          },\n          {\n            \"id\": 14,\n            \"product_id\": 4,\n            \"size\": \"M\",\n            \"sku\": \"RR-004-M\",\n            \"stock\": 7,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n          },\n          {\n            \"id\": 15,\n            \"product_id\": 4,\n            \"size\": \"L\",\n            \"sku\": \"RR-004-L\",\n            \"stock\": 7,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n          },\n          {\n            \"id\": 16,\n            \"product_id\": 4,\n            \"size\": \"XL\",\n            \"sku\": \"RR-004-XL\",\n            \"stock\": 3,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n          }\n        ]\n      },\n      {\n        \"id\": 3,\n        \"category_id\": 2,\n        \"name\": \"Flannel Check Shirt\",\n        \"slug\": \"flannel-check-shirt\",\n        \"description\": \"Warm flannel shirt in a classic check pattern.\",\n        \"base_price\": 149000,\n        \"badge\": \"pre_loved\",\n        \"condition\": \"Preloved, 8/10\",\n        \"material\": \"Flannel cotton\",\n        \"fit\": \"Regular fit\",\n        \"size_guide\": \"S: lebar dada 50 cm | M: 53 cm | L: 56 cm | XL: 59 cm. Toleransi ukuran 1-2 cm.\",\n        \"care_instructions\": \"Cuci dengan air dingin, balik pakaian sebelum dicuci, jangan diperas, jemur di tempat teduh.\",\n        \"shipping_return_info\": \"Dikirim dalam 1-2 hari kerja. Tukar ukuran maksimal 7 hari setelah barang diterima (barang belum dipakai).\",\n        \"is_featured\": false,\n        \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n        \"updated_at\": \"2026-12-01T13:42:06.000000Z\",\n        \"deleted_at\": null,\n        \"is_available\": true,\n        \"total_stock\": 14,\n        \"is_wishlisted\": false,\n        \"category\": {\n          \"id\": 2,\n          \"name\": \"Shirts\",\n          \"slug\": \"shirts\"\n        },\n        \"primary_image\": {\n          \"id\": 5,\n          \"product_id\": 3,\n          \"image_path\": \"products/flannel-check-shirt-1.jpg\",\n          \"is_primary\": true,\n          \"sort_order\": 0,\n          \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n        },\n        \"variants\": [\n          {\n            \"id\": 9,\n            \"product_id\": 3,\n            \"size\": \"S\",\n            \"sku\": \"RR-003-S\",\n            \"stock\": 3,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n          },\n          {\n            \"id\": 10,\n            \"product_id\": 3,\n            \"size\": \"M\",\n            \"sku\": \"RR-003-M\",\n            \"stock\": 6,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n          },\n          {\n            \"id\": 11,\n            \"product_id\": 3,\n            \"size\": \"L\",\n            \"sku\": \"RR-003-L\",\n            \"stock\": 5,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n          },\n          {\n            \"id\": 12,\n            \"product_id\": 3,\n            \"size\": \"XL\",\n            \"sku\": \"RR-003-XL\",\n            \"stock\": 0,\n            \"low_stock_threshold\": 5,\n            \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n            \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n          }\n        ]\n      }\n    ],\n    \"categories\": [\n      {\n        \"id\": 6,\n        \"name\": \"Accessories\",\n        \"slug\": \"accessories\"\n      },\n      {\n        \"id\": 5,\n        \"name\": \"Dresses\",\n        \"slug\": \"dresses\"\n      },\n      {\n        \"id\": 3,\n        \"name\": \"Jackets\",\n        \"slug\": \"jackets\"\n      },\n      {\n        \"id\": 4,\n        \"name\": \"Pants\",\n        \"slug\": \"pants\"\n      },\n      {\n        \"id\": 2,\n        \"name\": \"Shirts\",\n        \"slug\": \"shirts\"\n      },\n      {\n        \"id\": 1,\n        \"name\": \"T-Shirts\",\n        \"slug\": \"t-shirts\"\n      }\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "3. [200 OK] Get Daftar Kategori",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/categories",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "3. [200 OK] Get Daftar Kategori",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/categories",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "categories"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Server",
+                  "value": "nginx/1.31.10"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "X-Powered-By",
+                  "value": "PHP/8.3.37"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 01 Dec 2026 13:54:06 GMT"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Daftar kategori berhasil diambil\",\n  \"data\": [\n    {\n      \"id\": 6,\n      \"name\": \"Accessories\",\n      \"slug\": \"accessories\"\n    },\n    {\n      \"id\": 5,\n      \"name\": \"Dresses\",\n      \"slug\": \"dresses\"\n    },\n    {\n      \"id\": 3,\n      \"name\": \"Jackets\",\n      \"slug\": \"jackets\"\n    },\n    {\n      \"id\": 4,\n      \"name\": \"Pants\",\n      \"slug\": \"pants\"\n    },\n    {\n      \"id\": 2,\n      \"name\": \"Shirts\",\n      \"slug\": \"shirts\"\n    },\n    {\n      \"id\": 1,\n      \"name\": \"T-Shirts\",\n      \"slug\": \"t-shirts\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "4. [200 OK] Get Katalog Produk",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/products?page=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "4. [200 OK] Get Katalog Produk",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/products?page=1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "products"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Server",
+                  "value": "nginx/1.31.10"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "X-Powered-By",
+                  "value": "PHP/8.3.37"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 01 Dec 2026 13:55:45 GMT"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Daftar produk berhasil diambil\",\n  \"data\": [\n    {\n      \"id\": 10,\n      \"category_id\": 6,\n      \"name\": \"Canvas Tote Bag\",\n      \"slug\": \"canvas-tote-bag\",\n      \"description\": \"Sturdy canvas tote for everyday use.\",\n      \"base_price\": 79000,\n      \"badge\": null,\n      \"condition\": \"Brand new\",\n      \"material\": \"Canvas\",\n      \"fit\": \"One size\",\n      \"size_guide\": \"S: lebar dada 50 cm | M: 53 cm | L: 56 cm | XL: 59 cm. Toleransi ukuran 1-2 cm.\",\n      \"care_instructions\": \"Cuci dengan air dingin, balik pakaian sebelum dicuci, jangan diperas, jemur di tempat teduh.\",\n      \"shipping_return_info\": \"Dikirim dalam 1-2 hari kerja. Tukar ukuran maksimal 7 hari setelah barang diterima (barang belum dipakai).\",\n      \"is_featured\": false,\n      \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n      \"updated_at\": \"2026-12-01T13:42:07.000000Z\",\n      \"deleted_at\": null,\n      \"is_available\": true,\n      \"total_stock\": 20,\n      \"is_wishlisted\": false,\n      \"category\": {\n        \"id\": 6,\n        \"name\": \"Accessories\",\n        \"slug\": \"accessories\"\n      },\n      \"primary_image\": {\n        \"id\": 19,\n        \"product_id\": 10,\n        \"image_path\": \"products/canvas-tote-bag-1.jpg\",\n        \"is_primary\": true,\n        \"sort_order\": 0,\n        \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n        \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n      },\n      \"variants\": [\n        {\n          \"id\": 37,\n          \"product_id\": 10,\n          \"size\": \"All Size\",\n          \"sku\": \"RR-010-ALLSIZE\",\n          \"stock\": 20,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n        }\n      ]\n    },\n    {\n      \"id\": 9,\n      \"category_id\": 5,\n      \"name\": \"Floral Midi Dress\",\n      \"slug\": \"floral-midi-dress\",\n      \"description\": \"Lightweight midi dress with a floral print.\",\n      \"base_price\": 249000,\n      \"badge\": \"new\",\n      \"condition\": \"Brand new\",\n      \"material\": \"Viscose\",\n      \"fit\": \"A-line\",\n      \"size_guide\": \"S: lebar dada 50 cm | M: 53 cm | L: 56 cm | XL: 59 cm. Toleransi ukuran 1-2 cm.\",\n      \"care_instructions\": \"Cuci dengan air dingin, balik pakaian sebelum dicuci, jangan diperas, jemur di tempat teduh.\",\n      \"shipping_return_info\": \"Dikirim dalam 1-2 hari kerja. Tukar ukuran maksimal 7 hari setelah barang diterima (barang belum dipakai).\",\n      \"is_featured\": false,\n      \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n      \"updated_at\": \"2026-12-01T13:42:07.000000Z\",\n      \"deleted_at\": null,\n      \"is_available\": true,\n      \"total_stock\": 17,\n      \"is_wishlisted\": false,\n      \"category\": {\n        \"id\": 5,\n        \"name\": \"Dresses\",\n        \"slug\": \"dresses\"\n      },\n      \"primary_image\": {\n        \"id\": 17,\n        \"product_id\": 9,\n        \"image_path\": \"products/floral-midi-dress-1.jpg\",\n        \"is_primary\": true,\n        \"sort_order\": 0,\n        \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n        \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n      },\n      \"variants\": [\n        {\n          \"id\": 33,\n          \"product_id\": 9,\n          \"size\": \"S\",\n          \"sku\": \"RR-009-S\",\n          \"stock\": 4,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n        },\n        {\n          \"id\": 34,\n          \"product_id\": 9,\n          \"size\": \"M\",\n          \"sku\": \"RR-009-M\",\n          \"stock\": 6,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n        },\n        {\n          \"id\": 35,\n          \"product_id\": 9,\n          \"size\": \"L\",\n          \"sku\": \"RR-009-L\",\n          \"stock\": 5,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n        },\n        {\n          \"id\": 36,\n          \"product_id\": 9,\n          \"size\": \"XL\",\n          \"sku\": \"RR-009-XL\",\n          \"stock\": 2,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n        }\n      ]\n    },\n    {\n      \"id\": 8,\n      \"category_id\": 4,\n      \"name\": \"Utility Cargo Pants\",\n      \"slug\": \"utility-cargo-pants\",\n      \"description\": \"Relaxed cargo pants with six pockets.\",\n      \"base_price\": 259000,\n      \"badge\": \"new\",\n      \"condition\": \"Brand new\",\n      \"material\": \"Cotton twill\",\n      \"fit\": \"Relaxed fit\",\n      \"size_guide\": \"S: lebar dada 50 cm | M: 53 cm | L: 56 cm | XL: 59 cm. Toleransi ukuran 1-2 cm.\",\n      \"care_instructions\": \"Cuci dengan air dingin, balik pakaian sebelum dicuci, jangan diperas, jemur di tempat teduh.\",\n      \"shipping_return_info\": \"Dikirim dalam 1-2 hari kerja. Tukar ukuran maksimal 7 hari setelah barang diterima (barang belum dipakai).\",\n      \"is_featured\": true,\n      \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n      \"updated_at\": \"2026-12-01T13:42:07.000000Z\",\n      \"deleted_at\": null,\n      \"is_available\": true,\n      \"total_stock\": 25,\n      \"is_wishlisted\": false,\n      \"category\": {\n        \"id\": 4,\n        \"name\": \"Pants\",\n        \"slug\": \"pants\"\n      },\n      \"primary_image\": {\n        \"id\": 15,\n        \"product_id\": 8,\n        \"image_path\": \"products/utility-cargo-pants-1.jpg\",\n        \"is_primary\": true,\n        \"sort_order\": 0,\n        \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n        \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n      },\n      \"variants\": [\n        {\n          \"id\": 29,\n          \"product_id\": 8,\n          \"size\": \"S\",\n          \"sku\": \"RR-008-S\",\n          \"stock\": 5,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n        },\n        {\n          \"id\": 30,\n          \"product_id\": 8,\n          \"size\": \"M\",\n          \"sku\": \"RR-008-M\",\n          \"stock\": 8,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n        },\n        {\n          \"id\": 31,\n          \"product_id\": 8,\n          \"size\": \"L\",\n          \"sku\": \"RR-008-L\",\n          \"stock\": 8,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n        },\n        {\n          \"id\": 32,\n          \"product_id\": 8,\n          \"size\": \"XL\",\n          \"sku\": \"RR-008-XL\",\n          \"stock\": 4,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n        }\n      ]\n    },\n    {\n      \"id\": 7,\n      \"category_id\": 4,\n      \"name\": \"Straight Cut Jeans\",\n      \"slug\": \"straight-cut-jeans\",\n      \"description\": \"Mid-rise straight cut jeans in dark wash.\",\n      \"base_price\": 229000,\n      \"badge\": \"pre_loved\",\n      \"condition\": \"Preloved, 8/10\",\n      \"material\": \"Denim\",\n      \"fit\": \"Straight fit\",\n      \"size_guide\": \"S: lebar dada 50 cm | M: 53 cm | L: 56 cm | XL: 59 cm. Toleransi ukuran 1-2 cm.\",\n      \"care_instructions\": \"Cuci dengan air dingin, balik pakaian sebelum dicuci, jangan diperas, jemur di tempat teduh.\",\n      \"shipping_return_info\": \"Dikirim dalam 1-2 hari kerja. Tukar ukuran maksimal 7 hari setelah barang diterima (barang belum dipakai).\",\n      \"is_featured\": false,\n      \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n      \"updated_at\": \"2026-12-01T13:42:06.000000Z\",\n      \"deleted_at\": null,\n      \"is_available\": true,\n      \"total_stock\": 19,\n      \"is_wishlisted\": false,\n      \"category\": {\n        \"id\": 4,\n        \"name\": \"Pants\",\n        \"slug\": \"pants\"\n      },\n      \"primary_image\": {\n        \"id\": 13,\n        \"product_id\": 7,\n        \"image_path\": \"products/straight-cut-jeans-1.jpg\",\n        \"is_primary\": true,\n        \"sort_order\": 0,\n        \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n        \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n      },\n      \"variants\": [\n        {\n          \"id\": 25,\n          \"product_id\": 7,\n          \"size\": \"S\",\n          \"sku\": \"RR-007-S\",\n          \"stock\": 4,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n        },\n        {\n          \"id\": 26,\n          \"product_id\": 7,\n          \"size\": \"M\",\n          \"sku\": \"RR-007-M\",\n          \"stock\": 6,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n        },\n        {\n          \"id\": 27,\n          \"product_id\": 7,\n          \"size\": \"L\",\n          \"sku\": \"RR-007-L\",\n          \"stock\": 6,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n        },\n        {\n          \"id\": 28,\n          \"product_id\": 7,\n          \"size\": \"XL\",\n          \"sku\": \"RR-007-XL\",\n          \"stock\": 3,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n        }\n      ]\n    },\n    {\n      \"id\": 6,\n      \"category_id\": 3,\n      \"name\": \"Classic Bomber Jacket\",\n      \"slug\": \"classic-bomber-jacket\",\n      \"description\": \"Limited run bomber with ribbed cuffs and hem.\",\n      \"base_price\": 399000,\n      \"badge\": \"limited\",\n      \"condition\": \"Brand new\",\n      \"material\": \"Nylon\",\n      \"fit\": \"Regular fit\",\n      \"size_guide\": \"S: lebar dada 50 cm | M: 53 cm | L: 56 cm | XL: 59 cm. Toleransi ukuran 1-2 cm.\",\n      \"care_instructions\": \"Cuci dengan air dingin, balik pakaian sebelum dicuci, jangan diperas, jemur di tempat teduh.\",\n      \"shipping_return_info\": \"Dikirim dalam 1-2 hari kerja. Tukar ukuran maksimal 7 hari setelah barang diterima (barang belum dipakai).\",\n      \"is_featured\": false,\n      \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n      \"updated_at\": \"2026-12-01T13:42:06.000000Z\",\n      \"deleted_at\": null,\n      \"is_available\": false,\n      \"total_stock\": 0,\n      \"is_wishlisted\": false,\n      \"category\": {\n        \"id\": 3,\n        \"name\": \"Jackets\",\n        \"slug\": \"jackets\"\n      },\n      \"primary_image\": {\n        \"id\": 11,\n        \"product_id\": 6,\n        \"image_path\": \"products/classic-bomber-jacket-1.jpg\",\n        \"is_primary\": true,\n        \"sort_order\": 0,\n        \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n        \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n      },\n      \"variants\": [\n        {\n          \"id\": 21,\n          \"product_id\": 6,\n          \"size\": \"S\",\n          \"sku\": \"RR-006-S\",\n          \"stock\": 0,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n        },\n        {\n          \"id\": 22,\n          \"product_id\": 6,\n          \"size\": \"M\",\n          \"sku\": \"RR-006-M\",\n          \"stock\": 0,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n        },\n        {\n          \"id\": 23,\n          \"product_id\": 6,\n          \"size\": \"L\",\n          \"sku\": \"RR-006-L\",\n          \"stock\": 0,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n        },\n        {\n          \"id\": 24,\n          \"product_id\": 6,\n          \"size\": \"XL\",\n          \"sku\": \"RR-006-XL\",\n          \"stock\": 0,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n        }\n      ]\n    },\n    {\n      \"id\": 5,\n      \"category_id\": 3,\n      \"name\": \"Denim Trucker Jacket\",\n      \"slug\": \"denim-trucker-jacket\",\n      \"description\": \"One-of-a-kind washed denim jacket.\",\n      \"base_price\": 349000,\n      \"badge\": \"limited\",\n      \"condition\": \"Preloved, 9/10\",\n      \"material\": \"Denim\",\n      \"fit\": \"Regular fit\",\n      \"size_guide\": \"S: lebar dada 50 cm | M: 53 cm | L: 56 cm | XL: 59 cm. Toleransi ukuran 1-2 cm.\",\n      \"care_instructions\": \"Cuci dengan air dingin, balik pakaian sebelum dicuci, jangan diperas, jemur di tempat teduh.\",\n      \"shipping_return_info\": \"Dikirim dalam 1-2 hari kerja. Tukar ukuran maksimal 7 hari setelah barang diterima (barang belum dipakai).\",\n      \"is_featured\": true,\n      \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n      \"updated_at\": \"2026-12-01T13:42:06.000000Z\",\n      \"deleted_at\": null,\n      \"is_available\": true,\n      \"total_stock\": 8,\n      \"is_wishlisted\": false,\n      \"category\": {\n        \"id\": 3,\n        \"name\": \"Jackets\",\n        \"slug\": \"jackets\"\n      },\n      \"primary_image\": {\n        \"id\": 9,\n        \"product_id\": 5,\n        \"image_path\": \"products/denim-trucker-jacket-1.jpg\",\n        \"is_primary\": true,\n        \"sort_order\": 0,\n        \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n        \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n      },\n      \"variants\": [\n        {\n          \"id\": 17,\n          \"product_id\": 5,\n          \"size\": \"S\",\n          \"sku\": \"RR-005-S\",\n          \"stock\": 2,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n        },\n        {\n          \"id\": 18,\n          \"product_id\": 5,\n          \"size\": \"M\",\n          \"sku\": \"RR-005-M\",\n          \"stock\": 3,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n        },\n        {\n          \"id\": 19,\n          \"product_id\": 5,\n          \"size\": \"L\",\n          \"sku\": \"RR-005-L\",\n          \"stock\": 3,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n        },\n        {\n          \"id\": 20,\n          \"product_id\": 5,\n          \"size\": \"XL\",\n          \"sku\": \"RR-005-XL\",\n          \"stock\": 0,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n        }\n      ]\n    },\n    {\n      \"id\": 4,\n      \"category_id\": 2,\n      \"name\": \"Linen Button-Up Shirt\",\n      \"slug\": \"linen-button-up-shirt\",\n      \"description\": \"Breathable linen shirt for hot days.\",\n      \"base_price\": 179000,\n      \"badge\": \"new\",\n      \"condition\": \"Brand new\",\n      \"material\": \"Linen\",\n      \"fit\": \"Relaxed fit\",\n      \"size_guide\": \"S: lebar dada 50 cm | M: 53 cm | L: 56 cm | XL: 59 cm. Toleransi ukuran 1-2 cm.\",\n      \"care_instructions\": \"Cuci dengan air dingin, balik pakaian sebelum dicuci, jangan diperas, jemur di tempat teduh.\",\n      \"shipping_return_info\": \"Dikirim dalam 1-2 hari kerja. Tukar ukuran maksimal 7 hari setelah barang diterima (barang belum dipakai).\",\n      \"is_featured\": true,\n      \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n      \"updated_at\": \"2026-12-01T13:42:06.000000Z\",\n      \"deleted_at\": null,\n      \"is_available\": true,\n      \"total_stock\": 21,\n      \"is_wishlisted\": false,\n      \"category\": {\n        \"id\": 2,\n        \"name\": \"Shirts\",\n        \"slug\": \"shirts\"\n      },\n      \"primary_image\": {\n        \"id\": 7,\n        \"product_id\": 4,\n        \"image_path\": \"products/linen-button-up-shirt-1.jpg\",\n        \"is_primary\": true,\n        \"sort_order\": 0,\n        \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n        \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n      },\n      \"variants\": [\n        {\n          \"id\": 13,\n          \"product_id\": 4,\n          \"size\": \"S\",\n          \"sku\": \"RR-004-S\",\n          \"stock\": 4,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n        },\n        {\n          \"id\": 14,\n          \"product_id\": 4,\n          \"size\": \"M\",\n          \"sku\": \"RR-004-M\",\n          \"stock\": 7,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n        },\n        {\n          \"id\": 15,\n          \"product_id\": 4,\n          \"size\": \"L\",\n          \"sku\": \"RR-004-L\",\n          \"stock\": 7,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n        },\n        {\n          \"id\": 16,\n          \"product_id\": 4,\n          \"size\": \"XL\",\n          \"sku\": \"RR-004-XL\",\n          \"stock\": 3,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n        }\n      ]\n    },\n    {\n      \"id\": 3,\n      \"category_id\": 2,\n      \"name\": \"Flannel Check Shirt\",\n      \"slug\": \"flannel-check-shirt\",\n      \"description\": \"Warm flannel shirt in a classic check pattern.\",\n      \"base_price\": 149000,\n      \"badge\": \"pre_loved\",\n      \"condition\": \"Preloved, 8/10\",\n      \"material\": \"Flannel cotton\",\n      \"fit\": \"Regular fit\",\n      \"size_guide\": \"S: lebar dada 50 cm | M: 53 cm | L: 56 cm | XL: 59 cm. Toleransi ukuran 1-2 cm.\",\n      \"care_instructions\": \"Cuci dengan air dingin, balik pakaian sebelum dicuci, jangan diperas, jemur di tempat teduh.\",\n      \"shipping_return_info\": \"Dikirim dalam 1-2 hari kerja. Tukar ukuran maksimal 7 hari setelah barang diterima (barang belum dipakai).\",\n      \"is_featured\": false,\n      \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n      \"updated_at\": \"2026-12-01T13:42:06.000000Z\",\n      \"deleted_at\": null,\n      \"is_available\": true,\n      \"total_stock\": 14,\n      \"is_wishlisted\": false,\n      \"category\": {\n        \"id\": 2,\n        \"name\": \"Shirts\",\n        \"slug\": \"shirts\"\n      },\n      \"primary_image\": {\n        \"id\": 5,\n        \"product_id\": 3,\n        \"image_path\": \"products/flannel-check-shirt-1.jpg\",\n        \"is_primary\": true,\n        \"sort_order\": 0,\n        \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n        \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n      },\n      \"variants\": [\n        {\n          \"id\": 9,\n          \"product_id\": 3,\n          \"size\": \"S\",\n          \"sku\": \"RR-003-S\",\n          \"stock\": 3,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n        },\n        {\n          \"id\": 10,\n          \"product_id\": 3,\n          \"size\": \"M\",\n          \"sku\": \"RR-003-M\",\n          \"stock\": 6,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n        },\n        {\n          \"id\": 11,\n          \"product_id\": 3,\n          \"size\": \"L\",\n          \"sku\": \"RR-003-L\",\n          \"stock\": 5,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n        },\n        {\n          \"id\": 12,\n          \"product_id\": 3,\n          \"size\": \"XL\",\n          \"sku\": \"RR-003-XL\",\n          \"stock\": 0,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n        }\n      ]\n    },\n    {\n      \"id\": 2,\n      \"category_id\": 1,\n      \"name\": \"Oversized Graphic Tee\",\n      \"slug\": \"oversized-graphic-tee\",\n      \"description\": \"Boxy oversized fit with a bold front graphic.\",\n      \"base_price\": 99000,\n      \"badge\": \"new\",\n      \"condition\": \"Brand new\",\n      \"material\": \"Cotton combed\",\n      \"fit\": \"Oversized fit\",\n      \"size_guide\": \"S: lebar dada 50 cm | M: 53 cm | L: 56 cm | XL: 59 cm. Toleransi ukuran 1-2 cm.\",\n      \"care_instructions\": \"Cuci dengan air dingin, balik pakaian sebelum dicuci, jangan diperas, jemur di tempat teduh.\",\n      \"shipping_return_info\": \"Dikirim dalam 1-2 hari kerja. Tukar ukuran maksimal 7 hari setelah barang diterima (barang belum dipakai).\",\n      \"is_featured\": true,\n      \"created_at\": \"2026-12-01T13:42:05.000000Z\",\n      \"updated_at\": \"2026-12-01T13:42:05.000000Z\",\n      \"deleted_at\": null,\n      \"is_available\": true,\n      \"total_stock\": 30,\n      \"is_wishlisted\": false,\n      \"category\": {\n        \"id\": 1,\n        \"name\": \"T-Shirts\",\n        \"slug\": \"t-shirts\"\n      },\n      \"primary_image\": {\n        \"id\": 3,\n        \"product_id\": 2,\n        \"image_path\": \"products/oversized-graphic-tee-1.jpg\",\n        \"is_primary\": true,\n        \"sort_order\": 0,\n        \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n        \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n      },\n      \"variants\": [\n        {\n          \"id\": 5,\n          \"product_id\": 2,\n          \"size\": \"S\",\n          \"sku\": \"RR-002-S\",\n          \"stock\": 6,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:05.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:05.000000Z\"\n        },\n        {\n          \"id\": 6,\n          \"product_id\": 2,\n          \"size\": \"M\",\n          \"sku\": \"RR-002-M\",\n          \"stock\": 10,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:05.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:05.000000Z\"\n        },\n        {\n          \"id\": 7,\n          \"product_id\": 2,\n          \"size\": \"L\",\n          \"sku\": \"RR-002-L\",\n          \"stock\": 10,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:05.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:05.000000Z\"\n        },\n        {\n          \"id\": 8,\n          \"product_id\": 2,\n          \"size\": \"XL\",\n          \"sku\": \"RR-002-XL\",\n          \"stock\": 4,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:06.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:06.000000Z\"\n        }\n      ]\n    },\n    {\n      \"id\": 1,\n      \"category_id\": 1,\n      \"name\": \"Vintage Band Tee\",\n      \"slug\": \"vintage-band-tee\",\n      \"description\": \"Soft washed cotton tee with a faded band print.\",\n      \"base_price\": 85000,\n      \"badge\": \"pre_loved\",\n      \"condition\": \"Preloved, 9/10\",\n      \"material\": \"Cotton\",\n      \"fit\": \"Regular fit\",\n      \"size_guide\": \"S: lebar dada 50 cm | M: 53 cm | L: 56 cm | XL: 59 cm. Toleransi ukuran 1-2 cm.\",\n      \"care_instructions\": \"Cuci dengan air dingin, balik pakaian sebelum dicuci, jangan diperas, jemur di tempat teduh.\",\n      \"shipping_return_info\": \"Dikirim dalam 1-2 hari kerja. Tukar ukuran maksimal 7 hari setelah barang diterima (barang belum dipakai).\",\n      \"is_featured\": true,\n      \"created_at\": \"2026-12-01T13:42:05.000000Z\",\n      \"updated_at\": \"2026-12-01T13:42:05.000000Z\",\n      \"deleted_at\": null,\n      \"is_available\": true,\n      \"total_stock\": 22,\n      \"is_wishlisted\": false,\n      \"category\": {\n        \"id\": 1,\n        \"name\": \"T-Shirts\",\n        \"slug\": \"t-shirts\"\n      },\n      \"primary_image\": {\n        \"id\": 1,\n        \"product_id\": 1,\n        \"image_path\": \"products/vintage-band-tee-1.jpg\",\n        \"is_primary\": true,\n        \"sort_order\": 0,\n        \"created_at\": \"2026-12-01T13:42:05.000000Z\",\n        \"updated_at\": \"2026-12-01T13:42:05.000000Z\"\n      },\n      \"variants\": [\n        {\n          \"id\": 1,\n          \"product_id\": 1,\n          \"size\": \"S\",\n          \"sku\": \"RR-001-S\",\n          \"stock\": 5,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:05.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:05.000000Z\"\n        },\n        {\n          \"id\": 2,\n          \"product_id\": 1,\n          \"size\": \"M\",\n          \"sku\": \"RR-001-M\",\n          \"stock\": 8,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:05.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:05.000000Z\"\n        },\n        {\n          \"id\": 3,\n          \"product_id\": 1,\n          \"size\": \"L\",\n          \"sku\": \"RR-001-L\",\n          \"stock\": 6,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:05.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:05.000000Z\"\n        },\n        {\n          \"id\": 4,\n          \"product_id\": 1,\n          \"size\": \"XL\",\n          \"sku\": \"RR-001-XL\",\n          \"stock\": 3,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:05.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:05.000000Z\"\n        }\n      ]\n    }\n  ],\n  \"meta\": {\n    \"current_page\": 1,\n    \"last_page\": 1,\n    \"per_page\": 12,\n    \"total\": 10,\n    \"from\": 1,\n    \"to\": 10\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "5. [200 OK] Get Detail Produk by Slug",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/products/canvas-tote-bag",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "products",
+                "canvas-tote-bag"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "5. [200 OK] Get Detail Produk by Slug",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/products/canvas-tote-bag",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "products",
+                    "canvas-tote-bag"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Server",
+                  "value": "nginx/1.31.10"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "X-Powered-By",
+                  "value": "PHP/8.3.37"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 01 Dec 2026 14:04:53 GMT"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Detail produk berhasil diambil\",\n  \"data\": {\n    \"product\": {\n      \"id\": 10,\n      \"category_id\": 6,\n      \"name\": \"Canvas Tote Bag\",\n      \"slug\": \"canvas-tote-bag\",\n      \"description\": \"Sturdy canvas tote for everyday use.\",\n      \"base_price\": 79000,\n      \"badge\": null,\n      \"condition\": \"Brand new\",\n      \"material\": \"Canvas\",\n      \"fit\": \"One size\",\n      \"size_guide\": \"S: lebar dada 50 cm | M: 53 cm | L: 56 cm | XL: 59 cm. Toleransi ukuran 1-2 cm.\",\n      \"care_instructions\": \"Cuci dengan air dingin, balik pakaian sebelum dicuci, jangan diperas, jemur di tempat teduh.\",\n      \"shipping_return_info\": \"Dikirim dalam 1-2 hari kerja. Tukar ukuran maksimal 7 hari setelah barang diterima (barang belum dipakai).\",\n      \"is_featured\": false,\n      \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n      \"updated_at\": \"2026-12-01T13:42:07.000000Z\",\n      \"deleted_at\": null,\n      \"is_available\": true,\n      \"total_stock\": 20,\n      \"is_wishlisted\": false,\n      \"category\": {\n        \"id\": 6,\n        \"name\": \"Accessories\",\n        \"slug\": \"accessories\"\n      },\n      \"images\": [\n        {\n          \"id\": 19,\n          \"product_id\": 10,\n          \"image_path\": \"products/canvas-tote-bag-1.jpg\",\n          \"is_primary\": true,\n          \"sort_order\": 0,\n          \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n        },\n        {\n          \"id\": 20,\n          \"product_id\": 10,\n          \"image_path\": \"products/canvas-tote-bag-2.jpg\",\n          \"is_primary\": false,\n          \"sort_order\": 1,\n          \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n        }\n      ],\n      \"primary_image\": {\n        \"id\": 19,\n        \"product_id\": 10,\n        \"image_path\": \"products/canvas-tote-bag-1.jpg\",\n        \"is_primary\": true,\n        \"sort_order\": 0,\n        \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n        \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n      },\n      \"variants\": [\n        {\n          \"id\": 37,\n          \"product_id\": 10,\n          \"size\": \"All Size\",\n          \"sku\": \"RR-010-ALLSIZE\",\n          \"stock\": 20,\n          \"low_stock_threshold\": 5,\n          \"created_at\": \"2026-12-01T13:42:07.000000Z\",\n          \"updated_at\": \"2026-12-01T13:42:07.000000Z\"\n        }\n      ]\n    },\n    \"related_products\": []\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "6. [404 Not Found] Detail Produk Slug Tidak Ada",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/products/produk-tidak-ditemukan",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "products",
+                "produk-tidak-ditemukan"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "6. [404 Not Found] Detail Produk Slug Tidak Ada",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/products/produk-tidak-ditemukan",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "products",
+                    "produk-tidak-ditemukan"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Server",
+                  "value": "nginx/1.31.10"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "X-Powered-By",
+                  "value": "PHP/8.3.37"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 01 Dec 2026 14:01:51 GMT"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": false,\n  \"message\": \"Produk tidak ditemukan\",\n  \"data\": null\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
