@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use Illuminate\Http\JsonResponse;
 
 class CategoryController extends Controller
@@ -9,6 +10,11 @@ class CategoryController extends Controller
     // GET /api/categories
     public function index(): JsonResponse
     {
-        return $this->errorResponse('Endpoint belum diimplementasikan.', 501);
+        $categories = Category::query()
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get(['id', 'name', 'slug']);
+
+        return $this->apiResponse($categories, 'Daftar kategori berhasil diambil');
     }
 }
