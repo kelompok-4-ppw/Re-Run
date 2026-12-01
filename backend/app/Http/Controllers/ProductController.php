@@ -64,9 +64,9 @@ class ProductController extends Controller
     }
 
     // GET /api/products/{slug}
-    public function show(string $slug): JsonResponse
+    public function show(Request $request, string $slug): JsonResponse
     {
-        $product = Product::with(['category', 'images', 'variants'])
+        $product = Product::with(['category:id,name,slug', 'images', 'primaryImage', 'variants'])
             ->where('slug', $slug)
             ->first();
 
@@ -74,12 +74,27 @@ class ProductController extends Controller
             return $this->errorResponse('Produk tidak ditemukan', 404);
         }
 
-        $relatedProducts = Product::with(['primaryImage', 'variants'])
+        $relatedProducts = Product::with(['category:id,name,slug', 'primaryImage', 'variants'])
             ->where('category_id', $product->category_id)
             ->where('id', '!=', $product->id)
             ->latest()
             ->limit(4)
             ->get();
+
+        $user = $request->user('sanctum');
+        $productIds = $relatedProducts->pluck('id')->prepend($product->id)->unique()->values();
+        $wishlistedIds = $user
+            ? $user->wishlists()->whereIn('products.id', $productIds)->pluck('products.id')->all()
+            : [];
+
+        $appendMeta = function (Product $item) use ($wishlistedIds): void {
+            $item->setAttribute('is_available', $item->variants->contains(fn ($variant) => $variant->stock > 0));
+            $item->setAttribute('total_stock', (int) $item->variants->sum('stock'));
+            $item->setAttribute('is_wishlisted', in_array($item->id, $wishlistedIds, true));
+        };
+
+        $appendMeta($product);
+        $relatedProducts->each($appendMeta);
 
         return $this->apiResponse([
             'product' => $product,
