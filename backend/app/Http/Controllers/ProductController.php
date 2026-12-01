@@ -20,20 +20,24 @@ class ProductController extends Controller
         $validated = $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
             'category' => ['nullable', 'string', 'max:100'],
+            'badge' => ['nullable', 'in:new,pre_loved,limited'],
             'available' => ['nullable', 'boolean'],
             'sort' => ['nullable', 'in:latest,price_asc,price_desc'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
         ]);
 
-        $query = Product::with(['category', 'primaryImage', 'variants'])
+        $query = Product::with(['category:id,name,slug', 'primaryImage', 'variants'])
             ->when($validated['search'] ?? null, function ($q, $search) {
                 $q->where('name', 'like', "%{$search}%");
             })
             ->when($validated['category'] ?? null, function ($q, $categorySlug) {
                 $q->whereHas('category', fn ($cat) => $cat->where('slug', $categorySlug));
             })
-            ->when(! empty($validated['available']), function ($q) {
-                $q->whereHas('variants', fn ($var) => $var->where('stock', '>', 0));
+            ->when($validated['badge'] ?? null, function ($q, $badge) {
+                $q->where('badge', $badge);
+            })
+            ->when($request->boolean('available'), function ($q) {
+                $q->available();
             });
 
         match ($validated['sort'] ?? 'latest') {
@@ -43,6 +47,18 @@ class ProductController extends Controller
         };
 
         $products = $query->paginate($validated['per_page'] ?? 12);
+
+        $user = $request->user('sanctum');
+        $productIds = $products->getCollection()->pluck('id');
+        $wishlistedIds = $user && $productIds->isNotEmpty()
+            ? $user->wishlists()->whereIn('products.id', $productIds)->pluck('products.id')->all()
+            : [];
+
+        $products->getCollection()->each(function (Product $product) use ($wishlistedIds): void {
+            $product->setAttribute('is_available', $product->variants->contains(fn ($variant) => $variant->stock > 0));
+            $product->setAttribute('total_stock', (int) $product->variants->sum('stock'));
+            $product->setAttribute('is_wishlisted', in_array($product->id, $wishlistedIds, true));
+        });
 
         return $this->paginatedResponse($products, 'Daftar produk berhasil diambil');
     }
