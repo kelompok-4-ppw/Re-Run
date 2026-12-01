@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Cart;
 use App\Models\ProductVariant;
+use App\Models\Promo;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -12,7 +13,7 @@ class CartController extends Controller
     // GET /api/cart
     public function index(Request $request): JsonResponse
     {
-        $cart = $request->user()->cart;
+        $cart = $request->user()->cart()->first();
 
         return $this->apiResponse(
             $this->formatCartPayload($cart),
@@ -73,7 +74,7 @@ class CartController extends Controller
             'quantity' => ['required', 'integer', 'min:1'],
         ]);
 
-        $cart = $request->user()->cart;
+        $cart = $request->user()->cart()->first();
         $cartItem = $cart?->items()->with('variant.product')->where('id', $id)->first();
 
         if (! $cartItem) {
@@ -103,7 +104,7 @@ class CartController extends Controller
     // DELETE /api/cart/items/{id}
     public function destroyItem(Request $request, string $id): JsonResponse
     {
-        $cart = $request->user()->cart;
+        $cart = $request->user()->cart()->first();
         $cartItem = $cart?->items()->where('id', $id)->first();
 
         if (! $cartItem) {
@@ -121,7 +122,87 @@ class CartController extends Controller
     // POST /api/cart/promo (Public / Optional Auth)
     public function applyPromo(Request $request): JsonResponse
     {
-        return $this->errorResponse('Endpoint belum diimplementasikan.', 501);
+        $user = $request->user('sanctum');
+
+        $validated = $request->validate([
+            'code' => ['required', 'string', 'max:50'],
+            'subtotal' => [$user ? 'nullable' : 'required', 'integer', 'min:1'],
+        ]);
+
+        if ($user) {
+            $cartPayload = $this->formatCartPayload($user->cart()->first());
+            $subtotal = (int) $cartPayload['summary']['subtotal'];
+
+            if ($subtotal <= 0) {
+                return $this->errorResponse(
+                    'Keranjang belanja masih kosong.',
+                    422,
+                    ['cart' => ['Tambahkan minimal satu produk ke keranjang sebelum menerapkan promo.']]
+                );
+            }
+        } else {
+            $subtotal = (int) $validated['subtotal'];
+        }
+
+        $code = strtoupper(trim($validated['code']));
+        $promo = Promo::query()->whereRaw('UPPER(code) = ?', [$code])->first();
+
+        if (! $promo) {
+            return $this->errorResponse(
+                'Kode promo tidak ditemukan.',
+                422,
+                ['code' => ['Kode promo tidak ditemukan.']]
+            );
+        }
+
+        if (! $promo->is_active) {
+            return $this->errorResponse(
+                'Kode promo sudah tidak aktif.',
+                422,
+                ['code' => ['Kode promo sudah tidak aktif.']]
+            );
+        }
+
+        if ($promo->isExpired()) {
+            return $this->errorResponse(
+                'Kode promo telah kedaluwarsa.',
+                422,
+                ['code' => ['Kode promo telah kedaluwarsa.']]
+            );
+        }
+
+        if ($subtotal < $promo->min_purchase) {
+            $minFormatted = number_format($promo->min_purchase, 0, ',', '.');
+
+            return $this->errorResponse(
+                'Total belanja belum memenuhi minimal pembelian promo.',
+                422,
+                ['code' => ["Minimal pembelian untuk promo {$promo->code} adalah Rp{$minFormatted}."]]
+            );
+        }
+
+        $discountAmount = match ($promo->discount_type) {
+            'percentage' => (int) floor(($subtotal * $promo->discount_value) / 100),
+            'fixed' => (int) $promo->discount_value,
+            default => 0,
+        };
+
+        $discountAmount = min($discountAmount, $subtotal);
+        $finalTotal = max(0, $subtotal - $discountAmount);
+
+        return $this->apiResponse([
+            'promo' => [
+                'id' => $promo->id,
+                'code' => $promo->code,
+                'discount_type' => $promo->discount_type,
+                'discount_value' => $promo->discount_value,
+                'min_purchase' => $promo->min_purchase,
+                'expires_at' => $promo->expires_at?->toIso8601String(),
+            ],
+            'subtotal' => $subtotal,
+            'discount_amount' => $discountAmount,
+            'final_total' => $finalTotal,
+        ], 'Kode promo berhasil diterapkan');
     }
 
     /**
