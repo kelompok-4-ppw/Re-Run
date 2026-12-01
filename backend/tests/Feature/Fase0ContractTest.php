@@ -90,4 +90,16 @@ class Fase0ContractTest extends TestCase
         $this->assertNotEquals(401, $response->status());
         $this->assertNotEquals(403, $response->status());
     }
+
+    public function test_admin_product_update_route_accepts_post_with_put_method_spoofing(): void
+    {
+        $admin = User::factory()->make();
+        $admin->setAttribute('role', 'admin');
+
+        Sanctum::actingAs($admin);
+
+        $response = $this->post('/api/admin/products/1', ['_method' => 'PUT']);
+
+        $this->assertNotEquals(405, $response->status());
+    }
 }
