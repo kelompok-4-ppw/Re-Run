@@ -128,10 +128,9 @@ export default function CustomerRegister() {
         if (payload.token) {
           localStorage.setItem('rerun_customer_token', payload.token);
         }
-        localStorage.setItem(
-          'rerun_customer_user',
-          JSON.stringify(payload.user || { name: fullName.trim(), email: email.trim(), phone: phone.trim() })
-        );
+        if (payload.user) {
+          localStorage.setItem('rerun_customer_user', JSON.stringify(payload.user));
+        }
         navigate('/login', { state: { registeredEmail: email.trim() } });
         return;
       }
@@ -145,28 +144,11 @@ export default function CustomerRegister() {
         return;
       }
 
-      throw new Error('Fallback to local registration');
-    } catch {
-      const existingCustomers = JSON.parse(localStorage.getItem('rerun_registered_customers') || '[]');
-      const duplicate = existingCustomers.some(
-        (acc) => acc.email.toLowerCase() === email.trim().toLowerCase()
-      );
-      if (duplicate) {
-        setFormError('An account with this email already exists. Please log in instead.');
-        setSubmitting(false);
-        return;
-      }
-
-      const newCustomer = {
-        id: Date.now(),
-        name: fullName.trim(),
-        email: email.trim(),
-        phone: phone.trim(),
-        password,
-      };
-      localStorage.setItem('rerun_registered_customers', JSON.stringify([...existingCustomers, newCustomer]));
+      setFormError(data?.message || 'Registration failed because of a server error. Please try again later.');
       setSubmitting(false);
-      navigate('/login', { state: { registeredEmail: email.trim() } });
+    } catch {
+      setFormError('Cannot reach the server. Please check your connection and try again.');
+      setSubmitting(false);
     }
   };
 

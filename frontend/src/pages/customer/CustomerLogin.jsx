@@ -117,10 +117,12 @@ export default function CustomerLogin() {
       if (res.ok) {
         // Backend membungkus payload di dalam `data` (ApiResponse)
         const payload = data.data || data;
-        completeLoginSession(
-          payload.user || { name: 'Alya Putri', email: email.trim(), phone: '+62 812-3456-7890' },
-          payload.token || 'rerun_customer_session_token'
-        );
+        if (!payload.token) {
+          setFormError('Login response from the server is incomplete. Please try again.');
+          setSubmitting(false);
+          return;
+        }
+        completeLoginSession(payload.user || {}, payload.token);
         return;
       }
 
@@ -130,65 +132,30 @@ export default function CustomerLogin() {
         return;
       }
 
-      throw new Error('Fallback to local authentication');
+      setFormError(data?.message || 'Login failed because of a server error. Please try again later.');
+      setSubmitting(false);
     } catch {
-      const normalizedEmail = email.trim().toLowerCase();
-      const registeredCustomers = JSON.parse(localStorage.getItem('rerun_registered_customers') || '[]');
-      const matchedCustomer = registeredCustomers.find(
-        (acc) => acc.email.toLowerCase() === normalizedEmail
-      );
-
-      if (matchedCustomer) {
-        if (matchedCustomer.password !== password) {
-          setFormError('Incorrect password for this account. Please try again.');
-          setSubmitting(false);
-          return;
-        }
-        completeLoginSession(
-          {
-            id: matchedCustomer.id,
-            name: matchedCustomer.name,
-            email: matchedCustomer.email,
-            phone: matchedCustomer.phone,
-          },
-          `local_customer_${matchedCustomer.id}`
-        );
-        return;
-      }
-
-      // Izinkan login akun demo Alya Putri saat backend Laravel belum aktif
-      const fallbackName =
-        normalizedEmail === 'alya@email.com'
-          ? 'Alya Putri'
-          : email
-              .trim()
-              .split('@')[0]
-              .replace(/[._-]/g, ' ')
-              .replace(/\b\w/g, (c) => c.toUpperCase());
-
-      completeLoginSession(
-        {
-          id: 101,
-          name: fallbackName,
-          email: email.trim(),
-          phone: '+62 812-3456-7890',
-        },
-        'local_customer_demo_token'
-      );
+      setFormError('Cannot reach the server. Please check your connection and try again.');
+      setSubmitting(false);
     }
   };
 
-  const handleGoogleLogin = () => {
+  const handleGoogleLogin = async () => {
     setFormError('');
-    completeLoginSession(
-      {
-        id: 101,
-        name: 'Alya Putri',
-        email: 'alya@email.com',
-        phone: '+62 812-3456-7890',
-      },
-      'google_oauth_customer_token'
-    );
+    try {
+      const res = await fetch(`${API_BASE_URL}/auth/google`, {
+        headers: { Accept: 'application/json' },
+      });
+      const json = await res.json().catch(() => ({}));
+      const redirectUrl = json?.data?.redirect_url;
+      if (res.ok && redirectUrl) {
+        window.location.href = redirectUrl;
+        return;
+      }
+      setFormError(json?.message || 'Google sign-in is not available right now.');
+    } catch {
+      setFormError('Cannot reach the server. Please check your connection and try again.');
+    }
   };
 
   return (

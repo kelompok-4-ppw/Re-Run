@@ -4,7 +4,6 @@ import Logo from '../../components/Logo';
 import '../../styles/admin-login.css';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
-const DEMO_ADMIN_EMAILS = ['admin@rerun.id', 'bramkyru@gmail.com'];
 
 function TshirtOutline({ size = 240, className = '' }) {
   return (
@@ -28,7 +27,7 @@ function TshirtOutline({ size = 240, className = '' }) {
 
 export default function ForgotPassword() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState('bramkyru@gmail.com');
+  const [email, setEmail] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -60,13 +59,9 @@ export default function ForgotPassword() {
         return;
       }
 
-      throw new Error('Fallback to local simulation');
+      setErrorMsg('Unable to send the reset link because of a server error. Please try again later.');
     } catch {
-      if (DEMO_ADMIN_EMAILS.includes(trimmedEmail)) {
-        navigate('/admin/check-email', { state: { email: trimmedEmail } });
-      } else {
-        setErrorMsg('Admin email address was not found.');
-      }
+      setErrorMsg('Cannot reach the server. Please check your connection and try again.');
     } finally {
       setLoading(false);
     }

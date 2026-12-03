@@ -38,7 +38,7 @@ export default function CustomerCheckEmail() {
   const targetEmail =
     location.state?.email ||
     localStorage.getItem('rerun_customer_reset_email') ||
-    'alya@email.com';
+    '';
 
   const [secondsLeft, setSecondsLeft] = useState(45);
   const [resending, setResending] = useState(false);
@@ -63,7 +63,7 @@ export default function CustomerCheckEmail() {
     setResendNotice('');
 
     try {
-      await fetch(`${API_BASE_URL}/forgot-password`, {
+      const res = await fetch(`${API_BASE_URL}/forgot-password`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -71,12 +71,17 @@ export default function CustomerCheckEmail() {
         },
         body: JSON.stringify({ email: targetEmail }),
       });
+      if (res.ok) {
+        setSecondsLeft(45);
+        setResendNotice(`A new reset link has been sent to ${targetEmail}.`);
+      } else {
+        const data = await res.json().catch(() => ({}));
+        setResendNotice(data?.message || 'Could not resend the reset link. Please try again later.');
+      }
     } catch {
-      // Tetap jalankan reset timer lokal saat backend belum aktif
+      setResendNotice('Cannot reach the server. Please check your connection and try again.');
     } finally {
       setResending(false);
-      setSecondsLeft(45);
-      setResendNotice(`A new reset link has been sent to ${targetEmail}.`);
     }
   };
 

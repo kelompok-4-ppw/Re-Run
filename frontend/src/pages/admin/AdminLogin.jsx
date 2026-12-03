@@ -4,14 +4,13 @@ import Logo from '../../components/Logo';
 import '../../styles/admin-login.css';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
-const DEMO_ADMIN_EMAILS = ['admin@rerun.id', 'bramkyru@gmail.com'];
 
 export default function AdminLogin() {
   const navigate = useNavigate();
   const location = useLocation();
   const resetSuccessMsg = location.state?.resetSuccess || '';
 
-  const [email, setEmail] = useState('bramkyru@gmail.com');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -40,7 +39,12 @@ export default function AdminLogin() {
           setLoading(false);
           return;
         }
-        localStorage.setItem('rerun_admin_token', payload.token || 'admin-session-token');
+        if (!payload.token) {
+          setErrorMsg('Login response from the server is incomplete. Please try again.');
+          setLoading(false);
+          return;
+        }
+        localStorage.setItem('rerun_admin_token', payload.token);
         navigate('/admin');
         return;
       }
@@ -51,17 +55,9 @@ export default function AdminLogin() {
         return;
       }
 
-      throw new Error('Fallback to local validation');
+      setErrorMsg('Login failed because of a server error. Please try again later.');
     } catch {
-      const savedCustomPass = localStorage.getItem('rerun_admin_custom_password');
-      const isValidPass = password === 'admin123' || (savedCustomPass && password === savedCustomPass);
-
-      if (DEMO_ADMIN_EMAILS.includes(trimmedEmail) && isValidPass) {
-        localStorage.setItem('rerun_admin_token', 'mock-admin-token');
-        navigate('/admin');
-      } else {
-        setErrorMsg('Incorrect email or password. Please try again.');
-      }
+      setErrorMsg('Cannot reach the server. Please check your connection and try again.');
     } finally {
       setLoading(false);
     }

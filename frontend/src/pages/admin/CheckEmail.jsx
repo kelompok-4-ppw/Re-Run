@@ -27,7 +27,7 @@ function TshirtOutline({ size = 240, className = '' }) {
 
 export default function CheckEmail() {
   const location = useLocation();
-  const targetEmail = location.state?.email || 'admin@rerun.id';
+  const targetEmail = location.state?.email || '';
 
   const [secondsLeft, setSecondsLeft] = useState(45);
   const [resending, setResending] = useState(false);
@@ -49,17 +49,21 @@ export default function CheckEmail() {
     setResentNotice('');
 
     try {
-      await fetch(`${API_BASE_URL}/forgot-password`, {
+      const res = await fetch(`${API_BASE_URL}/forgot-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ email: targetEmail }),
       });
+      if (res.ok) {
+        setSecondsLeft(45);
+        setResentNotice(`A new reset link has been sent to ${targetEmail}.`);
+      } else {
+        setResentNotice('Could not resend the reset link. Please try again later.');
+      }
     } catch {
-      // Tetap lanjutkan simulasi saat backend offline
+      setResentNotice('Cannot reach the server. Please check your connection and try again.');
     } finally {
       setResending(false);
-      setSecondsLeft(45);
-      setResentNotice(`A new reset link has been sent to ${targetEmail}.`);
     }
   };
 

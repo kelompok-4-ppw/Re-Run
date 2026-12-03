@@ -43,8 +43,8 @@ function EyeToggleIcon({ visible }) {
 export default function ResetPassword() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const token = searchParams.get('token') || 'demo-reset-token';
-  const email = searchParams.get('email') || 'bramkyru@gmail.com';
+  const token = searchParams.get('token') || '';
+  const email = searchParams.get('email') || '';
 
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -86,6 +86,11 @@ export default function ResetPassword() {
       return;
     }
 
+    if (!token || !email) {
+      setErrorMsg('This reset link is incomplete. Please request a new one.');
+      return;
+    }
+
     setLoading(true);
     try {
       const res = await fetch(`${API_BASE_URL}/reset-password`, {
@@ -109,10 +114,9 @@ export default function ResetPassword() {
         return;
       }
 
-      throw new Error('Fallback to local simulation');
+      setErrorMsg('Unable to reset password because of a server error. Please try again later.');
     } catch {
-      localStorage.setItem('rerun_admin_custom_password', newPassword);
-      navigate('/admin/password-updated');
+      setErrorMsg('Cannot reach the server. Please check your connection and try again.');
     } finally {
       setLoading(false);
     }

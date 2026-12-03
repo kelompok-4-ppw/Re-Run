@@ -72,10 +72,10 @@ export default function CustomerForgotPassword() {
         return;
       }
 
-      throw new Error('Fallback to local reset flow');
+      setFormError(data?.message || 'Unable to send the reset link because of a server error. Please try again later.');
+      setSubmitting(false);
     } catch {
-      localStorage.setItem('rerun_customer_reset_email', email.trim());
-      setSentSuccess(true);
+      setFormError('Cannot reach the server. Please check your connection and try again.');
       setSubmitting(false);
     }
   };

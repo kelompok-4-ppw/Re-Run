@@ -68,8 +68,8 @@ export default function CustomerResetPassword() {
     searchParams.get('email') ||
     location.state?.email ||
     localStorage.getItem('rerun_customer_reset_email') ||
-    'alya@email.com';
-  const resetToken = searchParams.get('token') || 'demo_reset_token';
+    '';
+  const resetToken = searchParams.get('token') || '';
 
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -121,6 +121,11 @@ export default function CustomerResetPassword() {
       return;
     }
 
+    if (!resetToken || !targetEmail) {
+      setFormError('This reset link is incomplete. Please request a new one from the Forgot Password page.');
+      return;
+    }
+
     setSubmitting(true);
     try {
       const res = await fetch(`${API_BASE_URL}/reset-password`, {
@@ -150,26 +155,11 @@ export default function CustomerResetPassword() {
         return;
       }
 
-      throw new Error('Fallback to local password update');
-    } catch {
-      const existingCustomers = JSON.parse(localStorage.getItem('rerun_registered_customers') || '[]');
-      const idx = existingCustomers.findIndex(
-        (acc) => acc.email.toLowerCase() === targetEmail.toLowerCase()
-      );
-
-      if (idx !== -1) {
-        if (existingCustomers[idx].password === newPassword) {
-          setFormError('Your new password must be different from your previous one.');
-          setSubmitting(false);
-          return;
-        }
-        existingCustomers[idx] = { ...existingCustomers[idx], password: newPassword };
-        localStorage.setItem('rerun_registered_customers', JSON.stringify(existingCustomers));
-      }
-
-      localStorage.removeItem('rerun_customer_reset_email');
+      setFormError(data?.message || 'Unable to reset password because of a server error. Please try again later.');
       setSubmitting(false);
-      navigate('/password-updated', { state: { email: targetEmail } });
+    } catch {
+      setFormError('Cannot reach the server. Please check your connection and try again.');
+      setSubmitting(false);
     }
   };
 
