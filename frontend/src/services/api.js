@@ -30,11 +30,37 @@ export const MOCK_PRODUCTS = [
 export const formatRupiah = (amount) =>
   new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(amount || 0);
 
-export async function fetchProducts() {
+const API_ORIGIN = API_BASE_URL.replace(/\/api\/?$/, '');
+
+function resolveImageUrl(path) {
+  if (!path) return null;
+  if (/^https?:\/\//i.test(path)) return path;
+  return `${API_ORIGIN}/storage/${String(path).replace(/^\/+/, '')}`;
+}
+
+// Ubah bentuk produk dari API (/products) ke bentuk yang dipakai komponen (ProductCard, dll).
+// Data mock sudah berbentuk lama, jadi dibiarkan apa adanya.
+export function normalizeProduct(p) {
+  if (!p || p.base_price === undefined) return p;
+  return {
+    ...p,
+    price: p.base_price,
+    category: p.category?.name ?? p.category ?? '',
+    image: resolveImageUrl(p.primary_image?.image_path) || MOCK_PRODUCTS[0].image,
+  };
+}
+
+export async function fetchProducts(params = {}) {
   try {
-    const res = await fetch(`${API_BASE_URL}/produk`);
+    const query = new URLSearchParams(
+      Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== '')
+    ).toString();
+    const res = await fetch(`${API_BASE_URL}/products${query ? `?${query}` : ''}`, {
+      headers: { Accept: 'application/json' },
+    });
     if (!res.ok) throw new Error('API offline');
-    return await res.json();
+    const json = await res.json();
+    return { ...json, data: (json.data || []).map(normalizeProduct) };
   } catch {
     return { data: MOCK_PRODUCTS };
   }

@@ -257,20 +257,20 @@ export default function OrderDetail() {
 
     try {
       const token = localStorage.getItem('rerun_admin_token');
-      await fetch(`${API_BASE_URL}/admin/orders/${order.slug}/status`, {
+      await fetch(`${API_BASE_URL}/admin/orders/${normalizedSlug}/status`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
-        body: JSON.stringify({ status: selectedNextStatus }),
+        body: JSON.stringify({ status: selectedNextStatus.toLowerCase() }),
       });
     } catch {
       // Lanjutkan pembaruan pada state & storage lokal
     } finally {
       const overrides = JSON.parse(localStorage.getItem('rerun_admin_order_statuses') || '{}');
-      overrides[order.slug] = selectedNextStatus;
+      overrides[order.slug ?? normalizedSlug] = selectedNextStatus;
       localStorage.setItem('rerun_admin_order_statuses', JSON.stringify(overrides));
 
       const now = new Date();

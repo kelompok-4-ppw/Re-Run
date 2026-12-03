@@ -25,15 +25,22 @@ export default function AdminLogin() {
     const trimmedEmail = email.trim().toLowerCase();
 
     try {
-      const res = await fetch(`${API_BASE_URL}/admin/login`, {
+      const res = await fetch(`${API_BASE_URL}/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ email: trimmedEmail, password }),
       });
 
       if (res.ok) {
-        const data = await res.json();
-        localStorage.setItem('rerun_admin_token', data.token || 'admin-session-token');
+        const json = await res.json();
+        // Backend membungkus payload di dalam `data`; endpoint /login dipakai bersama customer & admin
+        const payload = json.data || json;
+        if (payload.user?.role !== 'admin') {
+          setErrorMsg('This account does not have admin access.');
+          setLoading(false);
+          return;
+        }
+        localStorage.setItem('rerun_admin_token', payload.token || 'admin-session-token');
         navigate('/admin');
         return;
       }

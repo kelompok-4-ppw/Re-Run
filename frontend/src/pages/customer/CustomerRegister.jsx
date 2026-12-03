@@ -117,17 +117,20 @@ export default function CustomerRegister() {
           phone: phone.trim(),
           password,
           password_confirmation: confirmPassword,
+          terms_accepted: agreedTerms,
         }),
       });
 
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        if (data.token) {
-          localStorage.setItem('rerun_customer_token', data.token);
+        // Backend membungkus payload di dalam `data` (ApiResponse)
+        const payload = data.data || data;
+        if (payload.token) {
+          localStorage.setItem('rerun_customer_token', payload.token);
         }
         localStorage.setItem(
           'rerun_customer_user',
-          JSON.stringify(data.user || { name: fullName.trim(), email: email.trim(), phone: phone.trim() })
+          JSON.stringify(payload.user || { name: fullName.trim(), email: email.trim(), phone: phone.trim() })
         );
         navigate('/login', { state: { registeredEmail: email.trim() } });
         return;

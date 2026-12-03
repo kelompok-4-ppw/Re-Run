@@ -109,15 +109,17 @@ export default function CustomerLogin() {
         body: JSON.stringify({
           email: email.trim(),
           password,
-          remember: rememberMe,
+          remember_me: rememberMe,
         }),
       });
 
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
+        // Backend membungkus payload di dalam `data` (ApiResponse)
+        const payload = data.data || data;
         completeLoginSession(
-          data.user || { name: 'Alya Putri', email: email.trim(), phone: '+62 812-3456-7890' },
-          data.token || 'rerun_customer_session_token'
+          payload.user || { name: 'Alya Putri', email: email.trim(), phone: '+62 812-3456-7890' },
+          payload.token || 'rerun_customer_session_token'
         );
         return;
       }

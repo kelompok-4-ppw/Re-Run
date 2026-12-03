@@ -1,0 +1,269 @@
+diff --git a/frontend/src/components/ProductCard.jsx b/frontend/src/components/ProductCard.jsx
+index 6959c0f..2af2167 100644
+--- a/frontend/src/components/ProductCard.jsx
++++ b/frontend/src/components/ProductCard.jsx
+@@ -1,12 +1,19 @@
+ import { Link } from 'react-router-dom';
+-import { formatRupiah } from '../services/api';
++import { formatRupiah, MOCK_PRODUCTS } from '../services/api';
+ 
+ export default function ProductCard({ product, onAddToCart }) {
+   const availSize = product.variants?.find((v) => v.stock > 0)?.size || 'M';
+   return (
+     <div className="product-card">
+       <Link to={`/product/${product.slug}`}>
+-        <img src={product.image} alt={product.name} />
++        <img
++          src={product.image}
++          alt={product.name}
++          onError={(e) => {
++            e.currentTarget.onerror = null;
++            e.currentTarget.src = MOCK_PRODUCTS[0].image;
++          }}
++        />
+       </Link>
+       <div style={{ padding: '16px' }}>
+         <div style={{ fontSize: '12px', color: 'var(--color-text-secondary)' }}>{product.category} &middot; {product.condition}</div>
+diff --git a/frontend/src/pages/admin/AdminLogin.jsx b/frontend/src/pages/admin/AdminLogin.jsx
+index 2cd5523..0697dc5 100644
+--- a/frontend/src/pages/admin/AdminLogin.jsx
++++ b/frontend/src/pages/admin/AdminLogin.jsx
+@@ -25,15 +25,22 @@ export default function AdminLogin() {
+     const trimmedEmail = email.trim().toLowerCase();
+ 
+     try {
+-      const res = await fetch(`${API_BASE_URL}/admin/login`, {
++      const res = await fetch(`${API_BASE_URL}/login`, {
+         method: 'POST',
+         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+         body: JSON.stringify({ email: trimmedEmail, password }),
+       });
+ 
+       if (res.ok) {
+-        const data = await res.json();
+-        localStorage.setItem('rerun_admin_token', data.token || 'admin-session-token');
++        const json = await res.json();
++        // Backend membungkus payload di dalam `data`; endpoint /login dipakai bersama customer & admin
++        const payload = json.data || json;
++        if (payload.user?.role !== 'admin') {
++          setErrorMsg('This account does not have admin access.');
++          setLoading(false);
++          return;
++        }
++        localStorage.setItem('rerun_admin_token', payload.token || 'admin-session-token');
+         navigate('/admin');
+         return;
+       }
+diff --git a/frontend/src/pages/admin/CheckEmail.jsx b/frontend/src/pages/admin/CheckEmail.jsx
+index fc462ee..eae8b47 100644
+--- a/frontend/src/pages/admin/CheckEmail.jsx
++++ b/frontend/src/pages/admin/CheckEmail.jsx
+@@ -49,7 +49,7 @@ export default function CheckEmail() {
+     setResentNotice('');
+ 
+     try {
+-      await fetch(`${API_BASE_URL}/admin/forgot-password`, {
++      await fetch(`${API_BASE_URL}/forgot-password`, {
+         method: 'POST',
+         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+         body: JSON.stringify({ email: targetEmail }),
+diff --git a/frontend/src/pages/admin/ForgotPassword.jsx b/frontend/src/pages/admin/ForgotPassword.jsx
+index ecadd6c..f58a1a3 100644
+--- a/frontend/src/pages/admin/ForgotPassword.jsx
++++ b/frontend/src/pages/admin/ForgotPassword.jsx
+@@ -44,7 +44,7 @@ export default function ForgotPassword() {
+ 
+     setLoading(true);
+     try {
+-      const res = await fetch(`${API_BASE_URL}/admin/forgot-password`, {
++      const res = await fetch(`${API_BASE_URL}/forgot-password`, {
+         method: 'POST',
+         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+         body: JSON.stringify({ email: trimmedEmail }),
+diff --git a/frontend/src/pages/admin/OrderDetail.jsx b/frontend/src/pages/admin/OrderDetail.jsx
+index 6695b89..70f5058 100644
+--- a/frontend/src/pages/admin/OrderDetail.jsx
++++ b/frontend/src/pages/admin/OrderDetail.jsx
+@@ -257,20 +257,20 @@ export default function OrderDetail() {
+ 
+     try {
+       const token = localStorage.getItem('rerun_admin_token');
+-      await fetch(`${API_BASE_URL}/admin/orders/${order.slug}/status`, {
++      await fetch(`${API_BASE_URL}/admin/orders/${normalizedSlug}/status`, {
+         method: 'PATCH',
+         headers: {
+           'Content-Type': 'application/json',
+           Accept: 'application/json',
+           ...(token ? { Authorization: `Bearer ${token}` } : {}),
+         },
+-        body: JSON.stringify({ status: selectedNextStatus }),
++        body: JSON.stringify({ status: selectedNextStatus.toLowerCase() }),
+       });
+     } catch {
+       // Lanjutkan pembaruan pada state & storage lokal
+     } finally {
+       const overrides = JSON.parse(localStorage.getItem('rerun_admin_order_statuses') || '{}');
+-      overrides[order.slug] = selectedNextStatus;
++      overrides[order.slug ?? normalizedSlug] = selectedNextStatus;
+       localStorage.setItem('rerun_admin_order_statuses', JSON.stringify(overrides));
+ 
+       const now = new Date();
+diff --git a/frontend/src/pages/admin/Orders.jsx b/frontend/src/pages/admin/Orders.jsx
+index 9584e43..93f93c9 100644
+--- a/frontend/src/pages/admin/Orders.jsx
++++ b/frontend/src/pages/admin/Orders.jsx
+@@ -31,6 +31,34 @@ function formatRupiah(amount) {
+   return `Rp ${Number(amount).toLocaleString('id-ID')}`;
+ }
+ 
++// Ubah baris pesanan dari API (/admin/orders) ke bentuk yang dipakai tabel.
++// `slug` dipakai sebagai segmen URL ke detail pesanan; untuk data API isinya `id` database,
++// karena route backend memakai /admin/orders/{id}. Kolom yang dipakai mengikuti migrasi tabel orders
++// (order_number, name, grand_total, status, created_at); controller admin-nya belum diimplementasikan.
++const capitalize = (v) => (v ? String(v).charAt(0).toUpperCase() + String(v).slice(1) : v);
++
++function normalizeAdminOrder(row) {
++  if (!row || row.order_number === undefined) return row; // data mock sudah berbentuk tabel
++  const created = row.created_at ? new Date(row.created_at) : null;
++  const valid = created && !Number.isNaN(created.getTime());
++  return {
++    ...row,
++    id: `#${row.order_number}`,
++    slug: String(row.id),
++    customer: row.name ?? '-',
++    date: valid
++      ? created.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
++      : '-',
++    timestamp: valid
++      ? created.getFullYear() * 10000 + (created.getMonth() + 1) * 100 + created.getDate()
++      : 0,
++    daysAgo: valid ? Math.floor((Date.now() - created.getTime()) / 86400000) : 0,
++    items: Array.isArray(row.items) ? row.items.length : 0, // relasi items() pada Model Order
++    total: row.grand_total ?? 0,
++    status: capitalize(row.status),
++  };
++}
++
+ export default function Orders() {
+   const outletContext = useOutletContext();
+   const topbarSearch = outletContext?.searchQuery || '';
+@@ -65,7 +93,7 @@ export default function Orders() {
+       .then((res) => (res.ok ? res.json() : null))
+       .then((json) => {
+         if (Array.isArray(json?.data) && json.data.length > 0) {
+-          setOrders(json.data);
++          setOrders(json.data.map(normalizeAdminOrder));
+         }
+       })
+       .catch(() => {
+diff --git a/frontend/src/pages/admin/ResetPassword.jsx b/frontend/src/pages/admin/ResetPassword.jsx
+index 22311d9..a8541f7 100644
+--- a/frontend/src/pages/admin/ResetPassword.jsx
++++ b/frontend/src/pages/admin/ResetPassword.jsx
+@@ -88,7 +88,7 @@ export default function ResetPassword() {
+ 
+     setLoading(true);
+     try {
+-      const res = await fetch(`${API_BASE_URL}/admin/reset-password`, {
++      const res = await fetch(`${API_BASE_URL}/reset-password`, {
+         method: 'POST',
+         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+         body: JSON.stringify({
+diff --git a/frontend/src/pages/customer/CustomerLogin.jsx b/frontend/src/pages/customer/CustomerLogin.jsx
+index 76e2a40..599c9fe 100644
+--- a/frontend/src/pages/customer/CustomerLogin.jsx
++++ b/frontend/src/pages/customer/CustomerLogin.jsx
+@@ -109,15 +109,17 @@ export default function CustomerLogin() {
+         body: JSON.stringify({
+           email: email.trim(),
+           password,
+-          remember: rememberMe,
++          remember_me: rememberMe,
+         }),
+       });
+ 
+       const data = await res.json().catch(() => ({}));
+       if (res.ok) {
++        // Backend membungkus payload di dalam `data` (ApiResponse)
++        const payload = data.data || data;
+         completeLoginSession(
+-          data.user || { name: 'Alya Putri', email: email.trim(), phone: '+62 812-3456-7890' },
+-          data.token || 'rerun_customer_session_token'
++          payload.user || { name: 'Alya Putri', email: email.trim(), phone: '+62 812-3456-7890' },
++          payload.token || 'rerun_customer_session_token'
+         );
+         return;
+       }
+diff --git a/frontend/src/pages/customer/CustomerRegister.jsx b/frontend/src/pages/customer/CustomerRegister.jsx
+index b687e0b..99c1be4 100644
+--- a/frontend/src/pages/customer/CustomerRegister.jsx
++++ b/frontend/src/pages/customer/CustomerRegister.jsx
+@@ -117,17 +117,20 @@ export default function CustomerRegister() {
+           phone: phone.trim(),
+           password,
+           password_confirmation: confirmPassword,
++          terms_accepted: agreedTerms,
+         }),
+       });
+ 
+       const data = await res.json().catch(() => ({}));
+       if (res.ok) {
+-        if (data.token) {
+-          localStorage.setItem('rerun_customer_token', data.token);
++        // Backend membungkus payload di dalam `data` (ApiResponse)
++        const payload = data.data || data;
++        if (payload.token) {
++          localStorage.setItem('rerun_customer_token', payload.token);
+         }
+         localStorage.setItem(
+           'rerun_customer_user',
+-          JSON.stringify(data.user || { name: fullName.trim(), email: email.trim(), phone: phone.trim() })
++          JSON.stringify(payload.user || { name: fullName.trim(), email: email.trim(), phone: phone.trim() })
+         );
+         navigate('/login', { state: { registeredEmail: email.trim() } });
+         return;
+diff --git a/frontend/src/services/api.js b/frontend/src/services/api.js
+index a5edddf..5820262 100644
+--- a/frontend/src/services/api.js
++++ b/frontend/src/services/api.js
+@@ -30,11 +30,37 @@ export const MOCK_PRODUCTS = [
+ export const formatRupiah = (amount) =>
+   new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(amount || 0);
+ 
+-export async function fetchProducts() {
++const API_ORIGIN = API_BASE_URL.replace(/\/api\/?$/, '');
++
++function resolveImageUrl(path) {
++  if (!path) return null;
++  if (/^https?:\/\//i.test(path)) return path;
++  return `${API_ORIGIN}/storage/${String(path).replace(/^\/+/, '')}`;
++}
++
++// Ubah bentuk produk dari API (/products) ke bentuk yang dipakai komponen (ProductCard, dll).
++// Data mock sudah berbentuk lama, jadi dibiarkan apa adanya.
++export function normalizeProduct(p) {
++  if (!p || p.base_price === undefined) return p;
++  return {
++    ...p,
++    price: p.base_price,
++    category: p.category?.name ?? p.category ?? '',
++    image: resolveImageUrl(p.primary_image?.image_path) || MOCK_PRODUCTS[0].image,
++  };
++}
++
++export async function fetchProducts(params = {}) {
+   try {
+-    const res = await fetch(`${API_BASE_URL}/produk`);
++    const query = new URLSearchParams(
++      Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== '')
++    ).toString();
++    const res = await fetch(`${API_BASE_URL}/products${query ? `?${query}` : ''}`, {
++      headers: { Accept: 'application/json' },
++    });
+     if (!res.ok) throw new Error('API offline');
+-    return await res.json();
++    const json = await res.json();
++    return { ...json, data: (json.data || []).map(normalizeProduct) };
+   } catch {
+     return { data: MOCK_PRODUCTS };
+   }

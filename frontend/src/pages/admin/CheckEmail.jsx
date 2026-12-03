@@ -49,7 +49,7 @@ export default function CheckEmail() {
     setResentNotice('');
 
     try {
-      await fetch(`${API_BASE_URL}/admin/forgot-password`, {
+      await fetch(`${API_BASE_URL}/forgot-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ email: targetEmail }),

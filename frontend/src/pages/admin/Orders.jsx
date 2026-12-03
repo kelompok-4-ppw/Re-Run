@@ -31,6 +31,34 @@ function formatRupiah(amount) {
   return `Rp ${Number(amount).toLocaleString('id-ID')}`;
 }
 
+// Ubah baris pesanan dari API (/admin/orders) ke bentuk yang dipakai tabel.
+// `slug` dipakai sebagai segmen URL ke detail pesanan; untuk data API isinya `id` database,
+// karena route backend memakai /admin/orders/{id}. Kolom yang dipakai mengikuti migrasi tabel orders
+// (order_number, name, grand_total, status, created_at); controller admin-nya belum diimplementasikan.
+const capitalize = (v) => (v ? String(v).charAt(0).toUpperCase() + String(v).slice(1) : v);
+
+function normalizeAdminOrder(row) {
+  if (!row || row.order_number === undefined) return row; // data mock sudah berbentuk tabel
+  const created = row.created_at ? new Date(row.created_at) : null;
+  const valid = created && !Number.isNaN(created.getTime());
+  return {
+    ...row,
+    id: `#${row.order_number}`,
+    slug: String(row.id),
+    customer: row.name ?? '-',
+    date: valid
+      ? created.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+      : '-',
+    timestamp: valid
+      ? created.getFullYear() * 10000 + (created.getMonth() + 1) * 100 + created.getDate()
+      : 0,
+    daysAgo: valid ? Math.floor((Date.now() - created.getTime()) / 86400000) : 0,
+    items: Array.isArray(row.items) ? row.items.length : 0, // relasi items() pada Model Order
+    total: row.grand_total ?? 0,
+    status: capitalize(row.status),
+  };
+}
+
 export default function Orders() {
   const outletContext = useOutletContext();
   const topbarSearch = outletContext?.searchQuery || '';
@@ -65,7 +93,7 @@ export default function Orders() {
       .then((res) => (res.ok ? res.json() : null))
       .then((json) => {
         if (Array.isArray(json?.data) && json.data.length > 0) {
-          setOrders(json.data);
+          setOrders(json.data.map(normalizeAdminOrder));
         }
       })
       .catch(() => {
