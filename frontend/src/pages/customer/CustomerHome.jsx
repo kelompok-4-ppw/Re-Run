@@ -1,86 +1,32 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import CustomerNavbar from '../../components/CustomerNavbar';
 import CustomerFooter from '../../components/CustomerFooter';
 import '../../styles/customer-landing.css';
+import { apiRequest, resolveImageUrl } from '../../services/api';
 
-const FEATURED_PRODUCTS = [
-  {
-    id: 1,
-    name: 'AeroFit Running Tee',
-    price: 249000,
-    sizes: 'Sizes: S · M · L · XL',
-    badge: 'NEW',
-    badgeClass: 'new',
-    mediaVariant: '',
-  },
-  {
-    id: 2,
-    name: 'CoolDry Run Tee',
-    price: 389000,
-    sizes: 'Sizes: M · L · XL',
-    badge: 'PRE-LOVED',
-    badgeClass: 'preloved',
-    mediaVariant: 'variant-neutral',
-  },
-  {
-    id: 3,
-    name: 'Pace Lite Tee',
-    price: 279000,
-    sizes: 'Sizes: S · M · L',
-    badge: 'LIMITED',
-    badgeClass: 'limited',
-    mediaVariant: '',
-  },
-  {
-    id: 4,
-    name: 'Race Day Tee',
-    price: 159000,
-    sizes: 'Sizes: S · M · L · XL',
-    badge: null,
-    badgeClass: '',
-    mediaVariant: 'variant-neutral',
-  },
-];
+const BADGE_MAP = {
+  new: { badge: 'NEW', badgeClass: 'new' },
+  pre_loved: { badge: 'PRE-LOVED', badgeClass: 'preloved' },
+  limited: { badge: 'LIMITED', badgeClass: 'limited' },
+};
 
-const NEW_ARRIVALS = [
-  {
-    id: 5,
-    name: 'Boxy Run Tee',
-    price: 459000,
-    sizes: 'Sizes: M · L',
-    badge: 'NEW',
-    badgeClass: 'new',
-    mediaVariant: 'variant-neutral',
-  },
-  {
-    id: 6,
-    name: 'Lightweight Run Tee',
-    price: 219000,
-    sizes: 'Sizes: S · M · L',
-    badge: 'NEW',
-    badgeClass: 'new',
+// Bentuk produk dari GET /home -> bentuk kartu
+function toCard(p) {
+  const inStock = (p.variants || []).filter((v) => v.stock > 0).map((v) => v.size);
+  const badgeInfo = BADGE_MAP[p.badge] || { badge: null, badgeClass: '' };
+  return {
+    id: p.id,
+    slug: p.slug,
+    name: p.name,
+    price: p.base_price,
+    sizes: inStock.length ? `Sizes: ${inStock.join(' · ')}` : 'Out of stock',
+    image: resolveImageUrl(p.primary_image?.image_path),
+    isWishlisted: Boolean(p.is_wishlisted),
     mediaVariant: '',
-  },
-  {
-    id: 7,
-    name: 'City Run Tee',
-    price: 329000,
-    sizes: 'Sizes: S · M · L · XL',
-    badge: 'NEW',
-    badgeClass: 'new',
-    mediaVariant: 'variant-neutral',
-  },
-  {
-    id: 8,
-    name: 'Seamless Run Tee',
-    price: 199000,
-    sizes: 'Sizes: XS · S · M',
-    badge: 'NEW',
-    badgeClass: 'new',
-    mediaVariant: '',
-  },
-];
+    ...badgeInfo,
+  };
+}
 
 function TshirtSilhouette({ size = 86 }) {
   return (
@@ -113,30 +59,66 @@ function ChevronRightSmall() {
 export default function CustomerHome() {
   const navigate = useNavigate();
 
-  const [wishlistIds, setWishlistIds] = useState(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem('rerun_customer_wishlist') || '[]');
-      return Array.isArray(saved) ? saved.map((item) => (typeof item === 'object' ? item.id : item)) : [];
-    } catch {
-      return [];
+  const [featured, setFeatured] = useState([]);
+  const [newArrivals, setNewArrivals] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [wishlistIds, setWishlistIds] = useState([]);
+  const [wishlistError, setWishlistError] = useState('');
+
+  // GET /home (kirim token customer bila ada agar is_wishlisted terisi)
+  useEffect(() => {
+    let cancelled = false;
+    apiRequest('/home', { auth: 'customer' }).then((r) => {
+      if (cancelled) return;
+      setLoading(false);
+      if (!r.ok) {
+        setLoadError(r.message);
+        return;
+      }
+      const f = (r.data?.featured_products || []).map(toCard);
+      const n = (r.data?.new_arrivals || []).map(toCard);
+      setFeatured(f);
+      setNewArrivals(n);
+      setWishlistIds([...f, ...n].filter((c) => c.isWishlisted).map((c) => c.id));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // POST /wishlist/toggle (wajib login). Cache localStorage hanya mencerminkan GET /wishlist untuk badge navbar.
+  const toggleWishlist = async (product) => {
+    setWishlistError('');
+    if (!localStorage.getItem('rerun_customer_token')) {
+      navigate('/login');
+      return;
     }
-  });
-
-  const toggleWishlist = (product) => {
-    try {
-      const saved = JSON.parse(localStorage.getItem('rerun_customer_wishlist') || '[]');
-      const list = Array.isArray(saved) ? saved : [];
-      const exists = list.some((item) => (typeof item === 'object' ? item.id === product.id : item === product.id));
-
-      const updated = exists
-        ? list.filter((item) => (typeof item === 'object' ? item.id !== product.id : item !== product.id))
-        : [...list, product];
-
-      localStorage.setItem('rerun_customer_wishlist', JSON.stringify(updated));
-      setWishlistIds(updated.map((item) => (typeof item === 'object' ? item.id : item)));
-      window.dispatchEvent(new Event('rerun-store-updated'));
-    } catch {
-      // Abaikan jika storage penuh
+    const r = await apiRequest('/wishlist/toggle', {
+      method: 'POST',
+      auth: 'customer',
+      body: { product_id: product.id },
+    });
+    if (!r.ok) {
+      if (r.status === 401) {
+        localStorage.removeItem('rerun_customer_token');
+        navigate('/login');
+        return;
+      }
+      setWishlistError(r.message);
+      return;
+    }
+    setWishlistIds((prev) =>
+      r.data?.is_wishlisted ? [...new Set([...prev, product.id])] : prev.filter((id) => id !== product.id)
+    );
+    const list = await apiRequest('/wishlist', { auth: 'customer' });
+    if (list.ok && Array.isArray(list.data)) {
+      try {
+        localStorage.setItem('rerun_customer_wishlist', JSON.stringify(list.data));
+        window.dispatchEvent(new Event('rerun-store-updated'));
+      } catch {
+        // Abaikan jika storage penuh
+      }
     }
   };
 
@@ -148,11 +130,11 @@ export default function CustomerHome() {
         className="guest-prod-card"
         role="button"
         tabIndex={0}
-        onClick={() => navigate(`/product/${product.id}`)}
+        onClick={() => navigate(`/product/${product.slug}`)}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            navigate(`/product/${product.id}`);
+            navigate(`/product/${product.slug}`);
           }
         }}
       >
@@ -184,10 +166,20 @@ export default function CustomerHome() {
           </button>
 
           <TshirtSilhouette size={86} />
+          {product.image && (
+            <img
+              src={product.image}
+              alt={product.name}
+              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit' }}
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+            />
+          )}
         </div>
 
         <div className="guest-prod-name">{product.name}</div>
-        <div className="guest-prod-price">Rp {product.price.toLocaleString('id-ID')}</div>
+        <div className="guest-prod-price">Rp {Number(product.price || 0).toLocaleString('id-ID')}</div>
         <div className="guest-prod-sizes">{product.sizes}</div>
       </div>
     );
@@ -250,8 +242,19 @@ export default function CustomerHome() {
             </Link>
           </div>
 
+          {wishlistError && (
+            <p role="alert" style={{ color: '#B91C1C', fontSize: '13px', marginBottom: '12px' }}>{wishlistError}</p>
+          )}
           <div className="popular-grid">
-            {FEATURED_PRODUCTS.map(renderProductCard)}
+            {loading ? (
+              <p className="section-sub">Loading products...</p>
+            ) : loadError ? (
+              <p className="section-sub" role="alert" style={{ color: '#B91C1C' }}>{loadError}</p>
+            ) : featured.length === 0 ? (
+              <p className="section-sub">No products yet.</p>
+            ) : (
+              featured.map(renderProductCard)
+            )}
           </div>
         </div>
       </section>
@@ -276,7 +279,15 @@ export default function CustomerHome() {
           </div>
 
           <div className="popular-grid">
-            {NEW_ARRIVALS.map(renderProductCard)}
+            {loading ? (
+              <p className="section-sub">Loading products...</p>
+            ) : loadError ? (
+              <p className="section-sub" role="alert" style={{ color: '#B91C1C' }}>{loadError}</p>
+            ) : newArrivals.length === 0 ? (
+              <p className="section-sub">No products yet.</p>
+            ) : (
+              newArrivals.map(renderProductCard)
+            )}
           </div>
         </div>
       </section>

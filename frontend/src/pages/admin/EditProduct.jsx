@@ -1,95 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import '../../styles/admin-product-form.css';
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
+import { apiRequest, fetchCategories, resolveImageUrl } from '../../services/api';
 
 const SIZES = ['XS', 'S', 'M', 'L', 'XL'];
-const CATEGORIES = ['Essentials', 'Performance', 'Race Day', 'Trail'];
-
-const SEED_PRODUCTS_DETAIL = {
-  1: {
-    id: 1,
-    name: 'AeroFit Running Tee',
-    sku: 'SKU RR-SS-001',
-    description:
-      'A lightweight running tee in breathable, quick-dry fabric with flatlock seams and mesh panels.',
-    category: 'Essentials',
-    price: 249000,
-    variants: { XS: 0, S: 6, M: 3, L: 5, XL: 4 },
-  },
-  2: {
-    id: 2,
-    name: 'CoolDry Run Tee',
-    sku: 'SKU RR-LS-014',
-    description:
-      'Moisture-wicking long-sleeve running top engineered for cool morning tempo sessions.',
-    category: 'Performance',
-    price: 389000,
-    variants: { XS: 0, S: 1, M: 1, L: 1, XL: 0 },
-  },
-  3: {
-    id: 3,
-    name: 'Pace Lite Tee',
-    sku: 'SKU RR-SG-007',
-    description:
-      'Ultralight singlet cut with bonded hems to minimize chafing on race day.',
-    category: 'Race Day',
-    price: 279000,
-    variants: { XS: 0, S: 0, M: 0, L: 0, XL: 0 },
-  },
-  4: {
-    id: 4,
-    name: 'Race Day Tee',
-    sku: 'SKU RR-RE-022',
-    description:
-      'Durable trail-ready tee with abrasion-resistant shoulder panels and recycled polyester knit.',
-    category: 'Trail',
-    price: 159000,
-    variants: { XS: 0, S: 0, M: 0, L: 0, XL: 0 },
-  },
-  5: {
-    id: 5,
-    name: 'Lightweight Run Tee',
-    sku: 'SKU RR-SS-009',
-    description:
-      'Everyday training t-shirt with four-way stretch and reflective back tab.',
-    category: 'Essentials',
-    price: 219000,
-    variants: { XS: 0, S: 2, M: 0, L: 0, XL: 0 },
-  },
-  6: {
-    id: 6,
-    name: 'Seamless Run Tee',
-    sku: 'SKU RR-SS-012',
-    description:
-      'Circular-knit seamless construction with body-mapped ventilation zones.',
-    category: 'Essentials',
-    price: 199000,
-    variants: { XS: 2, S: 3, M: 4, L: 2, XL: 1 },
-  },
-  7: {
-    id: 7,
-    name: 'Boxy Run Tee',
-    sku: 'SKU RR-LS-020',
-    description:
-      'Relaxed boxy silhouette crafted from soft-touch performance cotton blend.',
-    category: 'Performance',
-    price: 459000,
-    variants: { XS: 1, S: 2, M: 3, L: 2, XL: 1 },
-  },
-  8: {
-    id: 8,
-    name: 'City Run Tee',
-    sku: 'SKU RR-SG-011',
-    description:
-      'All-around road running tee with 360-degree low-light reflectivity.',
-    category: 'Race Day',
-    price: 329000,
-    variants: { XS: 2, S: 4, M: 4, L: 3, XL: 1 },
-  },
-};
-
 function getStockStatus(qty) {
   if (qty <= 0) return { label: 'Out of Stock', className: 'status-out-of-stock' };
   if (qty <= 3) return { label: 'Low Stock', className: 'status-low-stock' };
@@ -112,75 +26,71 @@ export default function EditProduct() {
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
 
-  const numericId = Number(id) || 1;
-
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [category, setCategory] = useState('Essentials');
+  const [category, setCategory] = useState('');
+  const [categories, setCategories] = useState([]);
   const [price, setPrice] = useState('');
   const [variants, setVariants] = useState({ XS: 0, S: 0, M: 0, L: 0, XL: 0 });
+  // Varian yang sudah ada di server (size -> id), agar update mencocokkan varian yang sama
+  const [existingVariantIds, setExistingVariantIds] = useState({});
 
-  // 3 slot gambar galeri (default terisi placeholder desain, slot ke-2 aktif sesuai mockup)
+  // 3 slot gambar galeri: 'existing' (dari server), 'uploaded' (file baru), 'empty'
   const [gallerySlots, setGallerySlots] = useState([
-    { id: 0, type: 'placeholder', url: null, file: null },
-    { id: 1, type: 'placeholder', url: null, file: null },
-    { id: 2, type: 'placeholder', url: null, file: null },
+    { id: 0, type: 'empty', url: null, file: null, imageId: null },
+    { id: 1, type: 'empty', url: null, file: null, imageId: null },
+    { id: 2, type: 'empty', url: null, file: null, imageId: null },
   ]);
-  const [activeSlotIndex, setActiveSlotIndex] = useState(1);
+  const [activeSlotIndex, setActiveSlotIndex] = useState(0);
+  const [removedImageIds, setRemovedImageIds] = useState([]);
 
+  const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    const loadInitialProduct = () => {
-      const overrides = JSON.parse(localStorage.getItem('rerun_admin_product_overrides') || '{}');
-      const customProducts = JSON.parse(localStorage.getItem('rerun_admin_custom_products') || '[]');
+    fetchCategories().then(setCategories);
+  }, []);
 
-      const foundCustom = customProducts.find((item) => String(item.id) === String(id));
-      const baseProduct = overrides[id] || foundCustom || SEED_PRODUCTS_DETAIL[numericId] || SEED_PRODUCTS_DETAIL[1];
+  // GET /admin/products/{id}
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    apiRequest(`/admin/products/${id}`, { auth: 'admin' }).then((r) => {
+      if (cancelled) return;
+      setLoading(false);
+      if (!r.ok) {
+        setErrorMsg(r.status === 404 ? 'Product not found.' : r.message);
+        return;
+      }
+      const prod = r.data;
+      setName(prod.name || '');
+      setDescription(prod.description || '');
+      setCategory(prod.category_id ? String(prod.category_id) : '');
+      setPrice(String(prod.base_price ?? ''));
 
-      setName(baseProduct.name || '');
-      setDescription(
-        baseProduct.description ||
-          'A lightweight running tee in breathable, quick-dry fabric with flatlock seams and mesh panels.'
-      );
-      setCategory(baseProduct.category || 'Essentials');
-      setPrice(String(baseProduct.price || 249000));
-      setVariants(
-        baseProduct.variants || {
-          XS: 0,
-          S: Math.max(0, Math.floor((baseProduct.stock || 0) / 2)),
-          M: Math.ceil((baseProduct.stock || 0) / 2),
-          L: 0,
-          XL: 0,
-        }
-      );
-    };
-
-    loadInitialProduct();
-
-    const token = localStorage.getItem('rerun_admin_token');
-    fetch(`${API_BASE_URL}/admin/products/${id}`, {
-      headers: {
-        Accept: 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((json) => {
-        const prod = json?.data || json;
-        if (prod?.name) {
-          setName(prod.name);
-          if (prod.description) setDescription(prod.description);
-          if (prod.category) setCategory(prod.category);
-          if (prod.price) setPrice(String(prod.price));
-          if (prod.variants) setVariants(prod.variants);
-        }
-      })
-      .catch(() => {
-        // Tetap gunakan data lokal saat backend belum aktif
+      const stockBySize = { XS: 0, S: 0, M: 0, L: 0, XL: 0 };
+      const idBySize = {};
+      (prod.variants || []).forEach((v) => {
+        stockBySize[v.size] = v.stock;
+        idBySize[v.size] = v.id;
       });
-  }, [id, numericId]);
+      setVariants(stockBySize);
+      setExistingVariantIds(idBySize);
+
+      const slots = [0, 1, 2].map((n) => {
+        const img = (prod.images || [])[n];
+        return img
+          ? { id: n, type: 'existing', url: resolveImageUrl(img.image_url || img.image_path), file: null, imageId: img.id }
+          : { id: n, type: 'empty', url: null, file: null, imageId: null };
+      });
+      setGallerySlots(slots);
+      setActiveSlotIndex(0);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
 
   const handlePriceChange = (e) => {
     const digitsOnly = e.target.value.replace(/\D/g, '');
@@ -198,9 +108,11 @@ export default function EditProduct() {
   const activeSlot = gallerySlots[activeSlotIndex];
 
   const handleRemoveActiveImage = () => {
+    const slot = gallerySlots[activeSlotIndex];
+    if (slot?.imageId) setRemovedImageIds((prev) => [...prev, slot.imageId]);
     setGallerySlots((prev) => {
-      const updated = prev.map((slot, idx) =>
-        idx === activeSlotIndex ? { ...slot, type: 'empty', url: null, file: null } : slot
+      const updated = prev.map((item, idx) =>
+        idx === activeSlotIndex ? { ...item, type: 'empty', url: null, file: null, imageId: null } : item
       );
       const nextFilledIndex = updated.findIndex((s) => s.type !== 'empty');
       if (nextFilledIndex !== -1) {
@@ -226,9 +138,11 @@ export default function EditProduct() {
     }
 
     const previewUrl = URL.createObjectURL(file);
+    const replaced = gallerySlots[activeSlotIndex];
+    if (replaced?.imageId) setRemovedImageIds((prev) => [...prev, replaced.imageId]);
     setGallerySlots((prev) =>
       prev.map((slot, idx) =>
-        idx === activeSlotIndex ? { ...slot, type: 'uploaded', url: previewUrl, file } : slot
+        idx === activeSlotIndex ? { ...slot, type: 'uploaded', url: previewUrl, file, imageId: null } : slot
       )
     );
   };
@@ -250,71 +164,48 @@ export default function EditProduct() {
       return;
     }
 
-    const totalStock = Object.values(variants).reduce((sum, qty) => sum + qty, 0);
-    const overallStatus = getStockStatus(totalStock).label;
+    // Varian dikirim bila stok > 0 atau varian itu sudah ada di server (agar tidak terhapus tak sengaja)
+    const variantPayload = SIZES.filter((size) => variants[size] > 0 || existingVariantIds[size]).map((size) => ({
+      ...(existingVariantIds[size] ? { id: existingVariantIds[size] } : {}),
+      size,
+      stock: variants[size],
+    }));
+    if (variantPayload.length === 0) {
+      setErrorMsg('Please set the stock of at least one size.');
+      return;
+    }
 
     setSaving(true);
-    try {
-      const token = localStorage.getItem('rerun_admin_token');
-      const formData = new FormData();
-      formData.append('_method', 'PUT');
-      formData.append('name', name.trim());
-      formData.append('description', description.trim());
-      formData.append('category', category);
-      formData.append('price', price);
-      formData.append('variants', JSON.stringify(variants));
 
-      gallerySlots.forEach((slot, idx) => {
-        if (slot.file) {
-          formData.append(`images[${idx}]`, slot.file);
-        }
-      });
-
-      const res = await fetch(`${API_BASE_URL}/admin/products/${id}`, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: formData,
-      });
-
-      if (res.ok) {
-        navigate('/admin/products');
+    // Hapus gambar yang dibuang/diganti lebih dulu: DELETE /admin/products/images/{imageId}
+    for (const imageId of removedImageIds) {
+      const del = await apiRequest(`/admin/products/images/${imageId}`, { method: 'DELETE', auth: 'admin' });
+      if (!del.ok && del.status !== 404) {
+        setSaving(false);
+        setErrorMsg(del.message);
         return;
       }
-
-      throw new Error('Fallback to local storage');
-    } catch {
-      const baseSeed = SEED_PRODUCTS_DETAIL[numericId] || { id: numericId, sku: 'SKU RR-SS-001' };
-      const updatedRecord = {
-        ...baseSeed,
-        id: numericId,
-        name: name.trim(),
-        description: description.trim(),
-        category,
-        price: Number(price),
-        stock: totalStock,
-        variants,
-        status: overallStatus,
-      };
-
-      const overrides = JSON.parse(localStorage.getItem('rerun_admin_product_overrides') || '{}');
-      overrides[String(id)] = updatedRecord;
-      localStorage.setItem('rerun_admin_product_overrides', JSON.stringify(overrides));
-
-      const customProducts = JSON.parse(localStorage.getItem('rerun_admin_custom_products') || '[]');
-      if (customProducts.some((item) => String(item.id) === String(id))) {
-        const updatedCustom = customProducts.map((item) =>
-          String(item.id) === String(id) ? { ...item, ...updatedRecord } : item
-        );
-        localStorage.setItem('rerun_admin_custom_products', JSON.stringify(updatedCustom));
-      }
-
-      navigate('/admin/products');
-    } finally {
-      setSaving(false);
     }
+    setRemovedImageIds([]);
+
+    const formData = new FormData();
+    formData.append('_method', 'PUT');
+    formData.append('name', name.trim());
+    formData.append('description', description.trim());
+    formData.append('category_id', category);
+    formData.append('base_price', price);
+    formData.append('variants', JSON.stringify(variantPayload));
+    gallerySlots.forEach((slot) => {
+      if (slot.file) formData.append('images[]', slot.file);
+    });
+
+    const r = await apiRequest(`/admin/products/${id}`, { method: 'POST', auth: 'admin', body: formData });
+    setSaving(false);
+    if (r.ok) {
+      navigate('/admin/products');
+      return;
+    }
+    setErrorMsg(r.message);
   };
 
   return (
@@ -401,9 +292,9 @@ export default function EditProduct() {
                       if (errorMsg) setErrorMsg('');
                     }}
                   >
-                    {CATEGORIES.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
+                    {categories.map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.name}
                       </option>
                     ))}
                   </select>
@@ -603,7 +494,7 @@ export default function EditProduct() {
 
           {/* Card 4: Tombol Save Changes & Cancel */}
           <div className="form-actions-card">
-            <button type="submit" className="btn-save-product" disabled={saving}>
+            <button type="submit" className="btn-save-product" disabled={saving || loading}>
               {saving ? 'Saving...' : 'Save Changes'}
             </button>
             <Link to="/admin/products" className="btn-cancel-product">

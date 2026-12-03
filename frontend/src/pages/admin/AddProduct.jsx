@@ -1,11 +1,9 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import '../../styles/admin-product-form.css';
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
+import { apiRequest, fetchCategories } from '../../services/api';
 
 const SIZES = ['XS', 'S', 'M', 'L', 'XL'];
-const CATEGORIES = ['Essentials', 'Performance', 'Race Day', 'Trail'];
 
 function getStockStatus(qty) {
   if (qty <= 0) return { label: 'Out of Stock', className: 'status-out-of-stock' };
@@ -19,18 +17,6 @@ function formatFileSize(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-function generateSku(category) {
-  const prefixMap = {
-    Essentials: 'SS',
-    Performance: 'LS',
-    'Race Day': 'SG',
-    Trail: 'RE',
-  };
-  const code = prefixMap[category] || 'SS';
-  const rand = String(Math.floor(25 + Math.random() * 74)).padStart(3, '0');
-  return `SKU RR-${code}-${rand}`;
-}
-
 export default function AddProduct() {
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
@@ -38,6 +24,11 @@ export default function AddProduct() {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState('');
+  const [categories, setCategories] = useState([]);
+
+  useEffect(() => {
+    fetchCategories().then(setCategories);
+  }, []);
   const [price, setPrice] = useState('');
   const [variants, setVariants] = useState({
     XS: 0,
@@ -125,55 +116,34 @@ export default function AddProduct() {
       return;
     }
 
-    const totalStock = Object.values(variants).reduce((sum, qty) => sum + qty, 0);
-    const overallStatus = getStockStatus(totalStock).label;
+    // Backend mewajibkan minimal 1 varian; hanya ukuran dengan stok > 0 yang dikirim
+    const variantPayload = SIZES.filter((size) => variants[size] > 0).map((size) => ({
+      size,
+      stock: variants[size],
+    }));
+    if (variantPayload.length === 0) {
+      setErrorMsg('Please set the stock of at least one size.');
+      return;
+    }
 
     setSaving(true);
-    try {
-      const token = localStorage.getItem('rerun_admin_token');
-      const formData = new FormData();
-      formData.append('name', name.trim());
-      formData.append('description', description.trim());
-      formData.append('category', category);
-      formData.append('price', price);
-      formData.append('variants', JSON.stringify(variants));
-      if (imageFile) {
-        formData.append('image', imageFile);
-      }
-
-      const res = await fetch(`${API_BASE_URL}/admin/products`, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: formData,
-      });
-
-      if (res.ok) {
-        navigate('/admin/products');
-        return;
-      }
-
-      throw new Error('Fallback to local storage');
-    } catch {
-      const existingSaved = JSON.parse(localStorage.getItem('rerun_admin_custom_products') || '[]');
-      const newProduct = {
-        id: Date.now(),
-        name: name.trim(),
-        description: description.trim(),
-        sku: generateSku(category),
-        category,
-        price: Number(price),
-        stock: totalStock,
-        variants,
-        status: overallStatus,
-      };
-      localStorage.setItem('rerun_admin_custom_products', JSON.stringify([newProduct, ...existingSaved]));
-      navigate('/admin/products');
-    } finally {
-      setSaving(false);
+    const formData = new FormData();
+    formData.append('name', name.trim());
+    formData.append('description', description.trim());
+    formData.append('category_id', category);
+    formData.append('base_price', price);
+    formData.append('variants', JSON.stringify(variantPayload));
+    if (imageFile) {
+      formData.append('images[]', imageFile);
     }
+
+    const r = await apiRequest('/admin/products', { method: 'POST', auth: 'admin', body: formData });
+    setSaving(false);
+    if (r.ok) {
+      navigate('/admin/products');
+      return;
+    }
+    setErrorMsg(r.message);
   };
 
   return (
@@ -263,9 +233,9 @@ export default function AddProduct() {
                     <option value="" disabled>
                       Select category
                     </option>
-                    {CATEGORIES.map((cat) => (
-                      <option key={cat} value={cat} style={{ color: 'var(--color-text-dark)' }}>
-                        {cat}
+                    {categories.map((cat) => (
+                      <option key={cat.id} value={cat.id} style={{ color: 'var(--color-text-dark)' }}>
+                        {cat.name}
                       </option>
                     ))}
                   </select>

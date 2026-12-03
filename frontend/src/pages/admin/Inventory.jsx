@@ -2,26 +2,30 @@ import { useState, useEffect, useRef } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import '../../styles/admin-inventory.css';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
+import { apiRequest, fetchCategories } from '../../services/api';
 
-const INITIAL_VARIANTS = [
-  { id: 1, name: 'AeroFit Running Tee', sku: 'SKU RR-SS-001', category: 'Essentials', size: 'M', stock: 8 },
-  { id: 2, name: 'AeroFit Running Tee', sku: 'SKU RR-SS-001', category: 'Essentials', size: 'L', stock: 5 },
-  { id: 3, name: 'CoolDry Run Tee', sku: 'SKU RR-LS-014', category: 'Performance', size: 'L', stock: 3 },
-  { id: 4, name: 'Pace Lite Tee', sku: 'SKU RR-SG-007', category: 'Race Day', size: 'M', stock: 0 },
-  { id: 5, name: 'Race Day Tee', sku: 'SKU RR-RE-022', category: 'Trail', size: 'XL', stock: 0 },
-  { id: 6, name: 'Lightweight Run Tee', sku: 'SKU RR-SS-009', category: 'Essentials', size: 'S', stock: 2 },
-  { id: 7, name: 'Seamless Run Tee', sku: 'SKU RR-SS-012', category: 'Essentials', size: 'M', stock: 12 },
-  { id: 8, name: 'Boxy Run Tee', sku: 'SKU RR-LS-020', category: 'Performance', size: 'M', stock: 9 },
-];
-
-const CATEGORY_OPTIONS = ['All', 'Essentials', 'Performance', 'Race Day', 'Trail'];
+const PER_PAGE = 8;
 const STATUS_OPTIONS = ['All', 'In Stock', 'Low Stock', 'Out of Stock'];
+const STATUS_PARAM = { 'In Stock': 'in_stock', 'Low Stock': 'low_stock', 'Out of Stock': 'out_of_stock' };
 
-function getVariantStatus(stock) {
+// Status mengikuti aturan backend: stok <= 0 habis, stok <= low_stock_threshold menipis.
+function getVariantStatus(stock, threshold = 5) {
   if (stock <= 0) return { label: 'Out of Stock', className: 'status-out-of-stock' };
-  if (stock < 5) return { label: 'Low Stock', className: 'status-low-stock' };
+  if (stock <= threshold) return { label: 'Low Stock', className: 'status-low-stock' };
   return { label: 'In Stock', className: 'status-in-stock' };
+}
+
+// Bentuk respons GET /admin/inventory (data.variants[]) -> bentuk baris tabel
+function toRow(v) {
+  return {
+    id: v.id,
+    name: v.product?.name || '-',
+    sku: v.sku || '-',
+    category: v.product?.category?.name || '-',
+    size: v.size,
+    stock: v.stock,
+    threshold: v.low_stock_threshold ?? 5,
+  };
 }
 
 function TshirtThumbIcon() {
@@ -59,54 +63,71 @@ export default function Inventory() {
   const outletContext = useOutletContext();
   const topbarSearch = outletContext?.searchQuery || '';
 
-  const [variants, setVariants] = useState(INITIAL_VARIANTS);
+  const [variants, setVariants] = useState([]);
+  const [summary, setSummary] = useState(null);
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [actionError, setActionError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
+
   const [localSearch, setLocalSearch] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedStatus, setSelectedStatus] = useState('All');
   const [openDropdown, setOpenDropdown] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
 
-  // Baris pertama aktif dalam mode edit inline sesuai mockup
-  const [editingRowId, setEditingRowId] = useState(1);
-  const [draftStock, setDraftStock] = useState(8);
+  const [editingRowId, setEditingRowId] = useState(null);
+  const [draftStock, setDraftStock] = useState(0);
+  const [savingRow, setSavingRow] = useState(false);
 
   // Modal Quick Update Stock dari tombol header kanan atas
   const [bulkModalOpen, setBulkModalOpen] = useState(false);
-  const [modalVariantId, setModalVariantId] = useState(1);
-  const [modalStockValue, setModalStockValue] = useState(8);
+  const [modalVariantId, setModalVariantId] = useState(null);
+  const [modalStockValue, setModalStockValue] = useState(0);
 
   const filterBarRef = useRef(null);
 
-  useEffect(() => {
-    const savedOverrides = JSON.parse(localStorage.getItem('rerun_admin_inventory_overrides') || '{}');
-    if (Object.keys(savedOverrides).length > 0) {
-      const merged = INITIAL_VARIANTS.map((item) =>
-        savedOverrides[String(item.id)] !== undefined
-          ? { ...item, stock: Number(savedOverrides[String(item.id)]) }
-          : item
-      );
-      setVariants(merged);
-      const firstRow = merged.find((v) => v.id === 1);
-      if (firstRow) setDraftStock(firstRow.stock);
-    }
+  const effectiveQuery = (localSearch || topbarSearch).trim();
 
-    const token = localStorage.getItem('rerun_admin_token');
-    fetch(`${API_BASE_URL}/admin/inventory`, {
-      headers: {
-        Accept: 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((json) => {
-        if (Array.isArray(json?.data) && json.data.length > 0) {
-          setVariants(json.data);
-        }
-      })
-      .catch(() => {
-        // Gunakan data lokal saat backend Laravel belum aktif
-      });
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setDebouncedQuery(effectiveQuery);
+      setCurrentPage(1);
+    }, 300);
+    return () => clearTimeout(t);
+  }, [effectiveQuery]);
+
+  useEffect(() => {
+    fetchCategories().then(setCategories);
   }, []);
+
+  // GET /admin/inventory (search & status diproses server; kategori difilter di sini
+  // karena endpoint inventori tidak menerima parameter kategori)
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setLoadError('');
+    apiRequest('/admin/inventory', {
+      auth: 'admin',
+      params: { search: debouncedQuery, status: STATUS_PARAM[selectedStatus] },
+    }).then((r) => {
+      if (cancelled) return;
+      setLoading(false);
+      if (!r.ok) {
+        setVariants([]);
+        setSummary(null);
+        setLoadError(r.message);
+        return;
+      }
+      setVariants((r.data?.variants || []).map(toRow));
+      setSummary(r.data?.summary || null);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [debouncedQuery, selectedStatus, reloadKey]);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -118,41 +139,35 @@ export default function Inventory() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  // PATCH /admin/inventory/{variantId}; mengembalikan true jika berhasil
   const persistStockChange = async (variantId, nextQuantity) => {
     const sanitized = Math.max(0, Math.min(9999, Number.isNaN(nextQuantity) ? 0 : nextQuantity));
-
-    setVariants((prev) =>
-      prev.map((item) => (item.id === variantId ? { ...item, stock: sanitized } : item))
-    );
-
-    const savedOverrides = JSON.parse(localStorage.getItem('rerun_admin_inventory_overrides') || '{}');
-    savedOverrides[String(variantId)] = sanitized;
-    localStorage.setItem('rerun_admin_inventory_overrides', JSON.stringify(savedOverrides));
-
-    try {
-      const token = localStorage.getItem('rerun_admin_token');
-      await fetch(`${API_BASE_URL}/admin/inventory/${variantId}`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({ stock: sanitized }),
-      });
-    } catch {
-      // Tetap tersimpan pada state & storage lokal
+    setActionError('');
+    setSavingRow(true);
+    const r = await apiRequest(`/admin/inventory/${variantId}`, {
+      method: 'PATCH',
+      auth: 'admin',
+      body: { stock: sanitized },
+    });
+    setSavingRow(false);
+    if (!r.ok) {
+      setActionError(r.message);
+      return false;
     }
+    setReloadKey((k) => k + 1);
+    return true;
   };
 
   const handleStartEditRow = (row) => {
+    setActionError('');
     setEditingRowId(row.id);
     setDraftStock(row.stock);
   };
 
   const handleSaveRow = async (rowId) => {
-    await persistStockChange(rowId, draftStock);
-    setEditingRowId(null);
+    if (savingRow) return;
+    const ok = await persistStockChange(rowId, draftStock);
+    if (ok) setEditingRowId(null);
   };
 
   const handleOpenBulkModal = () => {
@@ -161,49 +176,29 @@ export default function Inventory() {
       setModalVariantId(defaultItem.id);
       setModalStockValue(defaultItem.stock);
     }
+    setActionError('');
     setBulkModalOpen(true);
   };
 
   const handleConfirmBulkModal = async (e) => {
     e.preventDefault();
-    await persistStockChange(Number(modalVariantId), Number(modalStockValue));
-    if (editingRowId === Number(modalVariantId)) {
-      setDraftStock(Number(modalStockValue));
-    }
-    setBulkModalOpen(false);
+    if (modalVariantId === null || savingRow) return;
+    const ok = await persistStockChange(Number(modalVariantId), Number(modalStockValue));
+    if (ok) setBulkModalOpen(false);
   };
 
-  const effectiveQuery = (localSearch || topbarSearch).trim().toLowerCase();
+  const categoryOptions = ['All', ...categories.map((c) => c.name)];
+  const filteredVariants = variants.filter(
+    (item) => selectedCategory === 'All' || item.category === selectedCategory
+  );
+  const totalPages = Math.max(1, Math.ceil(filteredVariants.length / PER_PAGE));
+  const pageStart = (currentPage - 1) * PER_PAGE;
+  const pagedVariants = filteredVariants.slice(pageStart, pageStart + PER_PAGE);
 
-  const filteredVariants = variants.filter((item) => {
-    const statusLabel = getVariantStatus(item.stock).label;
-    const matchesSearch =
-      !effectiveQuery ||
-      item.name.toLowerCase().includes(effectiveQuery) ||
-      item.sku.toLowerCase().includes(effectiveQuery) ||
-      item.size.toLowerCase() === effectiveQuery;
-    const matchesCategory = selectedCategory === 'All' || item.category === selectedCategory;
-    const matchesStatus = selectedStatus === 'All' || statusLabel === selectedStatus;
-    return matchesSearch && matchesCategory && matchesStatus;
-  });
-
-  // Hitung selisih KPI terhadap data awal agar sinkron dengan angka mockup (1.842 pcs, 14 items, 9 items)
-  const initialTotalStock = INITIAL_VARIANTS.reduce((sum, v) => sum + v.stock, 0);
-  const currentTotalStock = variants.reduce((sum, v) => sum + v.stock, 0);
-  const totalStockDisplay = (1842 + (currentTotalStock - initialTotalStock)).toLocaleString('id-ID');
-
-  const initialLowCount = INITIAL_VARIANTS.filter((v) => v.stock > 0 && v.stock < 5).length;
-  const currentLowCount = variants.filter((v) => v.stock > 0 && v.stock < 5).length;
-  const lowStockDisplay = Math.max(0, 14 + (currentLowCount - initialLowCount));
-
-  const initialOutCount = INITIAL_VARIANTS.filter((v) => v.stock <= 0).length;
-  const currentOutCount = variants.filter((v) => v.stock <= 0).length;
-  const outOfStockDisplay = Math.max(0, 9 + (currentOutCount - initialOutCount));
-
-  const isDefaultUnfiltered =
-    !effectiveQuery && selectedCategory === 'All' && selectedStatus === 'All';
-
-  const totalPages = isDefaultUnfiltered ? 77 : Math.max(1, Math.ceil(filteredVariants.length / 8));
+  const fmt = (n) => (n === undefined || n === null ? '-' : Number(n).toLocaleString('id-ID'));
+  const totalStockDisplay = fmt(summary?.total_stock);
+  const lowStockDisplay = fmt(summary?.low_stock);
+  const outOfStockDisplay = fmt(summary?.out_of_stock);
 
   return (
     <div>
@@ -230,7 +225,7 @@ export default function Inventory() {
             </span>
           </div>
           <div className="inv-kpi-value">{totalStockDisplay} pcs</div>
-          <div className="inv-kpi-sub">across 248 products</div>
+          <div className="inv-kpi-sub">across {fmt(summary?.total_variants)} variants</div>
         </div>
 
         <div className="inv-kpi-card">
@@ -241,7 +236,7 @@ export default function Inventory() {
             </span>
           </div>
           <div className="inv-kpi-value">{lowStockDisplay} items</div>
-          <div className="inv-kpi-sub">&le; 5 pcs remaining</div>
+          <div className="inv-kpi-sub">at or below threshold</div>
         </div>
 
         <div className="inv-kpi-card">
@@ -296,7 +291,7 @@ export default function Inventory() {
 
               {openDropdown === 'category' && (
                 <div className="inv-dropdown-menu" role="menu">
-                  {CATEGORY_OPTIONS.map((option) => (
+                  {categoryOptions.map((option) => (
                     <button
                       key={option}
                       type="button"
@@ -352,6 +347,12 @@ export default function Inventory() {
           </div>
         </div>
 
+        {actionError && (
+          <div role="alert" style={{ color: '#B91C1C', padding: '10px 20px', fontSize: '13.5px' }}>
+            {actionError}
+          </div>
+        )}
+
         {/* Tabel Varian Stok */}
         <div className="inv-table-wrap">
           <table className="inv-table">
@@ -366,11 +367,26 @@ export default function Inventory() {
               </tr>
             </thead>
             <tbody>
-              {filteredVariants.length > 0 ? (
-                filteredVariants.map((row) => {
+              {loading ? (
+                <tr>
+                  <td colSpan="6" style={{ textAlign: 'center', padding: '32px', color: 'var(--color-text-secondary)' }}>
+                    Loading inventory...
+                  </td>
+                </tr>
+              ) : loadError ? (
+                <tr>
+                  <td colSpan="6" style={{ textAlign: 'center', padding: '32px', color: '#B91C1C' }} role="alert">
+                    {loadError}{' '}
+                    <button type="button" className="inv-modal-cancel" onClick={() => setReloadKey((k) => k + 1)}>
+                      Retry
+                    </button>
+                  </td>
+                </tr>
+              ) : pagedVariants.length > 0 ? (
+                pagedVariants.map((row) => {
                   const isEditing = editingRowId === row.id;
                   const activeQty = isEditing ? draftStock : row.stock;
-                  const statusInfo = getVariantStatus(activeQty);
+                  const statusInfo = getVariantStatus(activeQty, row.threshold);
 
                   return (
                     <tr key={row.id} className={isEditing ? 'inv-row-editing' : ''}>
@@ -482,9 +498,7 @@ export default function Inventory() {
           <div className="inv-showing-text">
             {filteredVariants.length === 0
               ? 'Showing 0 variants'
-              : isDefaultUnfiltered
-              ? `Showing ${(currentPage - 1) * 8 + 1}–${Math.min(currentPage * 8, 612)} of 612 variants`
-              : `Showing 1–${filteredVariants.length} of ${filteredVariants.length} variants`}
+              : `Showing ${pageStart + 1}–${Math.min(pageStart + PER_PAGE, filteredVariants.length)} of ${filteredVariants.length} variants`}
           </div>
 
           <div className="inv-page-controls" aria-label="Inventory Pagination">
@@ -562,6 +576,9 @@ export default function Inventory() {
             <h3 className="inv-modal-title">Update Stock</h3>
             <p className="inv-modal-sub">Select a product size variant and set its available stock quantity.</p>
 
+            {actionError && (
+              <p role="alert" style={{ color: '#B91C1C', fontSize: '13px', margin: '0 0 12px' }}>{actionError}</p>
+            )}
             <form onSubmit={handleConfirmBulkModal}>
               <div className="inv-modal-field">
                 <label htmlFor="modal-variant-select" className="inv-modal-label">
@@ -570,7 +587,7 @@ export default function Inventory() {
                 <select
                   id="modal-variant-select"
                   className="inv-modal-select"
-                  value={modalVariantId}
+                  value={modalVariantId ?? ''}
                   onChange={(e) => {
                     const nextId = Number(e.target.value);
                     setModalVariantId(nextId);
@@ -605,7 +622,7 @@ export default function Inventory() {
                 <button type="button" className="inv-modal-cancel" onClick={() => setBulkModalOpen(false)}>
                   Cancel
                 </button>
-                <button type="submit" className="inv-primary-btn" style={{ height: '38px' }}>
+                <button type="submit" className="inv-primary-btn" style={{ height: '38px' }} disabled={savingRow || modalVariantId === null}>
                   Save Stock
                 </button>
               </div>

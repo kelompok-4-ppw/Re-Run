@@ -3,22 +3,32 @@ import { Link, useOutletContext } from 'react-router-dom';
 import DeleteProductModal from '../../components/DeleteProductModal';
 import '../../styles/admin-products.css';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
+import { apiRequest, fetchCategories } from '../../services/api';
 
-const INITIAL_PRODUCTS = [
-  { id: 1, name: 'AeroFit Running Tee', sku: 'SKU RR-SS-001', category: 'Essentials', price: 249000, stock: 18, status: 'In Stock' },
-  { id: 2, name: 'CoolDry Run Tee', sku: 'SKU RR-LS-014', category: 'Performance', price: 389000, stock: 3, status: 'Low Stock' },
-  { id: 3, name: 'Pace Lite Tee', sku: 'SKU RR-SG-007', category: 'Race Day', price: 279000, stock: 0, status: 'Out of Stock' },
-  { id: 4, name: 'Race Day Tee', sku: 'SKU RR-RE-022', category: 'Trail', price: 159000, stock: 0, status: 'Out of Stock' },
-  { id: 5, name: 'Lightweight Run Tee', sku: 'SKU RR-SS-009', category: 'Essentials', price: 219000, stock: 2, status: 'Low Stock' },
-  { id: 6, name: 'Seamless Run Tee', sku: 'SKU RR-SS-012', category: 'Essentials', price: 199000, stock: 12, status: 'In Stock' },
-  { id: 7, name: 'Boxy Run Tee', sku: 'SKU RR-LS-020', category: 'Performance', price: 459000, stock: 9, status: 'In Stock' },
-  { id: 8, name: 'City Run Tee', sku: 'SKU RR-SG-011', category: 'Race Day', price: 329000, stock: 14, status: 'In Stock' },
-];
-
-const CATEGORY_OPTIONS = ['All', 'Essentials', 'Performance', 'Race Day', 'Trail'];
+const PER_PAGE = 8;
 const STOCK_OPTIONS = ['All', 'In Stock', 'Low Stock', 'Out of Stock'];
-const SORT_OPTIONS = ['Newest', 'Price: Low to High', 'Price: High to Low', 'Stock: Low to High', 'Name: A-Z'];
+const STOCK_PARAM = { 'In Stock': 'in_stock', 'Low Stock': 'low_stock', 'Out of Stock': 'out_of_stock' };
+const STATUS_LABEL = { in_stock: 'In Stock', low_stock: 'Low Stock', out_of_stock: 'Out of Stock' };
+const SORT_OPTIONS = ['Newest', 'Price: Low to High', 'Price: High to Low', 'Name: A-Z'];
+const SORT_PARAM = {
+  Newest: 'latest',
+  'Price: Low to High': 'price_asc',
+  'Price: High to Low': 'price_desc',
+  'Name: A-Z': 'name_asc',
+};
+
+// Bentuk respons GET /admin/products -> bentuk baris tabel
+function toRow(p) {
+  return {
+    id: p.id,
+    name: p.name,
+    sku: p.variants?.find((v) => v.sku)?.sku || '-',
+    category: p.category?.name || '-',
+    price: p.base_price,
+    stock: p.total_stock ?? 0,
+    status: STATUS_LABEL[p.stock_status] || 'Out of Stock',
+  };
+}
 
 function formatRupiah(amount) {
   return `Rp ${Number(amount).toLocaleString('id-ID')}`;
@@ -45,8 +55,16 @@ export default function Products() {
   const outletContext = useOutletContext();
   const topbarSearch = outletContext?.searchQuery || '';
 
-  const [products, setProducts] = useState(INITIAL_PRODUCTS);
+  const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [meta, setMeta] = useState(null);
+  const [availableCount, setAvailableCount] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
+
   const [localSearch, setLocalSearch] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedStock, setSelectedStock] = useState('All');
   const [selectedSort, setSelectedSort] = useState('Newest');
@@ -56,37 +74,73 @@ export default function Products() {
   const [previewProduct, setPreviewProduct] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
   const filterBarRef = useRef(null);
 
+  const effectiveQuery = (localSearch || topbarSearch).trim();
+
+  // Debounce pencarian agar tidak memanggil API di setiap ketikan
   useEffect(() => {
-    const overrides = JSON.parse(localStorage.getItem('rerun_admin_product_overrides') || '{}');
-    const customProducts = JSON.parse(localStorage.getItem('rerun_admin_custom_products') || '[]');
-    const deletedIds = JSON.parse(localStorage.getItem('rerun_admin_deleted_product_ids') || '[]').map(String);
+    const t = setTimeout(() => {
+      setDebouncedQuery(effectiveQuery);
+      setCurrentPage(1);
+    }, 300);
+    return () => clearTimeout(t);
+  }, [effectiveQuery]);
 
-    const mergedSeed = INITIAL_PRODUCTS.filter((item) => !deletedIds.includes(String(item.id))).map((item) =>
-      overrides[String(item.id)] ? { ...item, ...overrides[String(item.id)] } : item
-    );
-    const activeCustom = customProducts.filter((item) => !deletedIds.includes(String(item.id)));
-    setProducts([...activeCustom, ...mergedSeed]);
-
-    const token = localStorage.getItem('rerun_admin_token');
-    fetch(`${API_BASE_URL}/admin/products`, {
-      headers: {
-        Accept: 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((json) => {
-        if (Array.isArray(json?.data) && json.data.length > 0) {
-          setProducts(json.data);
-        }
-      })
-      .catch(() => {
-        // Tetap gunakan data lokal saat backend Laravel belum aktif
-      });
+  // Daftar kategori dari GET /categories
+  useEffect(() => {
+    fetchCategories().then(setCategories);
   }, []);
+
+  // Daftar produk dari GET /admin/products (filter, sort, dan halaman diproses server)
+  useEffect(() => {
+    let cancelled = false;
+    const categorySlug = categories.find((c) => c.name === selectedCategory)?.slug;
+    setLoading(true);
+    setLoadError('');
+    apiRequest('/admin/products', {
+      auth: 'admin',
+      params: {
+        search: debouncedQuery,
+        category: selectedCategory === 'All' ? '' : categorySlug,
+        stock_status: STOCK_PARAM[selectedStock],
+        sort: SORT_PARAM[selectedSort],
+        per_page: PER_PAGE,
+        page: currentPage,
+      },
+    }).then((r) => {
+      if (cancelled) return;
+      setLoading(false);
+      if (!r.ok) {
+        setProducts([]);
+        setMeta(null);
+        setLoadError(r.message);
+        return;
+      }
+      setProducts((r.data || []).map(toRow));
+      setMeta(r.meta || null);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [debouncedQuery, selectedCategory, selectedStock, selectedSort, currentPage, categories, reloadKey]);
+
+  // Jumlah produk tersedia = total produk - produk yang stok semua variannya habis
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([
+      apiRequest('/admin/products', { auth: 'admin', params: { per_page: 1 } }),
+      apiRequest('/admin/products', { auth: 'admin', params: { per_page: 1, stock_status: 'out_of_stock' } }),
+    ]).then(([all, out]) => {
+      if (cancelled) return;
+      setAvailableCount(all.ok && out.ok ? (all.meta?.total ?? 0) - (out.meta?.total ?? 0) : null);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [reloadKey]);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -98,71 +152,26 @@ export default function Products() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const effectiveQuery = (localSearch || topbarSearch).trim().toLowerCase();
-
-  const filteredProducts = products
-    .filter((item) => {
-      const matchesSearch =
-        !effectiveQuery ||
-        item.name.toLowerCase().includes(effectiveQuery) ||
-        item.sku.toLowerCase().includes(effectiveQuery);
-      const matchesCategory = selectedCategory === 'All' || item.category === selectedCategory;
-      const matchesStock = selectedStock === 'All' || item.status === selectedStock;
-      return matchesSearch && matchesCategory && matchesStock;
-    })
-    .sort((a, b) => {
-      if (selectedSort === 'Price: Low to High') return a.price - b.price;
-      if (selectedSort === 'Price: High to Low') return b.price - a.price;
-      if (selectedSort === 'Stock: Low to High') return a.stock - b.stock;
-      if (selectedSort === 'Name: A-Z') return a.name.localeCompare(b.name);
-      return a.id - b.id;
-    });
-
-  const isUnfilteredDefault =
-    !effectiveQuery &&
-    selectedCategory === 'All' &&
-    selectedStock === 'All' &&
-    products.length === INITIAL_PRODUCTS.length;
-
-  const totalProductsDisplay = isUnfilteredDefault ? 248 : products.length;
-  const availableProductsDisplay = isUnfilteredDefault
-    ? 201
-    : products.filter((p) => p.stock > 0).length;
-
-  const totalPages = isUnfilteredDefault ? 31 : Math.max(1, Math.ceil(filteredProducts.length / 8));
+  const categoryOptions = ['All', ...categories.map((c) => c.name)];
+  const filteredProducts = products;
+  const totalProducts = meta?.total ?? 0;
+  const totalPages = Math.max(1, meta?.last_page ?? 1);
 
   const handleConfirmDelete = async () => {
     if (!deleteTarget || isDeleting) return;
-    const targetId = deleteTarget.id;
     setIsDeleting(true);
+    setDeleteError('');
 
-    try {
-      const token = localStorage.getItem('rerun_admin_token');
-      await fetch(`${API_BASE_URL}/admin/products/${targetId}`, {
-        method: 'DELETE',
-        headers: {
-          Accept: 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-      });
-    } catch {
-      // Lanjutkan penghapusan pada state & storage lokal
-    } finally {
-      const deletedIds = JSON.parse(localStorage.getItem('rerun_admin_deleted_product_ids') || '[]');
-      if (!deletedIds.map(String).includes(String(targetId))) {
-        localStorage.setItem('rerun_admin_deleted_product_ids', JSON.stringify([...deletedIds, targetId]));
-      }
+    const r = await apiRequest(`/admin/products/${deleteTarget.id}`, { method: 'DELETE', auth: 'admin' });
+    setIsDeleting(false);
 
-      const customProducts = JSON.parse(localStorage.getItem('rerun_admin_custom_products') || '[]');
-      localStorage.setItem(
-        'rerun_admin_custom_products',
-        JSON.stringify(customProducts.filter((item) => String(item.id) !== String(targetId)))
-      );
-
-      setProducts((prev) => prev.filter((item) => String(item.id) !== String(targetId)));
-      setIsDeleting(false);
-      setDeleteTarget(null);
+    if (!r.ok) {
+      setDeleteError(r.message);
+      return;
     }
+    setDeleteTarget(null);
+    if (products.length === 1 && currentPage > 1) setCurrentPage((p) => p - 1);
+    setReloadKey((k) => k + 1);
   };
 
   return (
@@ -172,7 +181,7 @@ export default function Products() {
         <div>
           <h2 className="prod-header-title">Product Management</h2>
           <p className="prod-header-sub">
-            {totalProductsDisplay} products &middot; {availableProductsDisplay} available
+            {loading && !meta ? 'Loading products...' : `${totalProducts} products${availableCount !== null ? ` · ${availableCount} available` : ''}`}
           </p>
         </div>
 
@@ -225,7 +234,7 @@ export default function Products() {
 
               {openDropdown === 'category' && (
                 <div className="prod-dropdown-menu" role="menu">
-                  {CATEGORY_OPTIONS.map((option) => (
+                  {categoryOptions.map((option) => (
                     <button
                       key={option}
                       type="button"
@@ -303,6 +312,7 @@ export default function Products() {
                       onClick={() => {
                         setSelectedSort(option);
                         setOpenDropdown(null);
+                        setCurrentPage(1);
                       }}
                     >
                       <span>{option}</span>
@@ -314,6 +324,12 @@ export default function Products() {
             </div>
           </div>
         </div>
+
+        {deleteError && (
+          <div role="alert" style={{ color: '#B91C1C', padding: '10px 20px', fontSize: '13.5px' }}>
+            {deleteError}
+          </div>
+        )}
 
         {/* Tabel Daftar Produk */}
         <div className="prod-table-wrap">
@@ -329,7 +345,22 @@ export default function Products() {
               </tr>
             </thead>
             <tbody>
-              {filteredProducts.length > 0 ? (
+              {loading ? (
+                <tr>
+                  <td colSpan="6" style={{ textAlign: 'center', padding: '32px', color: 'var(--color-text-secondary)' }}>
+                    Loading products...
+                  </td>
+                </tr>
+              ) : loadError ? (
+                <tr>
+                  <td colSpan="6" style={{ textAlign: 'center', padding: '32px', color: '#B91C1C' }} role="alert">
+                    {loadError}{' '}
+                    <button type="button" className="prod-modal-cancel" onClick={() => setReloadKey((k) => k + 1)}>
+                      Retry
+                    </button>
+                  </td>
+                </tr>
+              ) : filteredProducts.length > 0 ? (
                 filteredProducts.map((product) => (
                   <tr key={product.id}>
                     <td>
@@ -414,11 +445,9 @@ export default function Products() {
         {/* Footer Pagination */}
         <div className="prod-pagination-bar">
           <div className="prod-showing-text">
-            {filteredProducts.length === 0
+            {!meta || !meta.total
               ? 'Showing 0 products'
-              : isUnfilteredDefault
-              ? `Showing ${(currentPage - 1) * 8 + 1}–${Math.min(currentPage * 8, 248)} of 248 products`
-              : `Showing 1–${filteredProducts.length} of ${filteredProducts.length} products`}
+              : `Showing ${meta.from}–${meta.to} of ${meta.total} products`}
           </div>
 
           <div className="prod-page-controls" aria-label="Pagination">
@@ -525,7 +554,7 @@ export default function Products() {
       <DeleteProductModal
         product={deleteTarget}
         isDeleting={isDeleting}
-        onCancel={() => setDeleteTarget(null)}
+        onCancel={() => { setDeleteTarget(null); setDeleteError(''); }}
         onConfirm={handleConfirmDelete}
       />
     </div>

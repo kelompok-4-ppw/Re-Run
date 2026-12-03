@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { formatRupiah, MOCK_PRODUCTS } from '../services/api';
+import { formatRupiah } from '../services/api';
 
 export default function ProductCard({ product, onAddToCart }) {
   const availSize = product.variants?.find((v) => v.stock > 0)?.size || 'M';
@@ -7,11 +7,11 @@ export default function ProductCard({ product, onAddToCart }) {
     <div className="product-card">
       <Link to={`/product/${product.slug}`}>
         <img
-          src={product.image}
+          src={product.image || undefined}
           alt={product.name}
           onError={(e) => {
             e.currentTarget.onerror = null;
-            e.currentTarget.src = MOCK_PRODUCTS[0].image;
+            e.currentTarget.style.visibility = 'hidden';
           }}
         />
       </Link>
