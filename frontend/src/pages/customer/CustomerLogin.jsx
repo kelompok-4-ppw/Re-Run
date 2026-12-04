@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Logo from '../../components/Logo';
 import '../../styles/customer-auth.css';
+import { mergeGuestCartIntoAccount } from '../../services/store';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
 
@@ -78,7 +79,7 @@ export default function CustomerLogin() {
   const showEmailError = (touched.email || submitted) && !isEmailValid;
   const showPasswordError = (touched.password || submitted) && !isPasswordFilled;
 
-  const completeLoginSession = (userObj, tokenValue) => {
+  const completeLoginSession = async (userObj, tokenValue) => {
     localStorage.setItem('rerun_customer_token', tokenValue);
     localStorage.setItem('rerun_customer_user', JSON.stringify(userObj));
     if (rememberMe) {
@@ -86,6 +87,8 @@ export default function CustomerLogin() {
     } else {
       localStorage.removeItem('rerun_customer_remember');
     }
+    // Pindahkan keranjang tamu (jika ada) ke keranjang akun lewat POST /cart/items
+    await mergeGuestCartIntoAccount();
     navigate('/home');
   };
 

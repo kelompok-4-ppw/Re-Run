@@ -48,7 +48,8 @@ export function firstErrorMessage(json, fallback) {
  * - HTTP error      -> { ok: false, status, message, errors, json }
  * - sukses          -> { ok: true, status, data, meta, message, json }
  * `auth` = 'admin' | 'customer' menyisipkan Bearer token dari localStorage.
- * Jika admin menerima 401, token dihapus dan halaman diarahkan ke /admin/login.
+ * Jika admin menerima 401, token dihapus dan halaman diarahkan ke /admin/login;
+ * jika customer menerima 401, token dihapus dan halaman diarahkan ke /login.
  */
 export async function apiRequest(path, { method = 'GET', params, body, auth } = {}) {
   const query = params
@@ -79,6 +80,11 @@ export async function apiRequest(path, { method = 'GET', params, body, auth } = 
   if (res.status === 401 && auth === 'admin') {
     localStorage.removeItem('rerun_admin_token');
     window.location.assign('/admin/login');
+  }
+  if (res.status === 401 && auth === 'customer') {
+    localStorage.removeItem('rerun_customer_token');
+    localStorage.removeItem('rerun_customer_user');
+    window.location.assign('/login');
   }
 
   if (!res.ok) {

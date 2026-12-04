@@ -8,6 +8,13 @@ import CustomerCheckEmail from './pages/customer/CustomerCheckEmail';
 import CustomerResetPassword from './pages/customer/CustomerResetPassword';
 import CustomerPasswordUpdated from './pages/customer/CustomerPasswordUpdated';
 import CustomerHome from './pages/customer/CustomerHome';
+import CustomerShop from './pages/customer/CustomerShop';
+import CustomerProductDetail from './pages/customer/CustomerProductDetail';
+import CustomerWishlist from './pages/customer/CustomerWishlist';
+import CustomerCart from './pages/customer/CustomerCart';
+import CustomerProfile from './pages/customer/CustomerProfile';
+import CustomerOrders from './pages/customer/CustomerOrders';
+import CustomerOrderDetail from './pages/customer/CustomerOrderDetail';
 import CustomerNavbar from './components/CustomerNavbar';
 import CustomerFooter from './components/CustomerFooter';
 import AdminLogin from './pages/admin/AdminLogin';
@@ -77,13 +84,15 @@ export default function App() {
 
         {/* Halaman Customer (Logged-In Storefront) */}
         <Route path="/home" element={<CustomerHome />} />
-        <Route path="/shop" element={<CustomerPagePlaceholder title="Shop Catalog" />} />
+        <Route path="/shop" element={<CustomerShop />} />
         <Route path="/about" element={<CustomerPagePlaceholder title="About Re-Run" />} />
-        <Route path="/product/:id" element={<CustomerPagePlaceholder title="Product Detail" />} />
-        <Route path="/wishlist" element={<CustomerPagePlaceholder title="Wishlist" />} />
-        <Route path="/cart" element={<CustomerPagePlaceholder title="Shopping Cart" />} />
-        <Route path="/profile" element={<CustomerPagePlaceholder title="Customer Profile" />} />
-        <Route path="/orders" element={<CustomerPagePlaceholder title="Order History" />} />
+        <Route path="/product/:id" element={<CustomerProductDetail />} />
+        <Route path="/wishlist" element={<CustomerWishlist />} />
+        <Route path="/cart" element={<CustomerCart />} />
+        <Route path="/checkout" element={<CustomerPagePlaceholder title="Checkout" />} />
+        <Route path="/profile" element={<CustomerProfile />} />
+        <Route path="/orders" element={<CustomerOrders />} />
+        <Route path="/orders/:orderNumber" element={<CustomerOrderDetail />} />
 
         {/* Halaman Autentikasi Admin */}
         <Route path="/admin/login" element={<AdminLogin />} />

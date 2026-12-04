@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import '../../styles/admin-product-form.css';
 import { apiRequest, fetchCategories } from '../../services/api';
 
-const SIZES = ['XS', 'S', 'M', 'L', 'XL'];
+// 'All Size' dipakai produk seed (mis. Canvas Tote Bag), jadi harus tersedia di form
+const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'All Size'];
 
 function getStockStatus(qty) {
   if (qty <= 0) return { label: 'Out of Stock', className: 'status-out-of-stock' };
@@ -30,13 +31,7 @@ export default function AddProduct() {
     fetchCategories().then(setCategories);
   }, []);
   const [price, setPrice] = useState('');
-  const [variants, setVariants] = useState({
-    XS: 0,
-    S: 0,
-    M: 0,
-    L: 0,
-    XL: 0,
-  });
+  const [variants, setVariants] = useState(Object.fromEntries(SIZES.map((size) => [size, 0])));
 
   const [imageFile, setImageFile] = useState(null);
   const [imagePreviewUrl, setImagePreviewUrl] = useState('');

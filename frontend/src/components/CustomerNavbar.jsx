@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import Logo from './Logo';
+import { apiRequest } from '../services/api';
+import { isLoggedIn, readGuestCart } from '../services/store';
 
 export default function CustomerNavbar({ initialSearch = '' }) {
   const navigate = useNavigate();
@@ -19,30 +21,33 @@ export default function CustomerNavbar({ initialSearch = '' }) {
     }
   })();
 
-  const customerName = storedUser?.name || 'Alya Putri';
-  const customerEmail = storedUser?.email || 'alya@email.com';
+  const loggedIn = isLoggedIn();
+  const customerName = storedUser?.name || (loggedIn ? 'My Account' : 'Guest');
+  const customerEmail = storedUser?.email || '';
 
   useEffect(() => {
-    const syncCounts = () => {
-      try {
-        const cart = JSON.parse(localStorage.getItem('rerun_customer_cart') || '[]');
-        const totalQty = Array.isArray(cart)
-          ? cart.reduce((sum, item) => sum + (Number(item.qty) || 1), 0)
-          : 0;
-        setCartCount(totalQty);
-
-        const wishlist = JSON.parse(localStorage.getItem('rerun_customer_wishlist') || '[]');
-        setWishlistCount(Array.isArray(wishlist) ? wishlist.length : 0);
-      } catch {
-        setCartCount(0);
+    // Login: jumlah dari GET /cart dan GET /wishlist. Tamu: keranjang di browser, tanpa wishlist.
+    let cancelled = false;
+    const syncCounts = async () => {
+      if (!isLoggedIn()) {
+        setCartCount(readGuestCart().reduce((sum, item) => sum + (Number(item.qty) || 1), 0));
         setWishlistCount(0);
+        return;
       }
+      const [cart, wishlist] = await Promise.all([
+        apiRequest('/cart', { auth: 'customer' }),
+        apiRequest('/wishlist', { auth: 'customer' }),
+      ]);
+      if (cancelled) return;
+      if (cart.ok) setCartCount(cart.data?.summary?.total_quantity ?? 0);
+      if (wishlist.ok) setWishlistCount(Array.isArray(wishlist.data) ? wishlist.data.length : 0);
     };
 
     syncCounts();
     window.addEventListener('storage', syncCounts);
     window.addEventListener('rerun-store-updated', syncCounts);
     return () => {
+      cancelled = true;
       window.removeEventListener('storage', syncCounts);
       window.removeEventListener('rerun-store-updated', syncCounts);
     };
@@ -68,9 +73,12 @@ export default function CustomerNavbar({ initialSearch = '' }) {
     }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    // POST /logout mencabut token di server; sesi lokal tetap dibersihkan walau request gagal
+    await apiRequest('/logout', { method: 'POST', auth: 'customer' });
     localStorage.removeItem('rerun_customer_token');
     localStorage.removeItem('rerun_customer_user');
+    localStorage.removeItem('rerun_customer_wishlist');
     setAccountOpen(false);
     navigate('/');
   };

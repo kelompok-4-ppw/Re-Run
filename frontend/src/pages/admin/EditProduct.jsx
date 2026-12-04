@@ -3,7 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import '../../styles/admin-product-form.css';
 import { apiRequest, fetchCategories, resolveImageUrl } from '../../services/api';
 
-const SIZES = ['XS', 'S', 'M', 'L', 'XL'];
+// 'All Size' dipakai produk seed; ukuran lain dari server ikut ditampilkan agar varian tidak terhapus saat disimpan
+const BASE_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'All Size'];
 function getStockStatus(qty) {
   if (qty <= 0) return { label: 'Out of Stock', className: 'status-out-of-stock' };
   if (qty <= 3) return { label: 'Low Stock', className: 'status-low-stock' };
@@ -31,7 +32,8 @@ export default function EditProduct() {
   const [category, setCategory] = useState('');
   const [categories, setCategories] = useState([]);
   const [price, setPrice] = useState('');
-  const [variants, setVariants] = useState({ XS: 0, S: 0, M: 0, L: 0, XL: 0 });
+  const [sizes, setSizes] = useState(BASE_SIZES);
+  const [variants, setVariants] = useState(Object.fromEntries(BASE_SIZES.map((size) => [size, 0])));
   // Varian yang sudah ada di server (size -> id), agar update mencocokkan varian yang sama
   const [existingVariantIds, setExistingVariantIds] = useState({});
 
@@ -69,7 +71,9 @@ export default function EditProduct() {
       setCategory(prod.category_id ? String(prod.category_id) : '');
       setPrice(String(prod.base_price ?? ''));
 
-      const stockBySize = { XS: 0, S: 0, M: 0, L: 0, XL: 0 };
+      const sizeList = [...BASE_SIZES, ...(prod.variants || []).map((v) => v.size).filter((sz) => !BASE_SIZES.includes(sz))];
+      const stockBySize = Object.fromEntries(sizeList.map((size) => [size, 0]));
+      setSizes(sizeList);
       const idBySize = {};
       (prod.variants || []).forEach((v) => {
         stockBySize[v.size] = v.stock;
@@ -165,7 +169,7 @@ export default function EditProduct() {
     }
 
     // Varian dikirim bila stok > 0 atau varian itu sudah ada di server (agar tidak terhapus tak sengaja)
-    const variantPayload = SIZES.filter((size) => variants[size] > 0 || existingVariantIds[size]).map((size) => ({
+    const variantPayload = sizes.filter((size) => variants[size] > 0 || existingVariantIds[size]).map((size) => ({
       ...(existingVariantIds[size] ? { id: existingVariantIds[size] } : {}),
       size,
       stock: variants[size],
@@ -341,7 +345,7 @@ export default function EditProduct() {
                   </tr>
                 </thead>
                 <tbody>
-                  {SIZES.map((size) => {
+                  {sizes.map((size) => {
                     const qty = variants[size] ?? 0;
                     const statusObj = getStockStatus(qty);
                     return (
