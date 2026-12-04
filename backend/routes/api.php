@@ -75,7 +75,7 @@ Route::prefix('admin')->middleware(['auth:sanctum', 'role:admin'])->group(functi
     Route::post('/products', [AdminProductController::class, 'store']);
     Route::delete('/products/images/{imageId}', [AdminProductController::class, 'destroyImage']);
     Route::get('/products/{id}', [AdminProductController::class, 'show']);
-    Route::post('/products/{id}', [AdminProductController::class, 'update']);
+    Route::match(['post', 'put'], '/products/{id}', [AdminProductController::class, 'update']);
     Route::delete('/products/{id}', [AdminProductController::class, 'destroy']);
 
     // Modul 6: Manajemen Data Pesanan
