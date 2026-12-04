@@ -509,4 +509,59 @@ class CheckoutAndPaymentEndpointsTest extends TestCase
         // Order tidak ditemukan -> 404
         $this->getJson('/api/payments/RR-TIDAK-ADA/status')->assertNotFound();
     }
+
+    public function test_webhook_uses_dedicated_signature_secret_when_configured(): void
+    {
+        config()->set('midtrans.signature_secret', 'dedicated-webhook-secret-999');
+
+        $this->fakeMidtransCharge(fn (array $p): array => [
+            'transaction_id' => 'trx-sig-secret-1',
+            'payment_type' => 'qris',
+            'transaction_status' => 'pending',
+        ]);
+
+        $variant = Product::where('slug', 'vintage-band-tee')
+            ->firstOrFail()
+            ->variants()
+            ->where('size', 'M')
+            ->firstOrFail();
+
+        $checkout = $this->postJson('/api/checkout', [
+            'name' => 'Signature Tester',
+            'email' => 'sig@rerun.test',
+            'phone' => '08123456789',
+            'address' => 'Jl. Signature',
+            'city' => 'Jakarta',
+            'postal_code' => '13220',
+            'payment_method' => 'qris',
+            'items' => [
+                ['product_variant_id' => $variant->id, 'quantity' => 1],
+            ],
+        ])->assertCreated();
+
+        $orderNumber = $checkout->json('data.order.order_number');
+        $grossAmount = (string) $checkout->json('data.order.grand_total').'.00';
+
+        // Signature memakai server_key harus ditolak saat signature_secret dikonfigurasi
+        $serverKeySig = hash('sha512', $orderNumber.'200'.$grossAmount.'SB-Mid-server-test-key-123');
+        $this->postJson('/api/payments/midtrans/notification', [
+            'order_id' => $orderNumber,
+            'status_code' => '200',
+            'gross_amount' => $grossAmount,
+            'signature_key' => $serverKeySig,
+            'transaction_status' => 'settlement',
+        ])->assertForbidden();
+
+        // Signature memakai signature_secret harus diterima 200 OK
+        $secretSig = hash('sha512', $orderNumber.'200'.$grossAmount.'dedicated-webhook-secret-999');
+        $this->postJson('/api/payments/midtrans/notification', [
+            'order_id' => $orderNumber,
+            'status_code' => '200',
+            'gross_amount' => $grossAmount,
+            'signature_key' => $secretSig,
+            'transaction_status' => 'settlement',
+        ])->assertOk()
+            ->assertJsonPath('data.payment_status', 'paid')
+            ->assertJsonPath('data.status', 'processing');
+    }
 }

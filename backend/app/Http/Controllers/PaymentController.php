@@ -71,15 +71,15 @@ class PaymentController extends Controller
             'settlement_time' => ['nullable', 'string'],
         ]);
 
-        $serverKey = (string) config('midtrans.server_key');
+        $signatureSecret = (string) (config('midtrans.signature_secret') ?: config('midtrans.server_key'));
         $rawSignatureInput = (string) $validated['order_id']
             .(string) $validated['status_code']
             .(string) $validated['gross_amount']
-            .$serverKey;
+            .$signatureSecret;
 
         $expectedSignature = hash('sha512', $rawSignatureInput);
 
-        if ($serverKey === '' || ! hash_equals($expectedSignature, (string) $validated['signature_key'])) {
+        if ($signatureSecret === '' || ! hash_equals($expectedSignature, (string) $validated['signature_key'])) {
             return $this->errorResponse('Signature key Midtrans tidak valid.', 403);
         }
 
