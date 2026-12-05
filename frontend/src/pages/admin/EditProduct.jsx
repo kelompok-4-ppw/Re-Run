@@ -3,8 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import '../../styles/admin-product-form.css';
 import { apiRequest, fetchCategories, resolveImageUrl } from '../../services/api';
 
-// 'All Size' dipakai produk seed; ukuran lain dari server ikut ditampilkan agar varian tidak terhapus saat disimpan
-const BASE_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'All Size'];
+// Ukuran T-shirt XS sampai XL; ukuran lain dari server (data lama) tetap ditampilkan agar varian tidak terhapus saat disimpan
+const BASE_SIZES = ['XS', 'S', 'M', 'L', 'XL'];
 function getStockStatus(qty) {
   if (qty <= 0) return { label: 'Out of Stock', className: 'status-out-of-stock' };
   if (qty <= 3) return { label: 'Low Stock', className: 'status-low-stock' };

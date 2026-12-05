@@ -42,6 +42,7 @@ export default function CustomerShop() {
 
   const q = params.get('q') || '';
   const category = params.get('category') || '';
+  const badge = params.get('badge') || '';
   const stock = params.get('stock') || '';
   const page = Number(params.get('page')) || 1;
 
@@ -73,7 +74,7 @@ export default function CustomerShop() {
     let cancelled = false;
     setLoading(true);
     setError('');
-    const base = { search: q, category };
+    const base = { search: q, category, badge };
 
     const run = async () => {
       if (!stock) {
@@ -114,7 +115,7 @@ export default function CustomerShop() {
     return () => {
       cancelled = true;
     };
-  }, [q, category, stock, page]);
+  }, [q, category, badge, stock, page]);
 
   const handleToggleWishlist = async (product) => {
     if (!isLoggedIn()) {
@@ -189,6 +190,11 @@ export default function CustomerShop() {
                 {a.label}
               </button>
             ))}
+            {badge && (
+              <button type="button" className="st-chip tag" onClick={() => setParam({ badge: '' })} aria-label={`Remove filter ${badge}`}>
+                {{ new: 'New Arrivals', pre_loved: 'Pre-loved', limited: 'Limited Edition' }[badge] || badge} &times;
+              </button>
+            )}
             {activeCategory && (
               <button type="button" className="st-chip tag" onClick={() => setParam({ category: '' })} aria-label={`Remove category ${activeCategory.name}`}>
                 {activeCategory.name} &times;

@@ -9,7 +9,7 @@ import '../../styles/customer-store.css';
 import { apiRequest, formatRupiah } from '../../services/api';
 import { ORDER_STATUS_LABEL, formatDateTime, isLoggedIn } from '../../services/store';
 
-const SIZE_OPTIONS = ['', 'XS', 'S', 'M', 'L', 'XL', 'All Size'];
+const SIZE_OPTIONS = ['', 'XS', 'S', 'M', 'L', 'XL'];
 
 const Icon = ({ children }) => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

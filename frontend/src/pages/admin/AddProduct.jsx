@@ -3,8 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import '../../styles/admin-product-form.css';
 import { apiRequest, fetchCategories } from '../../services/api';
 
-// 'All Size' dipakai produk seed (mis. Canvas Tote Bag), jadi harus tersedia di form
-const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'All Size'];
+// Toko hanya menjual T-shirt: ukuran XS sampai XL (sesuai form produk di Figma)
+const SIZES = ['XS', 'S', 'M', 'L', 'XL'];
 
 function getStockStatus(qty) {
   if (qty <= 0) return { label: 'Out of Stock', className: 'status-out-of-stock' };

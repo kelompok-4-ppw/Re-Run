@@ -4,6 +4,7 @@ import DeleteProductModal from '../../components/DeleteProductModal';
 import '../../styles/admin-products.css';
 
 import { apiRequest, fetchCategories } from '../../services/api';
+import { productCode } from '../../services/store';
 
 const PER_PAGE = 8;
 const STOCK_OPTIONS = ['All', 'In Stock', 'Low Stock', 'Out of Stock'];
@@ -22,7 +23,7 @@ function toRow(p) {
   return {
     id: p.id,
     name: p.name,
-    sku: p.variants?.find((v) => v.sku)?.sku || '-',
+    sku: (() => { const v = p.variants?.find((x) => x.sku); return v ? productCode(v.sku, v.size) : '-'; })(),
     category: p.category?.name || '-',
     price: p.base_price,
     stock: p.total_stock ?? 0,

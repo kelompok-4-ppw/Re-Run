@@ -3,6 +3,7 @@ import { useOutletContext } from 'react-router-dom';
 import '../../styles/admin-inventory.css';
 
 import { apiRequest, fetchCategories } from '../../services/api';
+import { productCode } from '../../services/store';
 
 const PER_PAGE = 8;
 const STATUS_OPTIONS = ['All', 'In Stock', 'Low Stock', 'Out of Stock'];
@@ -20,7 +21,7 @@ function toRow(v) {
   return {
     id: v.id,
     name: v.product?.name || '-',
-    sku: v.sku || '-',
+    sku: productCode(v.sku, v.size),
     category: v.product?.category?.name || '-',
     size: v.size,
     stock: v.stock,

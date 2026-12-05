@@ -12,6 +12,7 @@ import {
   LOW_STOCK_LIMIT,
   addVariantToCart,
   isLoggedIn,
+  measurementFor,
   quickAddVariant,
   toggleWishlist,
 } from '../../services/store';
@@ -135,7 +136,7 @@ export default function CustomerProductDetail() {
     ? [
         ['Material', product.material],
         ['Fit', product.fit],
-        [variant ? `Measurements (${variant.size})` : 'Measurements', product.size_guide],
+        [variant ? `Measurements (${variant.size})` : 'Measurements', measurementFor(product.size_guide, variant?.size)],
         ['Care', product.care_instructions],
         ['Shipping Info', product.shipping_return_info],
       ].filter(([, value]) => value)

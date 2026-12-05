@@ -182,3 +182,24 @@ export function quickAddVariant(product) {
   const open = (product?.variants || []).filter((v) => v.stock > 0);
   return open.length === 1 ? open[0] : null;
 }
+
+// Kode SKU di database per varian (mis. RR-SS-001-M); tabel admin menampilkan kode produknya (RR-SS-001)
+export function productCode(sku, size) {
+  if (!sku) return '-';
+  if (size) {
+    const suffix = `-${String(size).replace(/\s+/g, '').toUpperCase()}`;
+    if (sku.toUpperCase().endsWith(suffix)) return sku.slice(0, -suffix.length);
+  }
+  return sku.replace(/-(XXS|XS|S|M|L|XL|XXL|ALLSIZE)$/i, '');
+}
+
+// size_guide berformat "S: ... | M: ... | L: ..."; ambil bagian untuk ukuran terpilih (jika formatnya berbeda, tampilkan apa adanya)
+export function measurementFor(sizeGuide, size) {
+  if (!sizeGuide) return '';
+  const parts = String(sizeGuide).split('|').map((x) => x.trim()).filter(Boolean);
+  const keyed = parts.map((x) => x.match(/^([A-Za-z ]{1,8}):\s*(.+)$/)).filter(Boolean);
+  if (keyed.length < 2 || keyed.length !== parts.length) return sizeGuide;
+  if (!size) return sizeGuide;
+  const hit = keyed.find((m) => m[1].trim().toUpperCase() === String(size).toUpperCase());
+  return hit ? hit[2] : sizeGuide;
+}
