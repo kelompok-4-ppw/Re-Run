@@ -2,22 +2,32 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import CustomerNavbar from '../../components/CustomerNavbar';
 import CustomerFooter from '../../components/CustomerFooter';
-import StoreProductCard, { TshirtSilhouette, HeartIcon } from '../../components/StoreProductCard';
+import StoreProductCard, { TshirtSilhouette } from '../../components/StoreProductCard';
+import StoreToast, { useToast } from '../../components/StoreToast';
 import '../../styles/customer-landing.css';
 import '../../styles/customer-store.css';
 import { apiRequest, formatRupiah, resolveImageUrl } from '../../services/api';
 import {
   BADGE_MAP,
-  addToGuestCart,
+  LOW_STOCK_LIMIT,
+  addVariantToCart,
   isLoggedIn,
-  notifyStoreUpdated,
-  productImage,
+  quickAddVariant,
   toggleWishlist,
 } from '../../services/store';
+
+function Chevron({ dir }) {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+      <polyline points={dir === 'left' ? '15 18 9 12 15 6' : '9 18 15 12 9 6'} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 export default function CustomerProductDetail() {
   const { id: slug } = useParams();
   const navigate = useNavigate();
+  const [toast, showToast, closeToast] = useToast();
 
   const [product, setProduct] = useState(null);
   const [related, setRelated] = useState([]);
@@ -29,9 +39,8 @@ export default function CustomerProductDetail() {
   const [variantId, setVariantId] = useState(null);
   const [quantity, setQuantity] = useState(1);
   const [adding, setAdding] = useState(false);
-  const [feedback, setFeedback] = useState(null); // { type: 'error' | 'success', text }
+  const [sizeError, setSizeError] = useState(false);
   const [wishlistIds, setWishlistIds] = useState([]);
-  const [openAcc, setOpenAcc] = useState('size_guide');
 
   // GET /products/{slug}
   useEffect(() => {
@@ -43,7 +52,7 @@ export default function CustomerProductDetail() {
     setVariantId(null);
     setQuantity(1);
     setActiveImage(0);
-    setFeedback(null);
+    setSizeError(false);
     apiRequest(`/products/${encodeURIComponent(slug)}`, { auth: 'customer' }).then((r) => {
       if (cancelled) return;
       setLoading(false);
@@ -66,22 +75,27 @@ export default function CustomerProductDetail() {
   const variant = product?.variants?.find((v) => v.id === variantId) || null;
   const images = (product?.images || []).map((img) => resolveImageUrl(img.image_url || img.image_path)).filter(Boolean);
   const badge = product ? BADGE_MAP[product.badge] : null;
+  const threshold = (v) => v?.low_stock_threshold ?? LOW_STOCK_LIMIT;
 
   const selectVariant = (v) => {
     setVariantId(v.id);
     setQuantity(1);
-    setFeedback(null);
+    setSizeError(false);
+  };
+
+  const go = (delta) => {
+    if (images.length < 2) return;
+    setActiveImage((i) => (i + delta + images.length) % images.length);
   };
 
   const handleToggleWishlist = async (target) => {
-    setFeedback(null);
     if (!isLoggedIn()) {
       navigate('/login');
       return;
     }
     const r = await toggleWishlist(target.id);
     if (!r.ok) {
-      setFeedback({ type: 'error', text: r.message });
+      showToast('error', 'Something went wrong', r.message);
       return;
     }
     setWishlistIds((prev) =>
@@ -89,104 +103,99 @@ export default function CustomerProductDetail() {
     );
   };
 
-  const handleAddToCart = async () => {
-    if (!variant) {
-      setFeedback({ type: 'error', text: 'Please select a size first.' });
+  const handleQuickAddRelated = async (target) => {
+    const v = quickAddVariant(target);
+    if (!v) {
+      navigate(`/product/${target.slug}`);
       return;
     }
-    setFeedback(null);
-    setAdding(true);
-
-    if (isLoggedIn()) {
-      // POST /cart/items
-      const r = await apiRequest('/cart/items', {
-        method: 'POST',
-        auth: 'customer',
-        body: { product_variant_id: variant.id, quantity },
-      });
-      setAdding(false);
-      if (!r.ok) {
-        setFeedback({ type: 'error', text: r.message });
-        return;
-      }
-      notifyStoreUpdated();
-    } else {
-      // Keranjang tamu disimpan di browser
-      const ok = addToGuestCart(
-        {
-          variantId: variant.id,
-          productId: product.id,
-          slug: product.slug,
-          name: product.name,
-          price: product.base_price,
-          size: variant.size,
-          image: productImage(product),
-          stock: variant.stock,
-        },
-        quantity
-      );
-      setAdding(false);
-      if (!ok) {
-        setFeedback({ type: 'error', text: `Only ${variant.stock} left in size ${variant.size}. Check your cart.` });
-        return;
-      }
-    }
-    setFeedback({ type: 'success', text: `${product.name} (${variant.size}) added to your cart.` });
+    const r = await addVariantToCart(target, v, 1);
+    if (r.ok) showToast('success', 'Added to cart', `${target.name} (${v.size}) is in your cart.`);
+    else showToast('error', 'Something went wrong', r.message);
   };
 
-  const accordion = product
-    ? [
-        { key: 'size_guide', title: 'Size Guide', body: product.size_guide },
-        { key: 'care', title: 'Care Instructions', body: product.care_instructions },
-        { key: 'shipping', title: 'Shipping & Returns', body: product.shipping_return_info },
-      ].filter((a) => a.body)
-    : [];
+  const handleAddToCart = async () => {
+    if (!variant) {
+      setSizeError(true);
+      return;
+    }
+    setAdding(true);
+    const r = await addVariantToCart(product, variant, quantity);
+    setAdding(false);
+    if (r.ok) showToast('success', 'Added to cart', `${product.name} (${variant.size}) is in your cart.`);
+    else showToast('error', 'Something went wrong', r.message);
+  };
 
-  const meta = product
+  const scrollToSpecs = (e) => {
+    e.preventDefault();
+    document.getElementById('product-specs')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
+  const specs = product
     ? [
-        ['Condition', product.condition],
         ['Material', product.material],
         ['Fit', product.fit],
+        [variant ? `Measurements (${variant.size})` : 'Measurements', product.size_guide],
+        ['Care', product.care_instructions],
+        ['Shipping Info', product.shipping_return_info],
       ].filter(([, value]) => value)
     : [];
+
+  // Status stok: pill + keterangan di bawah pilihan ukuran
+  let pill = { cls: 'in', text: 'In Stock' };
+  let note = 'Select a size to see stock';
+  if (product && !product.is_available) {
+    pill = { cls: 'out', text: 'Sold Out' };
+    note = 'This product is currently sold out.';
+  } else if (variant) {
+    if (variant.stock <= threshold(variant)) {
+      pill = { cls: 'low', text: 'Low Stock' };
+      note = `Only ${variant.stock} left in size ${variant.size}`;
+    } else {
+      note = `${variant.stock} available in size ${variant.size}`;
+    }
+  }
 
   return (
     <div className="cust-page">
       <CustomerNavbar />
+      <StoreToast toast={toast} onClose={closeToast} />
 
-      <main className="st-main">
-        <div className="cust-container">
-          {loading ? (
+      <main className="st-detail-main">
+        {loading ? (
+          <div className="cust-container">
             <div className="st-detail-grid" aria-busy="true">
               <div className="st-skeleton" />
               <div className="st-skeleton" style={{ aspectRatio: '1 / 0.8' }} />
             </div>
-          ) : notFound ? (
+          </div>
+        ) : notFound ? (
+          <div className="cust-container" style={{ paddingTop: 40 }}>
             <div className="st-empty">
               <h3>Product not found</h3>
               <p>This product may have been removed or the link is incorrect.</p>
               <Link to="/shop" className="st-btn primary">Back to Shop</Link>
             </div>
-          ) : error ? (
+          </div>
+        ) : error ? (
+          <div className="cust-container" style={{ paddingTop: 40 }}>
             <div className="st-alert error" role="alert">{error}</div>
-          ) : product ? (
-            <>
-              <nav className="st-breadcrumb" aria-label="Breadcrumb">
+          </div>
+        ) : product ? (
+          <>
+            <div className="cust-container">
+              <nav className="st-crumbs plain" aria-label="Breadcrumb">
+                <Link to="/home">Home</Link>
+                <span className="st-crumb-sep" aria-hidden="true">&rsaquo;</span>
                 <Link to="/shop">Shop</Link>
-                {product.category && (
-                  <>
-                    <span>/</span>
-                    <Link to={`/shop?category=${product.category.slug}`}>{product.category.name}</Link>
-                  </>
-                )}
-                <span>/</span>
-                {product.name}
+                <span className="st-crumb-sep" aria-hidden="true">&rsaquo;</span>
+                <span aria-current="page">{product.name}</span>
               </nav>
 
               <div className="st-detail-grid">
                 <div>
                   <div className="st-gallery-main">
-                    <TshirtSilhouette size={140} />
+                    <TshirtSilhouette size={160} />
                     {images[activeImage] && (
                       <img
                         src={images[activeImage]}
@@ -197,10 +206,17 @@ export default function CustomerProductDetail() {
                       />
                     )}
                     {badge && <span className={`guest-prod-badge ${badge.className}`}>{badge.label}</span>}
+                    {images.length > 1 && (
+                      <>
+                        <button type="button" className="st-gal-arrow left" aria-label="Previous image" onClick={() => go(-1)}><Chevron dir="left" /></button>
+                        <button type="button" className="st-gal-arrow right" aria-label="Next image" onClick={() => go(1)}><Chevron dir="right" /></button>
+                        <span className="st-gal-count">{activeImage + 1} / {images.length}</span>
+                      </>
+                    )}
                   </div>
                   {images.length > 1 && (
                     <div className="st-thumbs">
-                      {images.map((src, i) => (
+                      {images.slice(0, 4).map((src, i) => (
                         <button
                           key={src}
                           type="button"
@@ -216,23 +232,22 @@ export default function CustomerProductDetail() {
                 </div>
 
                 <div>
-                  <span className="section-eyebrow">{product.category?.name || 'Re-Run'}</span>
                   <h1 className="st-detail-title">{product.name}</h1>
                   <div className="st-detail-price">{formatRupiah(product.base_price)}</div>
                   {product.description && <p className="st-detail-desc">{product.description}</p>}
 
-                  {meta.length > 0 && (
-                    <dl className="st-meta-list">
-                      {meta.map(([label, value]) => (
-                        <div key={label} className="st-meta-item">
-                          <dt>{label}</dt>
-                          <dd>{value}</dd>
-                        </div>
-                      ))}
-                    </dl>
+                  {(badge || product.condition) && (
+                    <div className="st-condition">
+                      <strong>Condition</strong>
+                      {badge && <span className="st-cond-badge">{badge.label}</span>}
+                      {product.condition && <span>{product.condition}</span>}
+                    </div>
                   )}
 
-                  <span className="st-label" id="size-label">Select Size</span>
+                  <div className="st-size-head">
+                    <span className="st-label" id="size-label">Select Size</span>
+                    {product.size_guide && <a href="#product-specs" className="st-size-guide" onClick={scrollToSpecs}>Size guide</a>}
+                  </div>
                   <div className="st-sizes" role="group" aria-labelledby="size-label">
                     {(product.variants || []).map((v) => (
                       <button
@@ -241,28 +256,20 @@ export default function CustomerProductDetail() {
                         disabled={v.stock <= 0}
                         className={`st-size-btn ${v.id === variantId ? 'active' : ''}`}
                         aria-pressed={v.id === variantId}
+                        title={v.stock <= 0 ? 'Sold out' : undefined}
                         onClick={() => selectVariant(v)}
                       >
                         {v.size}
                       </button>
                     ))}
                   </div>
-                  <p className={`st-stock-note ${variant && variant.stock <= (variant.low_stock_threshold ?? 5) ? 'warn' : ''}`}>
-                    {!product.is_available
-                      ? 'This product is currently out of stock.'
-                      : variant
-                        ? variant.stock <= (variant.low_stock_threshold ?? 5)
-                          ? `Only ${variant.stock} left in size ${variant.size}`
-                          : `${variant.stock} in stock`
-                        : ' '}
-                  </p>
+                  {sizeError && <p className="st-size-error" role="alert">Please select a size first.</p>}
 
-                  {feedback && (
-                    <div className={`st-alert ${feedback.type}`} role={feedback.type === 'error' ? 'alert' : 'status'}>
-                      {feedback.text}
-                      {feedback.type === 'success' && <Link to="/cart">View cart</Link>}
-                    </div>
-                  )}
+                  <div className="st-avail-row">
+                    <strong>Availability</strong>
+                    <span className={`st-stock-pill ${pill.cls}`}><i aria-hidden="true" />{pill.text}</span>
+                    <span className="st-stock-text">{note}</span>
+                  </div>
 
                   <div className="st-buy-row">
                     <div className="st-stepper" aria-label="Quantity">
@@ -270,54 +277,46 @@ export default function CustomerProductDetail() {
                       <span>{quantity}</span>
                       <button type="button" aria-label="Increase quantity" disabled={!variant || quantity >= variant.stock} onClick={() => setQuantity((n) => n + 1)}>+</button>
                     </div>
-                    <button type="button" className="st-btn primary" style={{ flex: 1, minWidth: 160 }} disabled={adding || !product.is_available} onClick={handleAddToCart}>
+                    <button type="button" className="st-btn primary st-add-btn" disabled={adding || !product.is_available} onClick={handleAddToCart}>
                       {adding ? 'Adding...' : 'Add to Cart'}
-                    </button>
-                    <button
-                      type="button"
-                      className={`st-wish-btn ${wishlistIds.includes(product.id) ? 'is-active' : ''}`}
-                      title={wishlistIds.includes(product.id) ? 'Remove from wishlist' : 'Save to wishlist'}
-                      aria-label={wishlistIds.includes(product.id) ? 'Remove from wishlist' : 'Save to wishlist'}
-                      onClick={() => handleToggleWishlist(product)}
-                    >
-                      <HeartIcon filled={wishlistIds.includes(product.id)} size={18} />
                     </button>
                   </div>
 
-                  {accordion.length > 0 && (
-                    <div className="st-accordion">
-                      {accordion.map((a) => (
-                        <div key={a.key} className="st-acc-item">
-                          <button type="button" className="st-acc-btn" aria-expanded={openAcc === a.key} onClick={() => setOpenAcc(openAcc === a.key ? '' : a.key)}>
-                            {a.title}
-                            <span aria-hidden="true">{openAcc === a.key ? '−' : '+'}</span>
-                          </button>
-                          {openAcc === a.key && <div className="st-acc-body">{a.body}</div>}
+                  {specs.length > 0 && (
+                    <dl className="st-specs" id="product-specs">
+                      {specs.map(([label, value]) => (
+                        <div key={label} className="st-spec-row">
+                          <dt>{label}</dt>
+                          <dd>{value}</dd>
                         </div>
                       ))}
-                    </div>
+                    </dl>
                   )}
                 </div>
               </div>
+            </div>
 
-              {related.length > 0 && (
-                <section className="st-related">
-                  <div className="home-sec-header-row">
-                    <h2 className="section-heading" style={{ marginBottom: 0 }}>You May Also Like</h2>
-                    <Link to={product.category ? `/shop?category=${product.category.slug}` : '/shop'} className="home-view-all-link">
-                      <span>View all</span>
-                    </Link>
-                  </div>
+            {related.length > 0 && (
+              <section className="st-related">
+                <div className="cust-container">
+                  <h2 className="section-heading" style={{ marginBottom: 6 }}>Related Products</h2>
+                  <p className="section-sub" style={{ marginBottom: 28 }}>You might also like these pieces.</p>
                   <div className="popular-grid">
                     {related.map((p) => (
-                      <StoreProductCard key={p.id} product={p} isWishlisted={wishlistIds.includes(p.id)} onToggleWishlist={handleToggleWishlist} />
+                      <StoreProductCard
+                        key={p.id}
+                        product={p}
+                        isWishlisted={wishlistIds.includes(p.id)}
+                        onToggleWishlist={handleToggleWishlist}
+                        onQuickAdd={handleQuickAddRelated}
+                      />
                     ))}
                   </div>
-                </section>
-              )}
-            </>
-          ) : null}
-        </div>
+                </div>
+              </section>
+            )}
+          </>
+        ) : null}
       </main>
 
       <CustomerFooter />

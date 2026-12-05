@@ -19,7 +19,7 @@ export function HeartIcon({ filled = false, size = 15 }) {
 }
 
 // Kartu produk (gaya sama dengan kartu di Home): data mentah dari /products, /wishlist, atau related_products
-export default function StoreProductCard({ product, isWishlisted, onToggleWishlist }) {
+export default function StoreProductCard({ product, isWishlisted, onToggleWishlist, onQuickAdd, footer }) {
   const badge = BADGE_MAP[product.badge];
   const sizes = (product.variants || []).filter((v) => v.stock > 0).map((v) => v.size);
   const image = productImage(product);
@@ -49,10 +49,16 @@ export default function StoreProductCard({ product, isWishlisted, onToggleWishli
             }}
           />
         )}
+        {onQuickAdd && sizes.length > 0 && (
+          <button type="button" className="st-quick-add" onClick={() => onQuickAdd(product)}>
+            Quick Add
+          </button>
+        )}
       </div>
       <Link to={`/product/${product.slug}`} className="guest-prod-name st-card-name">{product.name}</Link>
       <div className="guest-prod-price">{formatRupiah(product.base_price)}</div>
-      <div className="guest-prod-sizes">{sizes.length ? `Sizes: ${sizes.join(' · ')}` : 'Out of stock'}</div>
+      <div className="guest-prod-sizes">{sizes.length ? `Sizes: ${sizes.join(' · ')}` : 'Sold out'}</div>
+      {footer}
     </div>
   );
 }

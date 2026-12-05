@@ -3,6 +3,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import CustomerNavbar from '../../components/CustomerNavbar';
 import CustomerFooter from '../../components/CustomerFooter';
 import { TshirtSilhouette } from '../../components/StoreProductCard';
+import StorePageBand from '../../components/StorePageBand';
+import StoreEmpty from '../../components/StoreEmpty';
+import StoreToast, { useToast } from '../../components/StoreToast';
 import '../../styles/customer-landing.css';
 import '../../styles/customer-store.css';
 import { apiRequest, formatRupiah, resolveImageUrl } from '../../services/api';
@@ -39,6 +42,7 @@ function readPromo() {
 
 export default function CustomerCart() {
   const navigate = useNavigate();
+  const [toast, showToast, closeToast] = useToast();
   const loggedIn = isLoggedIn();
 
   const [items, setItems] = useState([]);
@@ -192,23 +196,23 @@ export default function CustomerCart() {
 
   const discount = promo?.discount_amount || 0;
   const total = Math.max(0, subtotal - discount);
+  const totalQty = items.reduce((sum, i) => sum + i.quantity, 0);
   const hasStockProblem = items.some((i) => !i.is_stock_sufficient);
+  const empty = !loading && items.length === 0;
 
   return (
     <div className="cust-page">
       <CustomerNavbar />
+      <StoreToast toast={toast} onClose={closeToast} />
 
-      <main className="st-main bg-muted">
+      <StorePageBand
+        crumbs={[{ label: 'Home', to: '/home' }, { label: 'Shopping Cart' }]}
+        title="Shopping Cart"
+        count={!loading && !empty ? `${items.length} ${items.length === 1 ? 'item' : 'items'}` : undefined}
+      />
+
+      <main className="st-main">
         <div className="cust-container">
-          <div className="st-head">
-            <div>
-              <h1 className="section-heading">Shopping Cart</h1>
-              <p className="section-sub">
-                {loading ? 'Loading your cart...' : `${items.length} ${items.length === 1 ? 'item' : 'items'} in your cart`}
-              </p>
-            </div>
-          </div>
-
           {!loggedIn && items.length > 0 && (
             <div className="st-alert info">
               You are shopping as a guest. <Link to="/login">Log in</Link> to save your cart to your account.
@@ -218,94 +222,95 @@ export default function CustomerCart() {
 
           {loading ? (
             <div className="st-skeleton" style={{ aspectRatio: '3 / 1' }} aria-busy="true" />
-          ) : items.length === 0 ? (
-            <div className="st-empty">
-              <h3>Your cart is empty</h3>
-              <p>Looks like you have not added anything yet.</p>
-              <Link to="/shop" className="st-btn primary">Continue Shopping</Link>
-            </div>
+          ) : empty ? (
+            <StoreEmpty
+              title="Your cart is waiting."
+              text="Looks like you haven't added anything yet. Browse our latest pieces and find something you'll love."
+              heading="Popular right now"
+              showToast={showToast}
+            />
           ) : (
-            <div className="st-two-col">
-              <section className="st-card" aria-label="Cart items">
+            <div className="st-cart-layout">
+              <section aria-label="Cart items">
+                <div className="st-cart-head" aria-hidden="true">
+                  <span>Product</span>
+                  <span>Quantity</span>
+                  <span>Subtotal</span>
+                  <span />
+                </div>
                 {items.map((item) => {
                   const image = item.product.imageUrl || resolveImageUrl(item.product.primary_image?.image_url || item.product.primary_image?.image_path) || productImage(item.product);
                   const busy = busyId === item.id;
                   return (
                     <div key={item.id} className="st-cart-row">
-                      <div className="st-cart-thumb">
-                        <TshirtSilhouette size={42} />
-                        {image && (
-                          <img src={image} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-                        )}
-                      </div>
-                      <div>
-                        <Link to={`/product/${item.product.slug}`} className="st-cart-name">{item.product.name}</Link>
-                        <div className="st-cart-sub">Size {item.variant.size} &middot; {formatRupiah(item.unit_price)}</div>
-                        <div className="st-cart-actions">
-                          <div className="st-stepper" style={{ height: 36 }}>
-                            <button type="button" aria-label={`Decrease ${item.product.name} quantity`} disabled={busy || item.quantity <= 1} onClick={() => changeQuantity(item, item.quantity - 1)}>&minus;</button>
-                            <span>{item.quantity}</span>
-                            <button type="button" aria-label={`Increase ${item.product.name} quantity`} disabled={busy || item.quantity >= item.variant.stock} onClick={() => changeQuantity(item, item.quantity + 1)}>+</button>
-                          </div>
-                          <button type="button" className="st-link-btn" disabled={busy} onClick={() => removeItem(item)}>Remove</button>
+                      <div className="st-cart-prod">
+                        <div className="st-cart-thumb">
+                          <TshirtSilhouette size={44} />
+                          {image && (
+                            <img src={image} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                          )}
                         </div>
-                        {!item.is_stock_sufficient && (
-                          <div className="st-cart-warn">
-                            Only {item.variant.stock} left in this size. Please reduce the quantity.
-                          </div>
-                        )}
+                        <div>
+                          <Link to={`/product/${item.product.slug}`} className="st-cart-name">{item.product.name}</Link>
+                          <div className="st-cart-sub">Size: {item.variant.size}</div>
+                          <div className="st-cart-price">{formatRupiah(item.unit_price)}</div>
+                          {!item.is_stock_sufficient && (
+                            <div className="st-cart-warn">Only {item.variant.stock} left in this size. Please reduce the quantity.</div>
+                          )}
+                        </div>
+                      </div>
+                      <div className="st-stepper" aria-label="Quantity">
+                        <button type="button" aria-label={`Decrease ${item.product.name} quantity`} disabled={busy || item.quantity <= 1} onClick={() => changeQuantity(item, item.quantity - 1)}>&minus;</button>
+                        <span>{item.quantity}</span>
+                        <button type="button" aria-label={`Increase ${item.product.name} quantity`} disabled={busy || item.quantity >= item.variant.stock} onClick={() => changeQuantity(item, item.quantity + 1)}>+</button>
                       </div>
                       <div className="st-line-total">{formatRupiah(item.line_total)}</div>
+                      <button type="button" className="st-icon-btn" aria-label={`Remove ${item.product.name}`} disabled={busy} onClick={() => removeItem(item)}>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                          <polyline points="3 6 5 6 21 6" strokeLinecap="round" strokeLinejoin="round" />
+                          <path d="M19 6l-1 14H6L5 6M10 11v6M14 11v6M9 6V4h6v2" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </button>
                     </div>
                   );
                 })}
+                <Link to="/shop" className="st-continue">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><polyline points="15 18 9 12 15 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  Continue Shopping
+                </Link>
               </section>
 
-              <aside>
-                <section className="st-card" aria-label="Promo code">
-                  <h2 className="st-card-title">Promo Code</h2>
+              <aside className="st-summary" aria-label="Order summary">
+                <h2>Order Summary</h2>
+                <div className="st-sum-row"><span>Total items</span><strong>{totalQty}</strong></div>
+                <div className="st-sum-row"><span>Subtotal</span><strong>{formatRupiah(subtotal)}</strong></div>
+                {discount > 0 && (
+                  <div className="st-sum-row discount"><span>Discount ({promo.code})</span><strong>&minus;{formatRupiah(discount)}</strong></div>
+                )}
+                <div className="st-sum-row"><span>Shipping</span><strong>Calculated at checkout</strong></div>
+
+                <div className="st-promo">
                   {promo ? (
-                    <div className="st-alert success" style={{ marginBottom: 0 }}>
-                      {promo.code} applied
+                    <div className="st-promo-applied">
+                      <span>{promo.code} applied</span>
                       <button type="button" onClick={() => { savePromo(null); setPromoMessage(null); }}>Remove</button>
                     </div>
                   ) : (
                     <form className="st-promo-form" onSubmit={handleApplyPromo}>
-                      <input className="st-input" aria-label="Promo code" placeholder="Enter code" value={promoInput} onChange={(e) => setPromoInput(e.target.value)} />
+                      <input className="st-input" aria-label="Promo code" placeholder="Promo code" value={promoInput} onChange={(e) => setPromoInput(e.target.value)} />
                       <button type="submit" className="st-btn outline" disabled={promoBusy}>{promoBusy ? '...' : 'Apply'}</button>
                     </form>
                   )}
                   {promoMessage && (
-                    <p className={`st-promo-note ${promoMessage.ok ? 'ok' : 'bad'}`} role={promoMessage.ok ? 'status' : 'alert'} style={{ marginTop: 10, marginBottom: 0 }}>
-                      {promoMessage.text}
-                    </p>
+                    <p className={`st-promo-note ${promoMessage.ok ? 'ok' : 'bad'}`} role={promoMessage.ok ? 'status' : 'alert'}>{promoMessage.text}</p>
                   )}
-                </section>
+                </div>
 
-                <section className="st-card" aria-label="Order summary">
-                  <h2 className="st-card-title">Order Summary</h2>
-                  <div className="st-sum-row"><span>Subtotal</span><strong>{formatRupiah(subtotal)}</strong></div>
-                  {discount > 0 && (
-                    <div className="st-sum-row discount"><span>Discount ({promo.code})</span><strong>&minus;{formatRupiah(discount)}</strong></div>
-                  )}
-                  <div className="st-sum-row"><span>Shipping</span><strong>Calculated at checkout</strong></div>
-                  <div className="st-sum-row total"><span>Total</span><strong>{formatRupiah(total)}</strong></div>
-                  <button
-                    type="button"
-                    className="st-btn primary block"
-                    style={{ marginTop: 16 }}
-                    disabled={hasStockProblem}
-                    onClick={() => navigate('/checkout')}
-                  >
-                    Proceed to Checkout
-                  </button>
-                  {hasStockProblem && (
-                    <p className="st-promo-note bad" role="alert" style={{ marginTop: 10, marginBottom: 0 }}>
-                      Some items exceed the available stock.
-                    </p>
-                  )}
-                  <Link to="/shop" className="st-btn outline block" style={{ marginTop: 10 }}>Continue Shopping</Link>
-                </section>
+                <div className="st-sum-row total"><span>Total</span><strong>{formatRupiah(total)}</strong></div>
+                <button type="button" className="st-btn primary block" disabled={hasStockProblem} onClick={() => navigate('/checkout')}>
+                  Proceed to Checkout
+                </button>
+                {hasStockProblem && <p className="st-promo-note bad" role="alert">Some items exceed the available stock.</p>}
               </aside>
             </div>
           )}

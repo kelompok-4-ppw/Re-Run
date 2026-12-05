@@ -133,3 +133,52 @@ export async function toggleWishlist(productId) {
   if (r.ok) await refreshWishlistCache();
   return r;
 }
+
+// ----- Stok & tambah ke keranjang (dipakai Shop, Detail, Wishlist) ------------
+export const LOW_STOCK_LIMIT = 5;
+
+export function totalStock(product) {
+  if (typeof product?.total_stock === 'number') return product.total_stock;
+  return (product?.variants || []).reduce((sum, v) => sum + (v.stock || 0), 0);
+}
+
+// 'in' | 'low' | 'out' untuk filter Availability di halaman Shop
+export function stockLevel(product) {
+  const total = totalStock(product);
+  if (total <= 0) return 'out';
+  return total <= LOW_STOCK_LIMIT ? 'low' : 'in';
+}
+
+// Tambah satu varian ke keranjang (akun lewat POST /cart/items, tamu di browser)
+export async function addVariantToCart(product, variant, quantity = 1) {
+  if (isLoggedIn()) {
+    const r = await apiRequest('/cart/items', {
+      method: 'POST',
+      auth: 'customer',
+      body: { product_variant_id: variant.id, quantity },
+    });
+    if (!r.ok) return { ok: false, message: r.message };
+    notifyStoreUpdated();
+    return { ok: true };
+  }
+  const ok = addToGuestCart(
+    {
+      variantId: variant.id,
+      productId: product.id,
+      slug: product.slug,
+      name: product.name,
+      price: product.base_price,
+      size: variant.size,
+      image: productImage(product),
+      stock: variant.stock,
+    },
+    quantity
+  );
+  return ok ? { ok: true } : { ok: false, message: `Only ${variant.stock} left in size ${variant.size}. Check your cart.` };
+}
+
+// Quick Add: kalau hanya ada satu ukuran tersedia, langsung ditambahkan; kalau lebih, pelanggan memilih ukuran di halaman detail.
+export function quickAddVariant(product) {
+  const open = (product?.variants || []).filter((v) => v.stock > 0);
+  return open.length === 1 ? open[0] : null;
+}
