@@ -15,6 +15,10 @@ import CustomerCart from './pages/customer/CustomerCart';
 import CustomerProfile from './pages/customer/CustomerProfile';
 import CustomerOrders from './pages/customer/CustomerOrders';
 import CustomerOrderDetail from './pages/customer/CustomerOrderDetail';
+import CustomerCheckout from './pages/customer/CustomerCheckout';
+import CustomerPayment from './pages/customer/CustomerPayment';
+import CustomerPaymentExpired from './pages/customer/CustomerPaymentExpired';
+import CustomerOrderSuccess from './pages/customer/CustomerOrderSuccess';
 import CustomerNavbar from './components/CustomerNavbar';
 import CustomerFooter from './components/CustomerFooter';
 import AdminLogin from './pages/admin/AdminLogin';
@@ -89,7 +93,10 @@ export default function App() {
         <Route path="/product/:id" element={<CustomerProductDetail />} />
         <Route path="/wishlist" element={<CustomerWishlist />} />
         <Route path="/cart" element={<CustomerCart />} />
-        <Route path="/checkout" element={<CustomerPagePlaceholder title="Checkout" />} />
+        <Route path="/checkout" element={<CustomerCheckout />} />
+        <Route path="/payment/:orderNumber" element={<CustomerPayment />} />
+        <Route path="/payment/:orderNumber/expired" element={<CustomerPaymentExpired />} />
+        <Route path="/order-success/:orderNumber" element={<CustomerOrderSuccess />} />
         <Route path="/profile" element={<CustomerProfile />} />
         <Route path="/orders" element={<CustomerOrders />} />
         <Route path="/orders/:orderNumber" element={<CustomerOrderDetail />} />

@@ -174,6 +174,10 @@ export default function CustomerOrderDetail() {
                       </div>
                     )}
 
+                    {order.payment_status === 'unpaid' && order.status !== 'cancelled' && (
+                      <Link to={`/payment/${encodeURIComponent(order.order_number)}`} className="st-btn outline block" style={{ marginTop: 14 }}>Continue Payment</Link>
+                    )}
+
                     {order.payment_status === 'unpaid' && (
                       <button type="button" className="st-btn primary block" style={{ marginTop: 14 }} disabled={checking} onClick={handleCheckStatus}>
                         {checking ? 'Checking...' : 'Check Payment Status'}
