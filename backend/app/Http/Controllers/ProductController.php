@@ -22,6 +22,7 @@ class ProductController extends Controller
             'category' => ['nullable', 'string', 'max:100'],
             'badge' => ['nullable', 'in:new,pre_loved,limited'],
             'available' => ['nullable', 'boolean'],
+            'stock_status' => ['nullable', 'in:in_stock,low_stock,out_of_stock'],
             'sort' => ['nullable', 'in:latest,price_asc,price_desc'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
         ]);
@@ -38,6 +39,17 @@ class ProductController extends Controller
             })
             ->when($request->boolean('available'), function ($q) {
                 $q->available();
+            })
+            ->when($validated['stock_status'] ?? null, function ($q, $stockStatus): void {
+                if ($stockStatus === 'out_of_stock') {
+                    $q->whereDoesntHave('variants', fn ($v) => $v->where('stock', '>', 0));
+                } elseif ($stockStatus === 'low_stock') {
+                    $q->whereHas('variants', fn ($v) => $v->where('stock', '>', 0))
+                        ->whereHas('variants', fn ($v) => $v->whereColumn('stock', '<=', 'low_stock_threshold'));
+                } elseif ($stockStatus === 'in_stock') {
+                    $q->whereHas('variants', fn ($v) => $v->where('stock', '>', 0))
+                        ->whereDoesntHave('variants', fn ($v) => $v->whereColumn('stock', '<=', 'low_stock_threshold'));
+                }
             });
 
         match ($validated['sort'] ?? 'latest') {
@@ -55,9 +67,7 @@ class ProductController extends Controller
             : [];
 
         $products->getCollection()->each(function (Product $product) use ($wishlistedIds): void {
-            $product->setAttribute('is_available', $product->variants->contains(fn ($variant) => $variant->stock > 0));
-            $product->setAttribute('total_stock', (int) $product->variants->sum('stock'));
-            $product->setAttribute('is_wishlisted', in_array($product->id, $wishlistedIds, true));
+            $this->appendProductMeta($product, $wishlistedIds);
         });
 
         return $this->paginatedResponse($products, 'Daftar produk berhasil diambil');
@@ -87,18 +97,37 @@ class ProductController extends Controller
             ? $user->wishlists()->whereIn('products.id', $productIds)->pluck('products.id')->all()
             : [];
 
-        $appendMeta = function (Product $item) use ($wishlistedIds): void {
-            $item->setAttribute('is_available', $item->variants->contains(fn ($variant) => $variant->stock > 0));
-            $item->setAttribute('total_stock', (int) $item->variants->sum('stock'));
-            $item->setAttribute('is_wishlisted', in_array($item->id, $wishlistedIds, true));
-        };
-
-        $appendMeta($product);
-        $relatedProducts->each($appendMeta);
+        $this->appendProductMeta($product, $wishlistedIds);
+        $relatedProducts->each(fn (Product $item) => $this->appendProductMeta($item, $wishlistedIds));
 
         return $this->apiResponse([
             'product' => $product,
             'related_products' => $relatedProducts,
         ], 'Detail produk berhasil diambil');
+    }
+
+    /**
+     * Tambahkan metadata ketersediaan, total stok, status stok, & status wishlist.
+     *
+     * @param  array<int, int>  $wishlistedIds
+     */
+    private function appendProductMeta(Product $product, array $wishlistedIds): void
+    {
+        $hasAvailableVariant = $product->variants->contains(fn ($variant) => $variant->stock > 0);
+        $hasLowOrEmptyVariant = $product->variants->contains(
+            fn ($variant) => $variant->stock <= $variant->low_stock_threshold
+        );
+
+        $stockStatus = 'in_stock';
+        if (! $hasAvailableVariant) {
+            $stockStatus = 'out_of_stock';
+        } elseif ($hasLowOrEmptyVariant) {
+            $stockStatus = 'low_stock';
+        }
+
+        $product->setAttribute('is_available', $hasAvailableVariant);
+        $product->setAttribute('total_stock', (int) $product->variants->sum('stock'));
+        $product->setAttribute('stock_status', $stockStatus);
+        $product->setAttribute('is_wishlisted', in_array($product->id, $wishlistedIds, true));
     }
 }
