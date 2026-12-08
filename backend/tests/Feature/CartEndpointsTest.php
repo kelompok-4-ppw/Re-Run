@@ -49,10 +49,10 @@ class CartEndpointsTest extends TestCase
         $user = User::factory()->create();
         Sanctum::actingAs($user);
 
-        $product = Product::where('slug', 'vintage-band-tee')->firstOrFail();
+        $product = Product::where('slug', 'aerofit-running-tee')->firstOrFail();
         $variant = ProductVariant::where('product_id', $product->id)
-            ->where('size', 'S')
-            ->firstOrFail(); // stock = 5, base_price = 85000
+            ->where('size', 'L')
+            ->firstOrFail(); // stock = 5, base_price = 249000
 
         $firstAdd = $this->postJson('/api/cart/items', [
             'product_variant_id' => $variant->id,
@@ -63,11 +63,11 @@ class CartEndpointsTest extends TestCase
             ->assertJsonPath('status', true)
             ->assertJsonCount(1, 'data.items')
             ->assertJsonPath('data.items.0.quantity', 2)
-            ->assertJsonPath('data.items.0.unit_price', 85000)
-            ->assertJsonPath('data.items.0.line_total', 170000)
+            ->assertJsonPath('data.items.0.unit_price', 249000)
+            ->assertJsonPath('data.items.0.line_total', 498000)
             ->assertJsonPath('data.summary.total_items', 1)
             ->assertJsonPath('data.summary.total_quantity', 2)
-            ->assertJsonPath('data.summary.subtotal', 170000);
+            ->assertJsonPath('data.summary.subtotal', 498000);
 
         // Tambah varian yang sama harus mengakumulasi quantity (2 + 3 = 5)
         $secondAdd = $this->postJson('/api/cart/items', [
@@ -80,7 +80,7 @@ class CartEndpointsTest extends TestCase
             ->assertJsonCount(1, 'data.items')
             ->assertJsonPath('data.items.0.quantity', 5)
             ->assertJsonPath('data.summary.total_quantity', 5)
-            ->assertJsonPath('data.summary.subtotal', 425000);
+            ->assertJsonPath('data.summary.subtotal', 1245000);
 
         // Tambah 1 lagi melebihi stok 5 -> 422
         $overStock = $this->postJson('/api/cart/items', [
@@ -98,7 +98,7 @@ class CartEndpointsTest extends TestCase
         $user = User::factory()->create();
         Sanctum::actingAs($user);
 
-        $product = Product::where('slug', 'canvas-tote-bag')->firstOrFail();
+        $product = Product::where('slug', 'seamless-run-tee')->firstOrFail();
         $variant = $product->variants()->firstOrFail();
         $product->delete();
 
@@ -114,10 +114,10 @@ class CartEndpointsTest extends TestCase
         $owner = User::factory()->create();
         $otherUser = User::factory()->create();
 
-        $product = Product::where('slug', 'vintage-band-tee')->firstOrFail();
+        $product = Product::where('slug', 'aerofit-running-tee')->firstOrFail();
         $variant = ProductVariant::where('product_id', $product->id)
-            ->where('size', 'S')
-            ->firstOrFail(); // stock = 5
+            ->where('size', 'L')
+            ->firstOrFail(); // stock = 5, base_price = 249000
 
         Sanctum::actingAs($owner);
         $added = $this->postJson('/api/cart/items', [
@@ -142,7 +142,7 @@ class CartEndpointsTest extends TestCase
         $this->patchJson("/api/cart/items/{$cartItemId}", ['quantity' => 4])
             ->assertOk()
             ->assertJsonPath('data.items.0.quantity', 4)
-            ->assertJsonPath('data.summary.subtotal', 340000);
+            ->assertJsonPath('data.summary.subtotal', 996000);
 
         // Delete valid
         $this->deleteJson("/api/cart/items/{$cartItemId}")
@@ -162,30 +162,30 @@ class CartEndpointsTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonPath('status', false);
 
-        $product = Product::where('slug', 'vintage-band-tee')->firstOrFail(); // 85000
+        $product = Product::where('slug', 'trail-runner-tee')->firstOrFail(); // 179000
         $variant = ProductVariant::where('product_id', $product->id)
             ->where('size', 'M')
-            ->firstOrFail(); // stock = 8
+            ->firstOrFail(); // stock = 4
 
-        // Subtotal 170000 (memenuhi WELCOME10 min 100000, belum memenuhi HEMAT25K min 200000)
+        // Subtotal 179000 (memenuhi WELCOME10 min 100000, belum memenuhi HEMAT25K min 200000)
         $this->postJson('/api/cart/items', [
             'product_variant_id' => $variant->id,
-            'quantity' => 2,
+            'quantity' => 1,
         ])->assertCreated();
 
         $this->postJson('/api/cart/promo', ['code' => '  welcome10  '])
             ->assertOk()
             ->assertJsonPath('status', true)
             ->assertJsonPath('data.promo.code', 'WELCOME10')
-            ->assertJsonPath('data.subtotal', 170000)
-            ->assertJsonPath('data.discount_amount', 17000)
-            ->assertJsonPath('data.final_total', 153000);
+            ->assertJsonPath('data.subtotal', 179000)
+            ->assertJsonPath('data.discount_amount', 17900)
+            ->assertJsonPath('data.final_total', 161100);
 
         $this->postJson('/api/cart/promo', ['code' => 'HEMAT25K'])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['code']);
 
-        // Tambah 1 lagi -> subtotal 255000 -> memenuhi HEMAT25K
+        // Tambah 1 lagi -> subtotal 358000 -> memenuhi HEMAT25K
         $this->postJson('/api/cart/items', [
             'product_variant_id' => $variant->id,
             'quantity' => 1,
@@ -194,9 +194,9 @@ class CartEndpointsTest extends TestCase
         $this->postJson('/api/cart/promo', ['code' => 'HEMAT25K'])
             ->assertOk()
             ->assertJsonPath('data.promo.code', 'HEMAT25K')
-            ->assertJsonPath('data.subtotal', 255000)
+            ->assertJsonPath('data.subtotal', 358000)
             ->assertJsonPath('data.discount_amount', 25000)
-            ->assertJsonPath('data.final_total', 230000);
+            ->assertJsonPath('data.final_total', 333000);
     }
 
     public function test_apply_promo_for_guest_validates_subtotal_expiry_active_and_cap(): void

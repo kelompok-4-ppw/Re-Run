@@ -37,15 +37,18 @@ class CatalogEndpointsTest extends TestCase
 
         $response->assertOk()
             ->assertJsonPath('status', true)
-            ->assertJsonCount(6, 'data')
-            ->assertJsonPath('data.0.name', 'Accessories')
+            ->assertJsonCount(4, 'data')
+            ->assertJsonPath('data.0.name', 'Essentials')
+            ->assertJsonPath('data.1.name', 'Performance')
+            ->assertJsonPath('data.2.name', 'Race Day')
+            ->assertJsonPath('data.3.name', 'Trail')
             ->assertJsonMissing(['slug' => 'archived-category']);
     }
 
     public function test_home_returns_featured_new_arrivals_categories_and_wishlist_status(): void
     {
         $user = User::factory()->create();
-        $featuredProduct = Product::where('slug', 'vintage-band-tee')->firstOrFail();
+        $featuredProduct = Product::where('slug', 'aerofit-running-tee')->firstOrFail();
         $user->wishlists()->attach($featuredProduct->id);
 
         Sanctum::actingAs($user);
@@ -54,9 +57,13 @@ class CatalogEndpointsTest extends TestCase
 
         $response->assertOk()
             ->assertJsonPath('status', true)
-            ->assertJsonCount(5, 'data.featured_products')
+            ->assertJsonCount(4, 'data.featured_products')
             ->assertJsonCount(8, 'data.new_arrivals')
-            ->assertJsonCount(6, 'data.categories')
+            ->assertJsonCount(4, 'data.categories')
+            ->assertJsonPath('data.new_arrivals.0.slug', 'pace-lite-tee')
+            ->assertJsonPath('data.new_arrivals.1.slug', 'race-day-tee')
+            ->assertJsonPath('data.new_arrivals.2.slug', 'lightweight-run-tee')
+            ->assertJsonPath('data.new_arrivals.3.slug', 'boxy-run-tee')
             ->assertJsonStructure([
                 'status',
                 'message',
@@ -82,96 +89,142 @@ class CatalogEndpointsTest extends TestCase
             ]);
 
         $featuredBySlug = collect($response->json('data.featured_products'))->keyBy('slug');
-        $this->assertTrue($featuredBySlug['vintage-band-tee']['is_wishlisted']);
-        $this->assertTrue($featuredBySlug['vintage-band-tee']['is_available']);
-        $this->assertFalse($featuredBySlug['oversized-graphic-tee']['is_wishlisted']);
+        $this->assertTrue($featuredBySlug['aerofit-running-tee']['is_wishlisted']);
+        $this->assertTrue($featuredBySlug['aerofit-running-tee']['is_available']);
+        $this->assertFalse($featuredBySlug['cooldry-run-tee']['is_wishlisted']);
     }
 
     public function test_products_supports_filters_sorting_pagination_and_quick_add_variants(): void
     {
-        // Filter available=1 harus mengecualikan Classic Bomber Jacket (semua varian stok 0)
+        // Filter available=1 harus mengecualikan 3 produk habis (Pace Lite, Race Day, Club Run)
         $availableResponse = $this->getJson('/api/products?available=1&per_page=20');
 
         $availableResponse->assertOk()
             ->assertJsonPath('status', true)
-            ->assertJsonPath('meta.total', 9)
-            ->assertJsonMissing(['slug' => 'classic-bomber-jacket']);
+            ->assertJsonPath('meta.total', 8)
+            ->assertJsonMissing(['slug' => 'pace-lite-tee'])
+            ->assertJsonMissing(['slug' => 'race-day-tee'])
+            ->assertJsonMissing(['slug' => 'club-run-tee']);
 
-        // Kombinasi filter category + search + sort price_asc + pagination
-        $filteredResponse = $this->getJson('/api/products?category=jackets&sort=price_asc&per_page=1');
+        // Kombinasi filter category + sort price_asc + pagination
+        $filteredResponse = $this->getJson('/api/products?category=race-day&sort=price_asc&per_page=1');
 
         $filteredResponse->assertOk()
             ->assertJsonPath('meta.total', 2)
             ->assertJsonPath('meta.per_page', 1)
             ->assertJsonPath('meta.last_page', 2)
-            ->assertJsonPath('data.0.slug', 'denim-trucker-jacket')
+            ->assertJsonPath('data.0.slug', 'pace-lite-tee')
             ->assertJsonPath('data.0.badge', 'limited')
-            ->assertJsonPath('data.0.is_available', true)
+            ->assertJsonPath('data.0.is_available', false)
+            ->assertJsonPath('data.0.stock_status', 'out_of_stock')
             ->assertJsonPath('data.0.is_wishlisted', false)
-            ->assertJsonCount(4, 'data.0.variants');
+            ->assertJsonCount(5, 'data.0.variants');
 
         // Filter badge
         $badgeResponse = $this->getJson('/api/products?badge=limited&sort=price_desc');
         $badgeResponse->assertOk()
-            ->assertJsonPath('meta.total', 2)
-            ->assertJsonPath('data.0.slug', 'classic-bomber-jacket')
-            ->assertJsonPath('data.0.is_available', false);
+            ->assertJsonPath('meta.total', 3)
+            ->assertJsonPath('data.0.slug', 'club-run-tee')
+            ->assertJsonPath('data.0.is_available', false)
+            ->assertJsonPath('data.0.stock_status', 'out_of_stock');
+    }
+
+    public function test_products_supports_stock_status_filter_matching_admin_products(): void
+    {
+        $category = Category::where('slug', 'essentials')->firstOrFail();
+        $healthyProduct = Product::create([
+            'category_id' => $category->id,
+            'name' => 'Healthy Stock Tee',
+            'slug' => 'healthy-stock-tee',
+            'base_price' => 210000,
+            'badge' => 'new',
+            'is_featured' => false,
+        ]);
+        $healthyProduct->variants()->create([
+            'size' => 'M',
+            'sku' => 'RR-HLTH-M',
+            'stock' => 20,
+            'low_stock_threshold' => 5,
+        ]);
+
+        // out_of_stock -> 3 produk habis total dari seeder
+        $this->getJson('/api/products?stock_status=out_of_stock&per_page=20')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 3)
+            ->assertJsonFragment(['slug' => 'pace-lite-tee', 'stock_status' => 'out_of_stock'])
+            ->assertJsonFragment(['slug' => 'race-day-tee', 'stock_status' => 'out_of_stock'])
+            ->assertJsonFragment(['slug' => 'club-run-tee', 'stock_status' => 'out_of_stock']);
+
+        // in_stock -> hanya produk yang semua variannya di atas threshold
+        $this->getJson('/api/products?stock_status=in_stock&per_page=20')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.slug', 'healthy-stock-tee')
+            ->assertJsonPath('data.0.stock_status', 'in_stock');
+
+        // low_stock -> 8 produk seeder yang masih tersedia namun punya varian <= threshold
+        $this->getJson('/api/products?stock_status=low_stock&per_page=20')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 8)
+            ->assertJsonFragment(['slug' => 'aerofit-running-tee', 'stock_status' => 'low_stock'])
+            ->assertJsonMissing(['slug' => 'healthy-stock-tee'])
+            ->assertJsonMissing(['slug' => 'pace-lite-tee']);
     }
 
     public function test_products_marks_is_wishlisted_for_authenticated_user(): void
     {
         $user = User::factory()->create();
-        $product = Product::where('slug', 'denim-trucker-jacket')->firstOrFail();
+        $product = Product::where('slug', 'city-run-tee')->firstOrFail();
         $user->wishlists()->attach($product->id);
 
         Sanctum::actingAs($user);
 
-        $response = $this->getJson('/api/products?category=jackets&sort=price_asc');
+        $response = $this->getJson('/api/products?category=race-day&sort=price_asc');
 
         $response->assertOk()
-            ->assertJsonPath('data.0.slug', 'denim-trucker-jacket')
-            ->assertJsonPath('data.0.is_wishlisted', true)
-            ->assertJsonPath('data.1.slug', 'classic-bomber-jacket')
-            ->assertJsonPath('data.1.is_wishlisted', false);
+            ->assertJsonPath('data.0.slug', 'pace-lite-tee')
+            ->assertJsonPath('data.0.is_wishlisted', false)
+            ->assertJsonPath('data.1.slug', 'city-run-tee')
+            ->assertJsonPath('data.1.is_wishlisted', true);
     }
 
     public function test_products_validates_invalid_query_parameters(): void
     {
-        $response = $this->getJson('/api/products?sort=invalid_sort&per_page=999');
+        $response = $this->getJson('/api/products?sort=invalid_sort&stock_status=unknown&per_page=999');
 
         $response->assertUnprocessable()
             ->assertJsonPath('status', false)
-            ->assertJsonValidationErrors(['sort', 'per_page']);
+            ->assertJsonValidationErrors(['sort', 'stock_status', 'per_page']);
     }
 
     public function test_product_detail_returns_full_attributes_gallery_all_variants_and_related_products(): void
     {
         $user = User::factory()->create();
-        $product = Product::where('slug', 'denim-trucker-jacket')->firstOrFail();
+        $product = Product::where('slug', 'aerofit-running-tee')->firstOrFail();
         $user->wishlists()->attach($product->id);
 
         Sanctum::actingAs($user);
 
-        $response = $this->getJson('/api/products/denim-trucker-jacket');
+        $response = $this->getJson('/api/products/aerofit-running-tee');
 
         $response->assertOk()
             ->assertJsonPath('status', true)
-            ->assertJsonPath('data.product.slug', 'denim-trucker-jacket')
-            ->assertJsonPath('data.product.badge', 'limited')
-            ->assertJsonPath('data.product.condition', 'Preloved, 9/10')
-            ->assertJsonPath('data.product.material', 'Denim')
-            ->assertJsonPath('data.product.fit', 'Regular fit')
+            ->assertJsonPath('data.product.slug', 'aerofit-running-tee')
+            ->assertJsonPath('data.product.badge', 'new')
+            ->assertJsonPath('data.product.condition', 'Brand new')
+            ->assertJsonPath('data.product.material', '88% polyester · 12% elastane')
+            ->assertJsonPath('data.product.fit', 'Regular fit, true to size')
             ->assertJsonPath('data.product.is_available', true)
+            ->assertJsonPath('data.product.total_stock', 18)
+            ->assertJsonPath('data.product.stock_status', 'low_stock')
             ->assertJsonPath('data.product.is_wishlisted', true)
             ->assertJsonCount(2, 'data.product.images')
-            ->assertJsonCount(4, 'data.product.variants')
-            ->assertJsonCount(1, 'data.related_products')
-            ->assertJsonPath('data.related_products.0.slug', 'classic-bomber-jacket')
-            ->assertJsonPath('data.related_products.0.is_available', false);
+            ->assertJsonCount(5, 'data.product.variants')
+            ->assertJsonCount(3, 'data.related_products');
 
-        // Pastikan varian stok 0 (XL) tetap muncul pada halaman detail produk
+        // Pastikan varian stok 0 (XS) tetap muncul pada halaman detail produk
         $variants = collect($response->json('data.product.variants'))->keyBy('size');
-        $this->assertSame(0, $variants['XL']['stock']);
+        $this->assertSame(0, $variants['XS']['stock']);
 
         // Pastikan seluruh informasi detail produk tidak kosong
         $this->assertNotEmpty($response->json('data.product.size_guide'));
@@ -186,10 +239,10 @@ class CatalogEndpointsTest extends TestCase
             ->assertJsonPath('status', false)
             ->assertJsonPath('data', null);
 
-        $product = Product::where('slug', 'canvas-tote-bag')->firstOrFail();
+        $product = Product::where('slug', 'seamless-run-tee')->firstOrFail();
         $product->delete();
 
-        $this->getJson('/api/products/canvas-tote-bag')
+        $this->getJson('/api/products/seamless-run-tee')
             ->assertNotFound()
             ->assertJsonPath('status', false);
     }
