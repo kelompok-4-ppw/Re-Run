@@ -14,12 +14,43 @@ class DashboardController extends Controller
     // GET /api/admin/dashboard
     public function index(Request $request): JsonResponse
     {
+        $startDate = now()->subDays(6)->startOfDay();
+        $previousWeekStart = now()->subDays(13)->startOfDay();
+
+        $totalVariants = ProductVariant::whereHas('product')->count();
+        $inStockVariants = ProductVariant::whereHas('product')
+            ->where('stock', '>', 0)
+            ->count();
+        $inStockVariantsPercentage = $totalVariants > 0
+            ? round(($inStockVariants / $totalVariants) * 100, 1)
+            : 0.0;
+
+        $currentWeekOrdersCount = Order::query()
+            ->where('created_at', '>=', $startDate)
+            ->count();
+        $previousWeekOrdersCount = Order::query()
+            ->where('created_at', '>=', $previousWeekStart)
+            ->where('created_at', '<', $startDate)
+            ->count();
+
+        if ($previousWeekOrdersCount > 0) {
+            $ordersChangeVsLastWeekPercentage = round(
+                (($currentWeekOrdersCount - $previousWeekOrdersCount) / $previousWeekOrdersCount) * 100,
+                1
+            );
+        } else {
+            $ordersChangeVsLastWeekPercentage = $currentWeekOrdersCount > 0 ? 100.0 : 0.0;
+        }
+
         $summary = [
             'total_products' => Product::count(),
             'available_products' => Product::available()->count(),
             'total_orders' => Order::count(),
             'pending_orders' => Order::where('status', 'pending')->count(),
             'total_revenue' => (int) Order::where('payment_status', 'paid')->sum('grand_total'),
+            'new_products_this_month' => Product::where('created_at', '>=', now()->startOfMonth())->count(),
+            'in_stock_variants_percentage' => $inStockVariantsPercentage,
+            'orders_change_vs_last_week_percentage' => $ordersChangeVsLastWeekPercentage,
         ];
 
         $recentOrders = Order::with(['payment:id,order_id,payment_method,transaction_status,paid_at'])
@@ -52,7 +83,6 @@ class DashboardController extends Controller
             $variant->setAttribute('stock_status', $variant->stock_status);
         });
 
-        $startDate = now()->subDays(6)->startOfDay();
         $recent7DaysOrders = Order::query()
             ->where('created_at', '>=', $startDate)
             ->get(['created_at', 'payment_status', 'grand_total']);
