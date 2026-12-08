@@ -63,7 +63,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n    \"name\": \"Customer Re-Run\",\r\n    \"email\": \"customer@rerun.test\",\r\n    \"phone\": \"081234567890\",\r\n    \"address\": \"Jl. Jenderal Sudirman No. 10, Jakarta Pusat\",\r\n    \"city\": \"Jakarta Pusat\",\r\n    \"postal_code\": \"10220\",\r\n    \"notes\": \"Tolong bungkus rapi\",\r\n    \"payment_method\": \"bca_va\",\r\n    \"shipping_cost\": 15000,\r\n    \"promo_code\": null\r\n}",
+              "raw": "{\r\n    \"name\": \"Customer Re-Run\",\r\n    \"email\": \"customer@rerun.test\",\r\n    \"phone\": \"081234567890\",\r\n    \"address\": \"Jl. Jenderal Sudirman No. 10, Jakarta Pusat\",\r\n    \"city\": \"Jakarta Pusat\",\r\n    \"postal_code\": \"10220\",\r\n    \"notes\": \"Tolong bungkus rapi\",\r\n    \"payment_method\": \"va_bca\",\r\n    \"shipping_cost\": 15000,\r\n    \"promo_code\": null\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -80,7 +80,81 @@
               ]
             }
           },
-          "response": []
+          "response": [
+            {
+              "name": "1. [201 Created] Checkout Pesanan Baru",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"name\": \"Customer Re-Run\",\r\n    \"email\": \"customer@rerun.test\",\r\n    \"phone\": \"081234567890\",\r\n    \"address\": \"Jl. Jenderal Sudirman No. 10, Jakarta Pusat\",\r\n    \"city\": \"Jakarta Pusat\",\r\n    \"postal_code\": \"10220\",\r\n    \"notes\": \"Tolong bungkus rapi\",\r\n    \"payment_method\": \"va_bca\",\r\n    \"shipping_cost\": 15000,\r\n    \"promo_code\": null\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/checkout",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "checkout"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Server",
+                  "value": "nginx/1.31.10"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "X-Powered-By",
+                  "value": "PHP/8.3.37"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 08 Dec 2026 02:04:59 GMT"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Pesanan berhasil dibuat. Silakan selesaikan pembayaran.\",\n  \"data\": {\n    \"order\": {\n      \"id\": 3,\n      \"user_id\": 2,\n      \"order_number\": \"RR-20261208-LOPBST\",\n      \"name\": \"Customer Re-Run\",\n      \"email\": \"customer@rerun.test\",\n      \"phone\": \"081234567890\",\n      \"address\": \"Jl. Jenderal Sudirman No. 10, Jakarta Pusat\",\n      \"city\": \"Jakarta Pusat\",\n      \"postal_code\": \"10220\",\n      \"notes\": \"Tolong bungkus rapi\",\n      \"promo_code\": null,\n      \"subtotal\": 340000,\n      \"discount_amount\": 0,\n      \"shipping_cost\": 15000,\n      \"grand_total\": 355000,\n      \"status\": \"pending\",\n      \"payment_method\": \"va_bca\",\n      \"payment_status\": \"unpaid\",\n      \"created_at\": \"2026-12-08T02:04:58.000000Z\",\n      \"updated_at\": \"2026-12-08T02:04:58.000000Z\",\n      \"items\": [\n        {\n          \"id\": 3,\n          \"order_id\": 3,\n          \"product_id\": 1,\n          \"product_variant_id\": 1,\n          \"product_name\": \"Vintage Band Tee\",\n          \"variant_size\": \"S\",\n          \"unit_price\": 85000,\n          \"quantity\": 4,\n          \"line_total\": 340000,\n          \"created_at\": \"2026-12-08T02:04:58.000000Z\",\n          \"updated_at\": \"2026-12-08T02:04:58.000000Z\",\n          \"product\": {\n            \"id\": 1,\n            \"name\": \"Vintage Band Tee\",\n            \"slug\": \"vintage-band-tee\",\n            \"primary_image\": {\n              \"id\": 1,\n              \"product_id\": 1,\n              \"image_path\": \"products/vintage-band-tee-1.jpg\",\n              \"is_primary\": true,\n              \"sort_order\": 0,\n              \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n              \"updated_at\": \"2026-12-07T07:59:52.000000Z\"\n            }\n          }\n        }\n      ],\n      \"histories\": [\n        {\n          \"id\": 5,\n          \"order_id\": 3,\n          \"status\": \"pending\",\n          \"payment_status\": \"unpaid\",\n          \"note\": \"Pesanan dibuat, menunggu pembayaran.\",\n          \"created_by\": 2,\n          \"created_at\": \"2026-12-08T02:04:58.000000Z\",\n          \"updated_at\": \"2026-12-08T02:04:58.000000Z\"\n        }\n      ],\n      \"payment\": {\n        \"id\": 1,\n        \"order_id\": 3,\n        \"midtrans_transaction_id\": \"dummy-trx-6b1765ca69232\",\n        \"payment_method\": \"va_bca\",\n        \"payment_type\": \"bank_transfer\",\n        \"gross_amount\": 355000,\n        \"transaction_status\": \"pending\",\n        \"fraud_status\": \"accept\",\n        \"va_number\": \"123456789012\",\n        \"biller_code\": null,\n        \"qr_url\": null,\n        \"qr_string\": null,\n        \"deeplink_url\": null,\n        \"expired_at\": \"2026-12-08T02:19:58.000000Z\",\n        \"paid_at\": null,\n        \"raw_payload\": {\n          \"order_id\": \"RR-20261208-LOPBST\",\n          \"va_numbers\": [\n            {\n              \"bank\": \"bca\",\n              \"va_number\": \"123456789012\"\n            }\n          ],\n          \"expiry_time\": \"2026-12-08 02:19:58\",\n          \"status_code\": \"201\",\n          \"fraud_status\": \"accept\",\n          \"gross_amount\": \"355000.00\",\n          \"payment_type\": \"bank_transfer\",\n          \"status_message\": \"Success, Bank Transfer transaction is created\",\n          \"transaction_id\": \"dummy-trx-6b1765ca69232\",\n          \"transaction_status\": \"pending\"\n        },\n        \"created_at\": \"2026-12-08T02:04:58.000000Z\",\n        \"updated_at\": \"2026-12-08T02:04:58.000000Z\"\n      }\n    },\n    \"payment\": {\n      \"order_id\": 3,\n      \"midtrans_transaction_id\": \"dummy-trx-6b1765ca69232\",\n      \"payment_method\": \"va_bca\",\n      \"payment_type\": \"bank_transfer\",\n      \"gross_amount\": 355000,\n      \"transaction_status\": \"pending\",\n      \"fraud_status\": \"accept\",\n      \"va_number\": \"123456789012\",\n      \"biller_code\": null,\n      \"qr_url\": null,\n      \"qr_string\": null,\n      \"deeplink_url\": null,\n      \"expired_at\": \"2026-12-08T02:19:58.000000Z\",\n      \"paid_at\": null,\n      \"raw_payload\": {\n        \"status_code\": \"201\",\n        \"status_message\": \"Success, Bank Transfer transaction is created\",\n        \"transaction_id\": \"dummy-trx-6b1765ca69232\",\n        \"order_id\": \"RR-20261208-LOPBST\",\n        \"gross_amount\": \"355000.00\",\n        \"payment_type\": \"bank_transfer\",\n        \"transaction_status\": \"pending\",\n        \"fraud_status\": \"accept\",\n        \"va_numbers\": [\n          {\n            \"bank\": \"bca\",\n            \"va_number\": \"123456789012\"\n          }\n        ],\n        \"expiry_time\": \"2026-12-08 02:19:58\"\n      },\n      \"updated_at\": \"2026-12-08T02:04:58.000000Z\",\n      \"created_at\": \"2026-12-08T02:04:58.000000Z\",\n      \"id\": 1\n    },\n    \"payment_instruction\": {\n      \"order_number\": \"RR-20261208-LOPBST\",\n      \"payment_method\": \"va_bca\",\n      \"payment_type\": \"bank_transfer\",\n      \"payment_flow\": \"va\",\n      \"bank\": \"bca\",\n      \"gross_amount\": 355000,\n      \"va_number\": \"123456789012\",\n      \"biller_code\": null,\n      \"qr_url\": null,\n      \"qr_string\": null,\n      \"deeplink_url\": null,\n      \"expired_at\": \"2026-12-08T02:19:58+00:00\"\n    }\n  }\n}"
+            }
+          ]
         },
         {
           "name": "1b. [422 Unprocessable] Checkout Input Invalid / Keranjang Kosong",
@@ -128,7 +202,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n    \"name\": \"Customer Re-Run\",\r\n    \"email\": \"customer@rerun.test\",\r\n    \"phone\": \"081234567890\",\r\n    \"address\": \"Jl. Jenderal Sudirman No. 10, Jakarta Pusat\",\r\n    \"city\": \"Jakarta Pusat\",\r\n    \"postal_code\": \"10220\",\r\n    \"notes\": \"Tolong bungkus rapi\",\r\n    \"payment_method\": \"bca_va\",\r\n    \"shipping_cost\": 15000,\r\n    \"promo_code\": null\r\n}",
+              "raw": "{\r\n    \"name\": \"Customer Re-Run\",\r\n    \"email\": \"customer@rerun.test\",\r\n    \"phone\": \"081234567890\",\r\n    \"address\": \"Jl. Jenderal Sudirman No. 10, Jakarta Pusat\",\r\n    \"city\": \"Jakarta Pusat\",\r\n    \"postal_code\": \"10220\",\r\n    \"notes\": \"Tolong bungkus rapi\",\r\n    \"payment_method\": \"va_bca\",\r\n    \"shipping_cost\": 15000,\r\n    \"promo_code\": null\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -145,7 +219,81 @@
               ]
             }
           },
-          "response": []
+          "response": [
+            {
+              "name": "1b. [422 Unprocessable] Checkout Input Invalid / Keranjang Kosong",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"name\": \"Customer Re-Run\",\r\n    \"email\": \"customer@rerun.test\",\r\n    \"phone\": \"081234567890\",\r\n    \"address\": \"Jl. Jenderal Sudirman No. 10, Jakarta Pusat\",\r\n    \"city\": \"Jakarta Pusat\",\r\n    \"postal_code\": \"10220\",\r\n    \"notes\": \"Tolong bungkus rapi\",\r\n    \"payment_method\": \"va_bca\",\r\n    \"shipping_cost\": 15000,\r\n    \"promo_code\": null\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/checkout",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "checkout"
+                  ]
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Server",
+                  "value": "nginx/1.31.10"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "X-Powered-By",
+                  "value": "PHP/8.3.37"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 08 Dec 2026 02:05:58 GMT"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": false,\n  \"message\": \"Validasi input gagal.\",\n  \"data\": null,\n  \"errors\": {\n    \"items\": [\n      \"Stok Vintage Band Tee ukuran S tidak mencukupi (tersisa 1).\"\n    ]\n  }\n}"
+            }
+          ]
         },
         {
           "name": "2. [200 OK] Get Daftar Pesanan Customer",
@@ -189,7 +337,63 @@
               ]
             }
           },
-          "response": []
+          "response": [
+            {
+              "name": "2. [200 OK] Get Daftar Pesanan Customer",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/orders",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Server",
+                  "value": "nginx/1.31.10"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "X-Powered-By",
+                  "value": "PHP/8.3.37"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 08 Dec 2026 02:06:39 GMT"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Riwayat pesanan berhasil diambil.\",\n  \"data\": [\n    {\n      \"id\": 3,\n      \"user_id\": 2,\n      \"order_number\": \"RR-20261208-LOPBST\",\n      \"name\": \"Customer Re-Run\",\n      \"email\": \"customer@rerun.test\",\n      \"phone\": \"081234567890\",\n      \"address\": \"Jl. Jenderal Sudirman No. 10, Jakarta Pusat\",\n      \"city\": \"Jakarta Pusat\",\n      \"postal_code\": \"10220\",\n      \"notes\": \"Tolong bungkus rapi\",\n      \"promo_code\": null,\n      \"subtotal\": 340000,\n      \"discount_amount\": 0,\n      \"shipping_cost\": 15000,\n      \"grand_total\": 355000,\n      \"status\": \"pending\",\n      \"payment_method\": \"va_bca\",\n      \"payment_status\": \"unpaid\",\n      \"created_at\": \"2026-12-08T02:04:58.000000Z\",\n      \"updated_at\": \"2026-12-08T02:04:58.000000Z\",\n      \"items_count\": 1,\n      \"items\": [\n        {\n          \"id\": 3,\n          \"order_id\": 3,\n          \"product_id\": 1,\n          \"product_variant_id\": 1,\n          \"product_name\": \"Vintage Band Tee\",\n          \"variant_size\": \"S\",\n          \"unit_price\": 85000,\n          \"quantity\": 4,\n          \"line_total\": 340000,\n          \"created_at\": \"2026-12-08T02:04:58.000000Z\",\n          \"updated_at\": \"2026-12-08T02:04:58.000000Z\",\n          \"product\": {\n            \"id\": 1,\n            \"name\": \"Vintage Band Tee\",\n            \"slug\": \"vintage-band-tee\",\n            \"primary_image\": {\n              \"id\": 1,\n              \"product_id\": 1,\n              \"image_path\": \"products/vintage-band-tee-1.jpg\",\n              \"is_primary\": true,\n              \"sort_order\": 0,\n              \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n              \"updated_at\": \"2026-12-07T07:59:52.000000Z\"\n            }\n          }\n        }\n      ],\n      \"payment\": {\n        \"id\": 1,\n        \"order_id\": 3,\n        \"midtrans_transaction_id\": \"dummy-trx-6b1765ca69232\",\n        \"payment_method\": \"va_bca\",\n        \"payment_type\": \"bank_transfer\",\n        \"gross_amount\": 355000,\n        \"transaction_status\": \"pending\",\n        \"fraud_status\": \"accept\",\n        \"va_number\": \"123456789012\",\n        \"biller_code\": null,\n        \"qr_url\": null,\n        \"qr_string\": null,\n        \"deeplink_url\": null,\n        \"expired_at\": \"2026-12-08T02:19:58.000000Z\",\n        \"paid_at\": null,\n        \"raw_payload\": {\n          \"order_id\": \"RR-20261208-LOPBST\",\n          \"va_numbers\": [\n            {\n              \"bank\": \"bca\",\n              \"va_number\": \"123456789012\"\n            }\n          ],\n          \"expiry_time\": \"2026-12-08 02:19:58\",\n          \"status_code\": \"201\",\n          \"fraud_status\": \"accept\",\n          \"gross_amount\": \"355000.00\",\n          \"payment_type\": \"bank_transfer\",\n          \"status_message\": \"Success, Bank Transfer transaction is created\",\n          \"transaction_id\": \"dummy-trx-6b1765ca69232\",\n          \"transaction_status\": \"pending\"\n        },\n        \"created_at\": \"2026-12-08T02:04:58.000000Z\",\n        \"updated_at\": \"2026-12-08T02:04:58.000000Z\",\n        \"payment_status\": \"unpaid\",\n        \"instructions\": {\n          \"title\": \"Transfer Virtual Account BCA\",\n          \"steps\": [\n            \"Buka aplikasi mobile banking atau ATM bank terkait.\",\n            \"Pilih menu Transfer > Virtual Account.\",\n            \"Masukkan nomor Virtual Account: 123456789012\",\n            \"Pastikan nominal sesuai tagihan lalu konfirmasi pembayaran.\"\n          ]\n        }\n      }\n    },\n    {\n      \"id\": 2,\n      \"user_id\": 2,\n      \"order_number\": \"RR-20261208-QCDO7O\",\n      \"name\": \"Customer Re-Run\",\n      \"email\": \"customer@rerun.test\",\n      \"phone\": \"081234567890\",\n      \"address\": \"Jl. Jenderal Sudirman No. 10, Jakarta Pusat\",\n      \"city\": \"Jakarta Pusat\",\n      \"postal_code\": \"10220\",\n      \"notes\": \"Tolong bungkus rapi\",\n      \"promo_code\": null,\n      \"subtotal\": 170000,\n      \"discount_amount\": 0,\n      \"shipping_cost\": 15000,\n      \"grand_total\": 185000,\n      \"status\": \"cancelled\",\n      \"payment_method\": \"va_bca\",\n      \"payment_status\": \"failed\",\n      \"created_at\": \"2026-12-08T02:00:43.000000Z\",\n      \"updated_at\": \"2026-12-08T02:00:43.000000Z\",\n      \"items_count\": 1,\n      \"items\": [\n        {\n          \"id\": 2,\n          \"order_id\": 2,\n          \"product_id\": 1,\n          \"product_variant_id\": 1,\n          \"product_name\": \"Vintage Band Tee\",\n          \"variant_size\": \"S\",\n          \"unit_price\": 85000,\n          \"quantity\": 2,\n          \"line_total\": 170000,\n          \"created_at\": \"2026-12-08T02:00:43.000000Z\",\n          \"updated_at\": \"2026-12-08T02:00:43.000000Z\",\n          \"product\": {\n            \"id\": 1,\n            \"name\": \"Vintage Band Tee\",\n            \"slug\": \"vintage-band-tee\",\n            \"primary_image\": {\n              \"id\": 1,\n              \"product_id\": 1,\n              \"image_path\": \"products/vintage-band-tee-1.jpg\",\n              \"is_primary\": true,\n              \"sort_order\": 0,\n              \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n              \"updated_at\": \"2026-12-07T07:59:52.000000Z\"\n            }\n          }\n        }\n      ],\n      \"payment\": null\n    },\n    {\n      \"id\": 1,\n      \"user_id\": 2,\n      \"order_number\": \"RR-20261208-SJKMUE\",\n      \"name\": \"Customer Re-Run\",\n      \"email\": \"customer@rerun.test\",\n      \"phone\": \"081234567890\",\n      \"address\": \"Jl. Jenderal Sudirman No. 10, Jakarta Pusat\",\n      \"city\": \"Jakarta Pusat\",\n      \"postal_code\": \"10220\",\n      \"notes\": \"Tolong bungkus rapi\",\n      \"promo_code\": null,\n      \"subtotal\": 170000,\n      \"discount_amount\": 0,\n      \"shipping_cost\": 15000,\n      \"grand_total\": 185000,\n      \"status\": \"cancelled\",\n      \"payment_method\": \"va_bca\",\n      \"payment_status\": \"failed\",\n      \"created_at\": \"2026-12-08T02:00:20.000000Z\",\n      \"updated_at\": \"2026-12-08T02:00:20.000000Z\",\n      \"items_count\": 1,\n      \"items\": [\n        {\n          \"id\": 1,\n          \"order_id\": 1,\n          \"product_id\": 1,\n          \"product_variant_id\": 1,\n          \"product_name\": \"Vintage Band Tee\",\n          \"variant_size\": \"S\",\n          \"unit_price\": 85000,\n          \"quantity\": 2,\n          \"line_total\": 170000,\n          \"created_at\": \"2026-12-08T02:00:20.000000Z\",\n          \"updated_at\": \"2026-12-08T02:00:20.000000Z\",\n          \"product\": {\n            \"id\": 1,\n            \"name\": \"Vintage Band Tee\",\n            \"slug\": \"vintage-band-tee\",\n            \"primary_image\": {\n              \"id\": 1,\n              \"product_id\": 1,\n              \"image_path\": \"products/vintage-band-tee-1.jpg\",\n              \"is_primary\": true,\n              \"sort_order\": 0,\n              \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n              \"updated_at\": \"2026-12-07T07:59:52.000000Z\"\n            }\n          }\n        }\n      ],\n      \"payment\": null\n    }\n  ],\n  \"meta\": {\n    \"current_page\": 1,\n    \"last_page\": 1,\n    \"per_page\": 10,\n    \"total\": 3,\n    \"from\": 1,\n    \"to\": 3\n  }\n}"
+            }
+          ]
         },
         {
           "name": "3. [200 OK] Get Detail Pesanan by Order Number",
@@ -241,7 +445,69 @@
               ]
             }
           },
-          "response": []
+          "response": [
+            {
+              "name": "3. [200 OK] Get Detail Pesanan by Order Number",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/orders/{{order_number}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "{{order_number}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Server",
+                  "value": "nginx/1.31.10"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "X-Powered-By",
+                  "value": "PHP/8.3.37"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 08 Dec 2026 02:07:40 GMT"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Detail pesanan berhasil diambil.\",\n  \"data\": {\n    \"id\": 3,\n    \"user_id\": 2,\n    \"order_number\": \"RR-20261208-LOPBST\",\n    \"name\": \"Customer Re-Run\",\n    \"email\": \"customer@rerun.test\",\n    \"phone\": \"081234567890\",\n    \"address\": \"Jl. Jenderal Sudirman No. 10, Jakarta Pusat\",\n    \"city\": \"Jakarta Pusat\",\n    \"postal_code\": \"10220\",\n    \"notes\": \"Tolong bungkus rapi\",\n    \"promo_code\": null,\n    \"subtotal\": 340000,\n    \"discount_amount\": 0,\n    \"shipping_cost\": 15000,\n    \"grand_total\": 355000,\n    \"status\": \"pending\",\n    \"payment_method\": \"va_bca\",\n    \"payment_status\": \"unpaid\",\n    \"created_at\": \"2026-12-08T02:04:58.000000Z\",\n    \"updated_at\": \"2026-12-08T02:04:58.000000Z\",\n    \"items\": [\n      {\n        \"id\": 3,\n        \"order_id\": 3,\n        \"product_id\": 1,\n        \"product_variant_id\": 1,\n        \"product_name\": \"Vintage Band Tee\",\n        \"variant_size\": \"S\",\n        \"unit_price\": 85000,\n        \"quantity\": 4,\n        \"line_total\": 340000,\n        \"created_at\": \"2026-12-08T02:04:58.000000Z\",\n        \"updated_at\": \"2026-12-08T02:04:58.000000Z\",\n        \"product\": {\n          \"id\": 1,\n          \"name\": \"Vintage Band Tee\",\n          \"slug\": \"vintage-band-tee\",\n          \"primary_image\": {\n            \"id\": 1,\n            \"product_id\": 1,\n            \"image_path\": \"products/vintage-band-tee-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:52.000000Z\"\n          }\n        }\n      }\n    ],\n    \"histories\": [\n      {\n        \"id\": 5,\n        \"order_id\": 3,\n        \"status\": \"pending\",\n        \"payment_status\": \"unpaid\",\n        \"note\": \"Pesanan dibuat, menunggu pembayaran.\",\n        \"created_by\": 2,\n        \"created_at\": \"2026-12-08T02:04:58.000000Z\",\n        \"updated_at\": \"2026-12-08T02:04:58.000000Z\"\n      }\n    ],\n    \"payment\": {\n      \"id\": 1,\n      \"order_id\": 3,\n      \"midtrans_transaction_id\": \"dummy-trx-6b1765ca69232\",\n      \"payment_method\": \"va_bca\",\n      \"payment_type\": \"bank_transfer\",\n      \"gross_amount\": 355000,\n      \"transaction_status\": \"pending\",\n      \"fraud_status\": \"accept\",\n      \"va_number\": \"123456789012\",\n      \"biller_code\": null,\n      \"qr_url\": null,\n      \"qr_string\": null,\n      \"deeplink_url\": null,\n      \"expired_at\": \"2026-12-08T02:19:58.000000Z\",\n      \"paid_at\": null,\n      \"raw_payload\": {\n        \"order_id\": \"RR-20261208-LOPBST\",\n        \"va_numbers\": [\n          {\n            \"bank\": \"bca\",\n            \"va_number\": \"123456789012\"\n          }\n        ],\n        \"expiry_time\": \"2026-12-08 02:19:58\",\n        \"status_code\": \"201\",\n        \"fraud_status\": \"accept\",\n        \"gross_amount\": \"355000.00\",\n        \"payment_type\": \"bank_transfer\",\n        \"status_message\": \"Success, Bank Transfer transaction is created\",\n        \"transaction_id\": \"dummy-trx-6b1765ca69232\",\n        \"transaction_status\": \"pending\"\n      },\n      \"created_at\": \"2026-12-08T02:04:58.000000Z\",\n      \"updated_at\": \"2026-12-08T02:04:58.000000Z\",\n      \"payment_status\": \"unpaid\",\n      \"instructions\": {\n        \"title\": \"Transfer Virtual Account BCA\",\n        \"steps\": [\n          \"Buka aplikasi mobile banking atau ATM bank terkait.\",\n          \"Pilih menu Transfer > Virtual Account.\",\n          \"Masukkan nomor Virtual Account: 123456789012\",\n          \"Pastikan nominal sesuai tagihan lalu konfirmasi pembayaran.\"\n        ]\n      }\n    }\n  }\n}"
+            }
+          ]
         },
         {
           "name": "3b. [404 Not Found] Detail Pesanan Tidak Ditemukan",
@@ -292,7 +558,69 @@
               ]
             }
           },
-          "response": []
+          "response": [
+            {
+              "name": "3b. [404 Not Found] Detail Pesanan Tidak Ditemukan",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/orders/ORD-PALSU-99999",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "ORD-PALSU-99999"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Server",
+                  "value": "nginx/1.31.10"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "X-Powered-By",
+                  "value": "PHP/8.3.37"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 08 Dec 2026 02:09:33 GMT"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": false,\n  \"message\": \"Pesanan tidak ditemukan.\",\n  \"data\": null\n}"
+            }
+          ]
         },
         {
           "name": "4. [200 OK] Cek Status Pembayaran Midtrans",
@@ -344,7 +672,70 @@
               ]
             }
           },
-          "response": []
+          "response": [
+            {
+              "name": "4. [200 OK] Cek Status Pembayaran Midtrans",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/payments/{{order_number}}/status",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "payments",
+                    "{{order_number}}",
+                    "status"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Server",
+                  "value": "nginx/1.31.10"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "X-Powered-By",
+                  "value": "PHP/8.3.37"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 08 Dec 2026 02:11:32 GMT"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Status pembayaran berhasil diperiksa\",\n  \"data\": {\n    \"order_number\": \"RR-20261208-LOPBST\",\n    \"status\": \"processing\",\n    \"payment_status\": \"paid\",\n    \"grand_total\": 355000,\n    \"payment\": {\n      \"id\": 1,\n      \"order_id\": 3,\n      \"midtrans_transaction_id\": \"midtrans-trx-001\",\n      \"payment_method\": \"va_bca\",\n      \"payment_type\": \"bank_transfer\",\n      \"gross_amount\": 355000,\n      \"transaction_status\": \"settlement\",\n      \"fraud_status\": \"accept\",\n      \"va_number\": \"123456789012\",\n      \"biller_code\": null,\n      \"qr_url\": null,\n      \"qr_string\": null,\n      \"deeplink_url\": null,\n      \"expired_at\": \"2026-12-08T02:19:58.000000Z\",\n      \"paid_at\": \"2026-12-08T02:10:35.000000Z\",\n      \"raw_payload\": {\n        \"order_id\": \"RR-20261208-LOPBST\",\n        \"status_code\": \"200\",\n        \"fraud_status\": \"accept\",\n        \"gross_amount\": \"355000\",\n        \"payment_type\": \"bank_transfer\",\n        \"signature_key\": \"b6898496f7611d4df43144b65b9a6bdeedce13de1a1aa5a430fffd9f4c0b56a1e28ad94b67f8d46546d23120be5ace33aa584c94db29eff3ec437d90d2f9f204\",\n        \"status_message\": \"midtrans payment notification\",\n        \"transaction_id\": \"midtrans-trx-001\",\n        \"transaction_time\": \"2026-12-07 10:00:00\",\n        \"transaction_status\": \"settlement\"\n      },\n      \"created_at\": \"2026-12-08T02:04:58.000000Z\",\n      \"updated_at\": \"2026-12-08T02:10:35.000000Z\"\n    },\n    \"order\": {\n      \"id\": 3,\n      \"user_id\": 2,\n      \"order_number\": \"RR-20261208-LOPBST\",\n      \"name\": \"Customer Re-Run\",\n      \"email\": \"customer@rerun.test\",\n      \"phone\": \"081234567890\",\n      \"address\": \"Jl. Jenderal Sudirman No. 10, Jakarta Pusat\",\n      \"city\": \"Jakarta Pusat\",\n      \"postal_code\": \"10220\",\n      \"notes\": \"Tolong bungkus rapi\",\n      \"promo_code\": null,\n      \"subtotal\": 340000,\n      \"discount_amount\": 0,\n      \"shipping_cost\": 15000,\n      \"grand_total\": 355000,\n      \"status\": \"processing\",\n      \"payment_method\": \"va_bca\",\n      \"payment_status\": \"paid\",\n      \"created_at\": \"2026-12-08T02:04:58.000000Z\",\n      \"updated_at\": \"2026-12-08T02:10:35.000000Z\",\n      \"items\": [\n        {\n          \"id\": 3,\n          \"order_id\": 3,\n          \"product_id\": 1,\n          \"product_variant_id\": 1,\n          \"product_name\": \"Vintage Band Tee\",\n          \"variant_size\": \"S\",\n          \"unit_price\": 85000,\n          \"quantity\": 4,\n          \"line_total\": 340000,\n          \"created_at\": \"2026-12-08T02:04:58.000000Z\",\n          \"updated_at\": \"2026-12-08T02:04:58.000000Z\",\n          \"product\": {\n            \"id\": 1,\n            \"name\": \"Vintage Band Tee\",\n            \"slug\": \"vintage-band-tee\",\n            \"primary_image\": {\n              \"id\": 1,\n              \"product_id\": 1,\n              \"image_path\": \"products/vintage-band-tee-1.jpg\",\n              \"is_primary\": true,\n              \"sort_order\": 0,\n              \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n              \"updated_at\": \"2026-12-07T07:59:52.000000Z\"\n            }\n          }\n        }\n      ],\n      \"histories\": [\n        {\n          \"id\": 6,\n          \"order_id\": 3,\n          \"status\": \"processing\",\n          \"payment_status\": \"paid\",\n          \"note\": \"Webhook Midtrans: pembayaran berhasil (settlement).\",\n          \"created_by\": null,\n          \"created_at\": \"2026-12-08T02:10:35.000000Z\",\n          \"updated_at\": \"2026-12-08T02:10:35.000000Z\"\n        },\n        {\n          \"id\": 5,\n          \"order_id\": 3,\n          \"status\": \"pending\",\n          \"payment_status\": \"unpaid\",\n          \"note\": \"Pesanan dibuat, menunggu pembayaran.\",\n          \"created_by\": 2,\n          \"created_at\": \"2026-12-08T02:04:58.000000Z\",\n          \"updated_at\": \"2026-12-08T02:04:58.000000Z\"\n        }\n      ],\n      \"payment\": {\n        \"id\": 1,\n        \"order_id\": 3,\n        \"midtrans_transaction_id\": \"midtrans-trx-001\",\n        \"payment_method\": \"va_bca\",\n        \"payment_type\": \"bank_transfer\",\n        \"gross_amount\": 355000,\n        \"transaction_status\": \"settlement\",\n        \"fraud_status\": \"accept\",\n        \"va_number\": \"123456789012\",\n        \"biller_code\": null,\n        \"qr_url\": null,\n        \"qr_string\": null,\n        \"deeplink_url\": null,\n        \"expired_at\": \"2026-12-08T02:19:58.000000Z\",\n        \"paid_at\": \"2026-12-08T02:10:35.000000Z\",\n        \"raw_payload\": {\n          \"order_id\": \"RR-20261208-LOPBST\",\n          \"status_code\": \"200\",\n          \"fraud_status\": \"accept\",\n          \"gross_amount\": \"355000\",\n          \"payment_type\": \"bank_transfer\",\n          \"signature_key\": \"b6898496f7611d4df43144b65b9a6bdeedce13de1a1aa5a430fffd9f4c0b56a1e28ad94b67f8d46546d23120be5ace33aa584c94db29eff3ec437d90d2f9f204\",\n          \"status_message\": \"midtrans payment notification\",\n          \"transaction_id\": \"midtrans-trx-001\",\n          \"transaction_time\": \"2026-12-07 10:00:00\",\n          \"transaction_status\": \"settlement\"\n        },\n        \"created_at\": \"2026-12-08T02:04:58.000000Z\",\n        \"updated_at\": \"2026-12-08T02:10:35.000000Z\"\n      }\n    }\n  }\n}"
+            }
+          ]
         },
         {
           "name": "5a. [200 OK] Simulasi Webhook Midtrans (Settlement Valid)",
@@ -352,55 +743,46 @@
             {
               "listen": "test",
               "script": {
-                "exec": [
-                  "pm.test(\"Webhook Midtrans valid diproses (200 OK)\", function () {\r",
-                  "    pm.response.to.have.status(200);\r",
-                  "    const jsonData = pm.response.json();\r",
-                  "    pm.expect(jsonData.status).to.eql(true);\r",
-                  "});"
-                ],
                 "type": "text/javascript",
-                "packages": {},
-                "requests": {}
+                "exec": [
+                  "pm.test(\"Webhook Midtrans valid diproses (200 OK)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.status).to.eql(true);",
+                  "});"
+                ]
               }
             },
             {
               "listen": "prerequest",
               "script": {
-                "exec": [
-                  "const orderId = pm.environment.get(\"order_number\") || \"ORD-TEST-001\";\r",
-                  "const statusCode = \"200\";\r",
-                  "const grossAmount = pm.environment.get(\"gross_amount\") || \"150000.00\";\r",
-                  "const serverKey = pm.environment.get(\"midtrans_server_key\") || \"SB-Mid-server-dummy\";\r",
-                  "\r",
-                  "const rawSignature = orderId + statusCode + grossAmount + serverKey;\r",
-                  "const signatureKey = CryptoJS.SHA512(rawSignature).toString();\r",
-                  "pm.environment.set(\"midtrans_signature\", signatureKey);"
-                ],
                 "type": "text/javascript",
-                "packages": {},
-                "requests": {}
+                "exec": [
+                  "const orderId = pm.environment.get(\"order_number\") || \"ORD-TEST-001\";",
+                  "const statusCode = \"200\";",
+                  "const grossAmount = pm.environment.get(\"gross_amount\") || \"150000.00\";",
+                  "const serverKey = pm.environment.get(\"midtrans_server_key\") || \"SB-Mid-server-dummy\";",
+                  "",
+                  "const rawSignature = orderId + statusCode + grossAmount + serverKey;",
+                  "const signatureKey = CryptoJS.SHA512(rawSignature).toString();",
+                  "pm.environment.set(\"midtrans_signature\", signatureKey);"
+                ]
               }
             }
           ],
-          "protocolProfileBehavior": {
-            "disableBodyPruning": true
-          },
           "request": {
             "auth": {
               "type": "noauth"
             },
-            "method": "GET",
+            "method": "POST",
             "header": [
               {
                 "key": "Accept",
-                "value": "application/json",
-                "type": "text"
+                "value": "application/json"
               },
               {
                 "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
+                "value": "application/json"
               }
             ],
             "body": {
@@ -424,7 +806,83 @@
               ]
             }
           },
-          "response": []
+          "response": [
+            {
+              "name": "5a. [200 OK] Simulasi Webhook Midtrans (Settlement Valid)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"transaction_time\": \"2026-12-07 10:00:00\",\r\n    \"transaction_status\": \"settlement\",\r\n    \"transaction_id\": \"midtrans-trx-001\",\r\n    \"status_message\": \"midtrans payment notification\",\r\n    \"status_code\": \"200\",\r\n    \"signature_key\": \"{{midtrans_signature}}\",\r\n    \"payment_type\": \"bank_transfer\",\r\n    \"order_id\": \"{{order_number}}\",\r\n    \"gross_amount\": \"{{gross_amount}}\",\r\n    \"fraud_status\": \"accept\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/payments/midtrans/notification",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "payments",
+                    "midtrans",
+                    "notification"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Server",
+                  "value": "nginx/1.31.10"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "X-Powered-By",
+                  "value": "PHP/8.3.37"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 08 Dec 2026 02:10:36 GMT"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Notifikasi pembayaran berhasil diproses\",\n  \"data\": {\n    \"order_number\": \"RR-20261208-LOPBST\",\n    \"status\": \"processing\",\n    \"payment_status\": \"paid\",\n    \"payment\": {\n      \"id\": 1,\n      \"order_id\": 3,\n      \"midtrans_transaction_id\": \"midtrans-trx-001\",\n      \"payment_method\": \"va_bca\",\n      \"payment_type\": \"bank_transfer\",\n      \"gross_amount\": 355000,\n      \"transaction_status\": \"settlement\",\n      \"fraud_status\": \"accept\",\n      \"va_number\": \"123456789012\",\n      \"biller_code\": null,\n      \"qr_url\": null,\n      \"qr_string\": null,\n      \"deeplink_url\": null,\n      \"expired_at\": \"2026-12-08T02:19:58.000000Z\",\n      \"paid_at\": \"2026-12-08T02:10:35.000000Z\",\n      \"raw_payload\": {\n        \"order_id\": \"RR-20261208-LOPBST\",\n        \"status_code\": \"200\",\n        \"fraud_status\": \"accept\",\n        \"gross_amount\": \"355000\",\n        \"payment_type\": \"bank_transfer\",\n        \"signature_key\": \"b6898496f7611d4df43144b65b9a6bdeedce13de1a1aa5a430fffd9f4c0b56a1e28ad94b67f8d46546d23120be5ace33aa584c94db29eff3ec437d90d2f9f204\",\n        \"status_message\": \"midtrans payment notification\",\n        \"transaction_id\": \"midtrans-trx-001\",\n        \"transaction_time\": \"2026-12-07 10:00:00\",\n        \"transaction_status\": \"settlement\"\n      },\n      \"created_at\": \"2026-12-08T02:04:58.000000Z\",\n      \"updated_at\": \"2026-12-08T02:10:35.000000Z\"\n    }\n  }\n}"
+            }
+          ]
         },
         {
           "name": "5b. [403 Forbidden] Webhook Midtrans Signature Palsu",
@@ -432,55 +890,46 @@
             {
               "listen": "test",
               "script": {
-                "exec": [
-                  "pm.test(\"Webhook signature palsu ditolak (401/403)\", function () {\r",
-                  "    pm.expect(pm.response.code).to.be.oneOf([401, 403]);\r",
-                  "    const jsonData = pm.response.json();\r",
-                  "    pm.expect(jsonData.status).to.eql(false);\r",
-                  "});"
-                ],
                 "type": "text/javascript",
-                "packages": {},
-                "requests": {}
+                "exec": [
+                  "pm.test(\"Webhook signature palsu ditolak (401/403)\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.status).to.eql(false);",
+                  "});"
+                ]
               }
             },
             {
               "listen": "prerequest",
               "script": {
-                "exec": [
-                  "const orderId = pm.environment.get(\"order_number\") || \"ORD-TEST-001\";\r",
-                  "const statusCode = \"200\";\r",
-                  "const grossAmount = pm.environment.get(\"gross_amount\") || \"150000.00\";\r",
-                  "const serverKey = pm.environment.get(\"midtrans_server_key\") || \"SB-Mid-server-dummy\";\r",
-                  "\r",
-                  "const rawSignature = orderId + statusCode + grossAmount + serverKey;\r",
-                  "const signatureKey = CryptoJS.SHA512(rawSignature).toString();\r",
-                  "pm.environment.set(\"midtrans_signature\", signatureKey);"
-                ],
                 "type": "text/javascript",
-                "packages": {},
-                "requests": {}
+                "exec": [
+                  "const orderId = pm.environment.get(\"order_number\") || \"ORD-TEST-001\";",
+                  "const statusCode = \"200\";",
+                  "const grossAmount = pm.environment.get(\"gross_amount\") || \"150000.00\";",
+                  "const serverKey = pm.environment.get(\"midtrans_server_key\") || \"SB-Mid-server-dummy\";",
+                  "",
+                  "const rawSignature = orderId + statusCode + grossAmount + serverKey;",
+                  "const signatureKey = CryptoJS.SHA512(rawSignature).toString();",
+                  "pm.environment.set(\"midtrans_signature\", signatureKey);"
+                ]
               }
             }
           ],
-          "protocolProfileBehavior": {
-            "disableBodyPruning": true
-          },
           "request": {
             "auth": {
               "type": "noauth"
             },
-            "method": "GET",
+            "method": "POST",
             "header": [
               {
                 "key": "Accept",
-                "value": "application/json",
-                "type": "text"
+                "value": "application/json"
               },
               {
                 "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
+                "value": "application/json"
               }
             ],
             "body": {
@@ -504,7 +953,83 @@
               ]
             }
           },
-          "response": []
+          "response": [
+            {
+              "name": "5b. [403 Forbidden] Webhook Midtrans Signature Palsu",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"transaction_status\": \"settlement\",\r\n    \"status_code\": \"200\",\r\n    \"signature_key\": \"signature_palsu_tidak_valid_12345\",\r\n    \"order_id\": \"{{order_number}}\",\r\n    \"gross_amount\": \"{{gross_amount}}\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/payments/midtrans/notification",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "payments",
+                    "midtrans",
+                    "notification"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Server",
+                  "value": "nginx/1.31.10"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "X-Powered-By",
+                  "value": "PHP/8.3.37"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 08 Dec 2026 02:12:25 GMT"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": false,\n  \"message\": \"Signature key Midtrans tidak valid.\",\n  \"data\": null\n}"
+            }
+          ]
         }
       ]
     },
@@ -560,7 +1085,69 @@
               ]
             }
           },
-          "response": []
+          "response": [
+            {
+              "name": "1. [200 OK] Get Dashboard Admin",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/dashboard",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "dashboard"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Server",
+                  "value": "nginx/1.31.10"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "X-Powered-By",
+                  "value": "PHP/8.3.37"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 08 Dec 2026 02:14:14 GMT"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Data dashboard admin berhasil diambil\",\n  \"data\": {\n    \"summary\": {\n      \"total_products\": 10,\n      \"available_products\": 9,\n      \"total_orders\": 3,\n      \"pending_orders\": 0,\n      \"total_revenue\": 355000\n    },\n    \"recent_orders\": [\n      {\n        \"id\": 3,\n        \"user_id\": 2,\n        \"order_number\": \"RR-20261208-LOPBST\",\n        \"name\": \"Customer Re-Run\",\n        \"email\": \"customer@rerun.test\",\n        \"phone\": \"081234567890\",\n        \"address\": \"Jl. Jenderal Sudirman No. 10, Jakarta Pusat\",\n        \"city\": \"Jakarta Pusat\",\n        \"postal_code\": \"10220\",\n        \"notes\": \"Tolong bungkus rapi\",\n        \"promo_code\": null,\n        \"subtotal\": 340000,\n        \"discount_amount\": 0,\n        \"shipping_cost\": 15000,\n        \"grand_total\": 355000,\n        \"status\": \"processing\",\n        \"payment_method\": \"va_bca\",\n        \"payment_status\": \"paid\",\n        \"created_at\": \"2026-12-08T02:04:58.000000Z\",\n        \"updated_at\": \"2026-12-08T02:10:35.000000Z\",\n        \"items_count\": 1,\n        \"payment\": {\n          \"id\": 1,\n          \"order_id\": 3,\n          \"payment_method\": \"va_bca\",\n          \"transaction_status\": \"settlement\",\n          \"paid_at\": \"2026-12-08T02:10:35.000000Z\"\n        }\n      },\n      {\n        \"id\": 2,\n        \"user_id\": 2,\n        \"order_number\": \"RR-20261208-QCDO7O\",\n        \"name\": \"Customer Re-Run\",\n        \"email\": \"customer@rerun.test\",\n        \"phone\": \"081234567890\",\n        \"address\": \"Jl. Jenderal Sudirman No. 10, Jakarta Pusat\",\n        \"city\": \"Jakarta Pusat\",\n        \"postal_code\": \"10220\",\n        \"notes\": \"Tolong bungkus rapi\",\n        \"promo_code\": null,\n        \"subtotal\": 170000,\n        \"discount_amount\": 0,\n        \"shipping_cost\": 15000,\n        \"grand_total\": 185000,\n        \"status\": \"cancelled\",\n        \"payment_method\": \"va_bca\",\n        \"payment_status\": \"failed\",\n        \"created_at\": \"2026-12-08T02:00:43.000000Z\",\n        \"updated_at\": \"2026-12-08T02:00:43.000000Z\",\n        \"items_count\": 1,\n        \"payment\": null\n      },\n      {\n        \"id\": 1,\n        \"user_id\": 2,\n        \"order_number\": \"RR-20261208-SJKMUE\",\n        \"name\": \"Customer Re-Run\",\n        \"email\": \"customer@rerun.test\",\n        \"phone\": \"081234567890\",\n        \"address\": \"Jl. Jenderal Sudirman No. 10, Jakarta Pusat\",\n        \"city\": \"Jakarta Pusat\",\n        \"postal_code\": \"10220\",\n        \"notes\": \"Tolong bungkus rapi\",\n        \"promo_code\": null,\n        \"subtotal\": 170000,\n        \"discount_amount\": 0,\n        \"shipping_cost\": 15000,\n        \"grand_total\": 185000,\n        \"status\": \"cancelled\",\n        \"payment_method\": \"va_bca\",\n        \"payment_status\": \"failed\",\n        \"created_at\": \"2026-12-08T02:00:20.000000Z\",\n        \"updated_at\": \"2026-12-08T02:00:20.000000Z\",\n        \"items_count\": 1,\n        \"payment\": null\n      }\n    ],\n    \"low_stock_variants\": [\n      {\n        \"id\": 1,\n        \"product_id\": 1,\n        \"size\": \"S\",\n        \"sku\": \"RR-001-S\",\n        \"stock\": 1,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"updated_at\": \"2026-12-08T02:04:58.000000Z\",\n        \"stock_status\": \"low_stock\",\n        \"product\": {\n          \"id\": 1,\n          \"name\": \"Vintage Band Tee\",\n          \"slug\": \"vintage-band-tee\"\n        }\n      },\n      {\n        \"id\": 17,\n        \"product_id\": 5,\n        \"size\": \"S\",\n        \"sku\": \"RR-005-S\",\n        \"stock\": 2,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"stock_status\": \"low_stock\",\n        \"product\": {\n          \"id\": 5,\n          \"name\": \"Denim Trucker Jacket\",\n          \"slug\": \"denim-trucker-jacket\"\n        }\n      },\n      {\n        \"id\": 36,\n        \"product_id\": 9,\n        \"size\": \"XL\",\n        \"sku\": \"RR-009-XL\",\n        \"stock\": 2,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"stock_status\": \"low_stock\",\n        \"product\": {\n          \"id\": 9,\n          \"name\": \"Floral Midi Dress\",\n          \"slug\": \"floral-midi-dress\"\n        }\n      },\n      {\n        \"id\": 4,\n        \"product_id\": 1,\n        \"size\": \"XL\",\n        \"sku\": \"RR-001-XL\",\n        \"stock\": 3,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"stock_status\": \"low_stock\",\n        \"product\": {\n          \"id\": 1,\n          \"name\": \"Vintage Band Tee\",\n          \"slug\": \"vintage-band-tee\"\n        }\n      },\n      {\n        \"id\": 9,\n        \"product_id\": 3,\n        \"size\": \"S\",\n        \"sku\": \"RR-003-S\",\n        \"stock\": 3,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"stock_status\": \"low_stock\",\n        \"product\": {\n          \"id\": 3,\n          \"name\": \"Flannel Check Shirt\",\n          \"slug\": \"flannel-check-shirt\"\n        }\n      },\n      {\n        \"id\": 16,\n        \"product_id\": 4,\n        \"size\": \"XL\",\n        \"sku\": \"RR-004-XL\",\n        \"stock\": 3,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"stock_status\": \"low_stock\",\n        \"product\": {\n          \"id\": 4,\n          \"name\": \"Linen Button-Up Shirt\",\n          \"slug\": \"linen-button-up-shirt\"\n        }\n      },\n      {\n        \"id\": 18,\n        \"product_id\": 5,\n        \"size\": \"M\",\n        \"sku\": \"RR-005-M\",\n        \"stock\": 3,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"stock_status\": \"low_stock\",\n        \"product\": {\n          \"id\": 5,\n          \"name\": \"Denim Trucker Jacket\",\n          \"slug\": \"denim-trucker-jacket\"\n        }\n      },\n      {\n        \"id\": 19,\n        \"product_id\": 5,\n        \"size\": \"L\",\n        \"sku\": \"RR-005-L\",\n        \"stock\": 3,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"stock_status\": \"low_stock\",\n        \"product\": {\n          \"id\": 5,\n          \"name\": \"Denim Trucker Jacket\",\n          \"slug\": \"denim-trucker-jacket\"\n        }\n      },\n      {\n        \"id\": 28,\n        \"product_id\": 7,\n        \"size\": \"XL\",\n        \"sku\": \"RR-007-XL\",\n        \"stock\": 3,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"stock_status\": \"low_stock\",\n        \"product\": {\n          \"id\": 7,\n          \"name\": \"Straight Cut Jeans\",\n          \"slug\": \"straight-cut-jeans\"\n        }\n      },\n      {\n        \"id\": 8,\n        \"product_id\": 2,\n        \"size\": \"XL\",\n        \"sku\": \"RR-002-XL\",\n        \"stock\": 4,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"stock_status\": \"low_stock\",\n        \"product\": {\n          \"id\": 2,\n          \"name\": \"Oversized Graphic Tee\",\n          \"slug\": \"oversized-graphic-tee\"\n        }\n      }\n    ],\n    \"out_of_stock_variants\": [\n      {\n        \"id\": 12,\n        \"product_id\": 3,\n        \"size\": \"XL\",\n        \"sku\": \"RR-003-XL\",\n        \"stock\": 0,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"stock_status\": \"out_of_stock\",\n        \"product\": {\n          \"id\": 3,\n          \"name\": \"Flannel Check Shirt\",\n          \"slug\": \"flannel-check-shirt\"\n        }\n      },\n      {\n        \"id\": 20,\n        \"product_id\": 5,\n        \"size\": \"XL\",\n        \"sku\": \"RR-005-XL\",\n        \"stock\": 0,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"stock_status\": \"out_of_stock\",\n        \"product\": {\n          \"id\": 5,\n          \"name\": \"Denim Trucker Jacket\",\n          \"slug\": \"denim-trucker-jacket\"\n        }\n      },\n      {\n        \"id\": 21,\n        \"product_id\": 6,\n        \"size\": \"S\",\n        \"sku\": \"RR-006-S\",\n        \"stock\": 0,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"stock_status\": \"out_of_stock\",\n        \"product\": {\n          \"id\": 6,\n          \"name\": \"Classic Bomber Jacket\",\n          \"slug\": \"classic-bomber-jacket\"\n        }\n      },\n      {\n        \"id\": 22,\n        \"product_id\": 6,\n        \"size\": \"M\",\n        \"sku\": \"RR-006-M\",\n        \"stock\": 0,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"stock_status\": \"out_of_stock\",\n        \"product\": {\n          \"id\": 6,\n          \"name\": \"Classic Bomber Jacket\",\n          \"slug\": \"classic-bomber-jacket\"\n        }\n      },\n      {\n        \"id\": 23,\n        \"product_id\": 6,\n        \"size\": \"L\",\n        \"sku\": \"RR-006-L\",\n        \"stock\": 0,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"stock_status\": \"out_of_stock\",\n        \"product\": {\n          \"id\": 6,\n          \"name\": \"Classic Bomber Jacket\",\n          \"slug\": \"classic-bomber-jacket\"\n        }\n      },\n      {\n        \"id\": 24,\n        \"product_id\": 6,\n        \"size\": \"XL\",\n        \"sku\": \"RR-006-XL\",\n        \"stock\": 0,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"stock_status\": \"out_of_stock\",\n        \"product\": {\n          \"id\": 6,\n          \"name\": \"Classic Bomber Jacket\",\n          \"slug\": \"classic-bomber-jacket\"\n        }\n      }\n    ],\n    \"orders_last_7_days\": [\n      {\n        \"date\": \"2026-12-02\",\n        \"orders_count\": 0,\n        \"revenue\": 0\n      },\n      {\n        \"date\": \"2026-12-03\",\n        \"orders_count\": 0,\n        \"revenue\": 0\n      },\n      {\n        \"date\": \"2026-12-04\",\n        \"orders_count\": 0,\n        \"revenue\": 0\n      },\n      {\n        \"date\": \"2026-12-05\",\n        \"orders_count\": 0,\n        \"revenue\": 0\n      },\n      {\n        \"date\": \"2026-12-06\",\n        \"orders_count\": 0,\n        \"revenue\": 0\n      },\n      {\n        \"date\": \"2026-12-07\",\n        \"orders_count\": 0,\n        \"revenue\": 0\n      },\n      {\n        \"date\": \"2026-12-08\",\n        \"orders_count\": 3,\n        \"revenue\": 355000\n      }\n    ]\n  }\n}"
+            }
+          ]
         },
         {
           "name": "1b. [403 Forbidden] Akses Admin Pakai Token Customer",
@@ -611,7 +1198,69 @@
               ]
             }
           },
-          "response": []
+          "response": [
+            {
+              "name": "1b. [403 Forbidden] Akses Admin Pakai Token Customer",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/dashboard",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "dashboard"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Server",
+                  "value": "nginx/1.31.10"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "X-Powered-By",
+                  "value": "PHP/8.3.37"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 08 Dec 2026 02:15:24 GMT"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": false,\n  \"message\": \"Forbidden. Akses khusus admin.\",\n  \"data\": null\n}"
+            }
+          ]
         },
         {
           "name": "2. [200 OK] Get Daftar Semua Pesanan Admin",
@@ -667,7 +1316,69 @@
               ]
             }
           },
-          "response": []
+          "response": [
+            {
+              "name": "2. [200 OK] Get Daftar Semua Pesanan Admin",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/orders",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "orders"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Server",
+                  "value": "nginx/1.31.10"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "X-Powered-By",
+                  "value": "PHP/8.3.37"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 08 Dec 2026 02:16:23 GMT"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Daftar pesanan admin berhasil diambil\",\n  \"data\": [\n    {\n      \"id\": 3,\n      \"user_id\": 2,\n      \"order_number\": \"RR-20261208-LOPBST\",\n      \"name\": \"Customer Re-Run\",\n      \"email\": \"customer@rerun.test\",\n      \"phone\": \"081234567890\",\n      \"address\": \"Jl. Jenderal Sudirman No. 10, Jakarta Pusat\",\n      \"city\": \"Jakarta Pusat\",\n      \"postal_code\": \"10220\",\n      \"notes\": \"Tolong bungkus rapi\",\n      \"promo_code\": null,\n      \"subtotal\": 340000,\n      \"discount_amount\": 0,\n      \"shipping_cost\": 15000,\n      \"grand_total\": 355000,\n      \"status\": \"processing\",\n      \"payment_method\": \"va_bca\",\n      \"payment_status\": \"paid\",\n      \"created_at\": \"2026-12-08T02:04:58.000000Z\",\n      \"updated_at\": \"2026-12-08T02:10:35.000000Z\",\n      \"items_count\": 1,\n      \"items\": [\n        {\n          \"id\": 3,\n          \"order_id\": 3,\n          \"product_id\": 1,\n          \"product_variant_id\": 1,\n          \"product_name\": \"Vintage Band Tee\",\n          \"variant_size\": \"S\",\n          \"unit_price\": 85000,\n          \"quantity\": 4,\n          \"line_total\": 340000,\n          \"created_at\": \"2026-12-08T02:04:58.000000Z\",\n          \"updated_at\": \"2026-12-08T02:04:58.000000Z\"\n        }\n      ],\n      \"payment\": {\n        \"id\": 1,\n        \"order_id\": 3,\n        \"midtrans_transaction_id\": \"midtrans-trx-001\",\n        \"payment_method\": \"va_bca\",\n        \"payment_type\": \"bank_transfer\",\n        \"gross_amount\": 355000,\n        \"transaction_status\": \"settlement\",\n        \"fraud_status\": \"accept\",\n        \"va_number\": \"123456789012\",\n        \"biller_code\": null,\n        \"qr_url\": null,\n        \"qr_string\": null,\n        \"deeplink_url\": null,\n        \"expired_at\": \"2026-12-08T02:19:58.000000Z\",\n        \"paid_at\": \"2026-12-08T02:10:35.000000Z\",\n        \"raw_payload\": {\n          \"order_id\": \"RR-20261208-LOPBST\",\n          \"status_code\": \"200\",\n          \"fraud_status\": \"accept\",\n          \"gross_amount\": \"355000\",\n          \"payment_type\": \"bank_transfer\",\n          \"signature_key\": \"b6898496f7611d4df43144b65b9a6bdeedce13de1a1aa5a430fffd9f4c0b56a1e28ad94b67f8d46546d23120be5ace33aa584c94db29eff3ec437d90d2f9f204\",\n          \"status_message\": \"midtrans payment notification\",\n          \"transaction_id\": \"midtrans-trx-001\",\n          \"transaction_time\": \"2026-12-07 10:00:00\",\n          \"transaction_status\": \"settlement\"\n        },\n        \"created_at\": \"2026-12-08T02:04:58.000000Z\",\n        \"updated_at\": \"2026-12-08T02:10:35.000000Z\"\n      }\n    },\n    {\n      \"id\": 2,\n      \"user_id\": 2,\n      \"order_number\": \"RR-20261208-QCDO7O\",\n      \"name\": \"Customer Re-Run\",\n      \"email\": \"customer@rerun.test\",\n      \"phone\": \"081234567890\",\n      \"address\": \"Jl. Jenderal Sudirman No. 10, Jakarta Pusat\",\n      \"city\": \"Jakarta Pusat\",\n      \"postal_code\": \"10220\",\n      \"notes\": \"Tolong bungkus rapi\",\n      \"promo_code\": null,\n      \"subtotal\": 170000,\n      \"discount_amount\": 0,\n      \"shipping_cost\": 15000,\n      \"grand_total\": 185000,\n      \"status\": \"cancelled\",\n      \"payment_method\": \"va_bca\",\n      \"payment_status\": \"failed\",\n      \"created_at\": \"2026-12-08T02:00:43.000000Z\",\n      \"updated_at\": \"2026-12-08T02:00:43.000000Z\",\n      \"items_count\": 1,\n      \"items\": [\n        {\n          \"id\": 2,\n          \"order_id\": 2,\n          \"product_id\": 1,\n          \"product_variant_id\": 1,\n          \"product_name\": \"Vintage Band Tee\",\n          \"variant_size\": \"S\",\n          \"unit_price\": 85000,\n          \"quantity\": 2,\n          \"line_total\": 170000,\n          \"created_at\": \"2026-12-08T02:00:43.000000Z\",\n          \"updated_at\": \"2026-12-08T02:00:43.000000Z\"\n        }\n      ],\n      \"payment\": null\n    },\n    {\n      \"id\": 1,\n      \"user_id\": 2,\n      \"order_number\": \"RR-20261208-SJKMUE\",\n      \"name\": \"Customer Re-Run\",\n      \"email\": \"customer@rerun.test\",\n      \"phone\": \"081234567890\",\n      \"address\": \"Jl. Jenderal Sudirman No. 10, Jakarta Pusat\",\n      \"city\": \"Jakarta Pusat\",\n      \"postal_code\": \"10220\",\n      \"notes\": \"Tolong bungkus rapi\",\n      \"promo_code\": null,\n      \"subtotal\": 170000,\n      \"discount_amount\": 0,\n      \"shipping_cost\": 15000,\n      \"grand_total\": 185000,\n      \"status\": \"cancelled\",\n      \"payment_method\": \"va_bca\",\n      \"payment_status\": \"failed\",\n      \"created_at\": \"2026-12-08T02:00:20.000000Z\",\n      \"updated_at\": \"2026-12-08T02:00:20.000000Z\",\n      \"items_count\": 1,\n      \"items\": [\n        {\n          \"id\": 1,\n          \"order_id\": 1,\n          \"product_id\": 1,\n          \"product_variant_id\": 1,\n          \"product_name\": \"Vintage Band Tee\",\n          \"variant_size\": \"S\",\n          \"unit_price\": 85000,\n          \"quantity\": 2,\n          \"line_total\": 170000,\n          \"created_at\": \"2026-12-08T02:00:20.000000Z\",\n          \"updated_at\": \"2026-12-08T02:00:20.000000Z\"\n        }\n      ],\n      \"payment\": null\n    }\n  ],\n  \"meta\": {\n    \"current_page\": 1,\n    \"last_page\": 1,\n    \"per_page\": 15,\n    \"total\": 3,\n    \"from\": 1,\n    \"to\": 3,\n    \"status_counts\": {\n      \"all\": 3,\n      \"pending\": 0,\n      \"processing\": 1,\n      \"completed\": 0,\n      \"cancelled\": 2\n    }\n  }\n}"
+            }
+          ]
         },
         {
           "name": "3. [200 OK] Get Detail Pesanan Admin",
@@ -719,7 +1430,70 @@
               ]
             }
           },
-          "response": []
+          "response": [
+            {
+              "name": "3. [200 OK] Get Detail Pesanan Admin",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/orders/{{order_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "orders",
+                    "{{order_id}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Server",
+                  "value": "nginx/1.31.10"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "X-Powered-By",
+                  "value": "PHP/8.3.37"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 08 Dec 2026 02:17:05 GMT"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Detail pesanan admin berhasil diambil\",\n  \"data\": {\n    \"id\": 3,\n    \"user_id\": 2,\n    \"order_number\": \"RR-20261208-LOPBST\",\n    \"name\": \"Customer Re-Run\",\n    \"email\": \"customer@rerun.test\",\n    \"phone\": \"081234567890\",\n    \"address\": \"Jl. Jenderal Sudirman No. 10, Jakarta Pusat\",\n    \"city\": \"Jakarta Pusat\",\n    \"postal_code\": \"10220\",\n    \"notes\": \"Tolong bungkus rapi\",\n    \"promo_code\": null,\n    \"subtotal\": 340000,\n    \"discount_amount\": 0,\n    \"shipping_cost\": 15000,\n    \"grand_total\": 355000,\n    \"status\": \"processing\",\n    \"payment_method\": \"va_bca\",\n    \"payment_status\": \"paid\",\n    \"created_at\": \"2026-12-08T02:04:58.000000Z\",\n    \"updated_at\": \"2026-12-08T02:10:35.000000Z\",\n    \"user\": {\n      \"id\": 2,\n      \"name\": \"Customer Demo\",\n      \"email\": \"customer@rerun.test\",\n      \"phone\": \"081200000002\"\n    },\n    \"items\": [\n      {\n        \"id\": 3,\n        \"order_id\": 3,\n        \"product_id\": 1,\n        \"product_variant_id\": 1,\n        \"product_name\": \"Vintage Band Tee\",\n        \"variant_size\": \"S\",\n        \"unit_price\": 85000,\n        \"quantity\": 4,\n        \"line_total\": 340000,\n        \"created_at\": \"2026-12-08T02:04:58.000000Z\",\n        \"updated_at\": \"2026-12-08T02:04:58.000000Z\",\n        \"product\": {\n          \"id\": 1,\n          \"name\": \"Vintage Band Tee\",\n          \"slug\": \"vintage-band-tee\",\n          \"primary_image\": {\n            \"id\": 1,\n            \"product_id\": 1,\n            \"image_path\": \"products/vintage-band-tee-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:52.000000Z\"\n          }\n        },\n        \"variant\": {\n          \"id\": 1,\n          \"size\": \"S\",\n          \"sku\": \"RR-001-S\",\n          \"stock\": 1\n        }\n      }\n    ],\n    \"histories\": [\n      {\n        \"id\": 6,\n        \"order_id\": 3,\n        \"status\": \"processing\",\n        \"payment_status\": \"paid\",\n        \"note\": \"Webhook Midtrans: pembayaran berhasil (settlement).\",\n        \"created_by\": null,\n        \"created_at\": \"2026-12-08T02:10:35.000000Z\",\n        \"updated_at\": \"2026-12-08T02:10:35.000000Z\"\n      },\n      {\n        \"id\": 5,\n        \"order_id\": 3,\n        \"status\": \"pending\",\n        \"payment_status\": \"unpaid\",\n        \"note\": \"Pesanan dibuat, menunggu pembayaran.\",\n        \"created_by\": {\n          \"id\": 2,\n          \"name\": \"Customer Demo\",\n          \"email\": \"customer@rerun.test\"\n        },\n        \"created_at\": \"2026-12-08T02:04:58.000000Z\",\n        \"updated_at\": \"2026-12-08T02:04:58.000000Z\"\n      }\n    ],\n    \"payment\": {\n      \"id\": 1,\n      \"order_id\": 3,\n      \"midtrans_transaction_id\": \"midtrans-trx-001\",\n      \"payment_method\": \"va_bca\",\n      \"payment_type\": \"bank_transfer\",\n      \"gross_amount\": 355000,\n      \"transaction_status\": \"settlement\",\n      \"fraud_status\": \"accept\",\n      \"va_number\": \"123456789012\",\n      \"biller_code\": null,\n      \"qr_url\": null,\n      \"qr_string\": null,\n      \"deeplink_url\": null,\n      \"expired_at\": \"2026-12-08T02:19:58.000000Z\",\n      \"paid_at\": \"2026-12-08T02:10:35.000000Z\",\n      \"raw_payload\": {\n        \"order_id\": \"RR-20261208-LOPBST\",\n        \"status_code\": \"200\",\n        \"fraud_status\": \"accept\",\n        \"gross_amount\": \"355000\",\n        \"payment_type\": \"bank_transfer\",\n        \"signature_key\": \"b6898496f7611d4df43144b65b9a6bdeedce13de1a1aa5a430fffd9f4c0b56a1e28ad94b67f8d46546d23120be5ace33aa584c94db29eff3ec437d90d2f9f204\",\n        \"status_message\": \"midtrans payment notification\",\n        \"transaction_id\": \"midtrans-trx-001\",\n        \"transaction_time\": \"2026-12-07 10:00:00\",\n        \"transaction_status\": \"settlement\"\n      },\n      \"created_at\": \"2026-12-08T02:04:58.000000Z\",\n      \"updated_at\": \"2026-12-08T02:10:35.000000Z\"\n    }\n  }\n}"
+            }
+          ]
         },
         {
           "name": "4. [200 OK] Update Status Pesanan Admin",
@@ -727,16 +1501,14 @@
             {
               "listen": "test",
               "script": {
-                "exec": [
-                  "pm.test(\"Status pesanan berhasil diubah ke processing (200 OK)\", function () {\r",
-                  "    pm.response.to.have.status(200);\r",
-                  "    const jsonData = pm.response.json();\r",
-                  "    pm.expect(jsonData.status).to.eql(true);\r",
-                  "});"
-                ],
                 "type": "text/javascript",
-                "packages": {},
-                "requests": {}
+                "exec": [
+                  "pm.test(\"Status pesanan berhasil diubah ke processing (200 OK)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.status).to.eql(true);",
+                  "});"
+                ]
               }
             }
           ],
@@ -755,18 +1527,16 @@
             "header": [
               {
                 "key": "Accept",
-                "value": "application/json",
-                "type": "text"
+                "value": "application/json"
               },
               {
                 "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
+                "value": "application/json"
               }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n    \"status\": \"processing\"\r\n}",
+              "raw": "{\r\n  \"status\": \"completed\",\r\n  \"note\": \"Pesanan telah diterima pelanggan.\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -786,7 +1556,84 @@
               ]
             }
           },
-          "response": []
+          "response": [
+            {
+              "name": "4. [200 OK] Update Status Pesanan Admin",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"status\": \"completed\",\r\n  \"note\": \"Pesanan telah diterima pelanggan.\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/admin/orders/{{order_id}}/status",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "orders",
+                    "{{order_id}}",
+                    "status"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Server",
+                  "value": "nginx/1.31.10"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "X-Powered-By",
+                  "value": "PHP/8.3.37"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 08 Dec 2026 02:23:43 GMT"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Status pesanan berhasil diperbarui\",\n  \"data\": {\n    \"id\": 3,\n    \"user_id\": 2,\n    \"order_number\": \"RR-20261208-LOPBST\",\n    \"name\": \"Customer Re-Run\",\n    \"email\": \"customer@rerun.test\",\n    \"phone\": \"081234567890\",\n    \"address\": \"Jl. Jenderal Sudirman No. 10, Jakarta Pusat\",\n    \"city\": \"Jakarta Pusat\",\n    \"postal_code\": \"10220\",\n    \"notes\": \"Tolong bungkus rapi\",\n    \"promo_code\": null,\n    \"subtotal\": 340000,\n    \"discount_amount\": 0,\n    \"shipping_cost\": 15000,\n    \"grand_total\": 355000,\n    \"status\": \"completed\",\n    \"payment_method\": \"va_bca\",\n    \"payment_status\": \"paid\",\n    \"created_at\": \"2026-12-08T02:04:58.000000Z\",\n    \"updated_at\": \"2026-12-08T02:23:42.000000Z\",\n    \"items\": [\n      {\n        \"id\": 3,\n        \"order_id\": 3,\n        \"product_id\": 1,\n        \"product_variant_id\": 1,\n        \"product_name\": \"Vintage Band Tee\",\n        \"variant_size\": \"S\",\n        \"unit_price\": 85000,\n        \"quantity\": 4,\n        \"line_total\": 340000,\n        \"created_at\": \"2026-12-08T02:04:58.000000Z\",\n        \"updated_at\": \"2026-12-08T02:04:58.000000Z\"\n      }\n    ],\n    \"histories\": [\n      {\n        \"id\": 7,\n        \"order_id\": 3,\n        \"status\": \"completed\",\n        \"payment_status\": \"paid\",\n        \"note\": \"Pesanan telah diterima pelanggan.\",\n        \"created_by\": {\n          \"id\": 1,\n          \"name\": \"Alya Putri Updated\",\n          \"email\": \"admin@rerun.test\"\n        },\n        \"created_at\": \"2026-12-08T02:23:42.000000Z\",\n        \"updated_at\": \"2026-12-08T02:23:42.000000Z\"\n      },\n      {\n        \"id\": 6,\n        \"order_id\": 3,\n        \"status\": \"processing\",\n        \"payment_status\": \"paid\",\n        \"note\": \"Webhook Midtrans: pembayaran berhasil (settlement).\",\n        \"created_by\": null,\n        \"created_at\": \"2026-12-08T02:10:35.000000Z\",\n        \"updated_at\": \"2026-12-08T02:10:35.000000Z\"\n      },\n      {\n        \"id\": 5,\n        \"order_id\": 3,\n        \"status\": \"pending\",\n        \"payment_status\": \"unpaid\",\n        \"note\": \"Pesanan dibuat, menunggu pembayaran.\",\n        \"created_by\": {\n          \"id\": 2,\n          \"name\": \"Customer Demo\",\n          \"email\": \"customer@rerun.test\"\n        },\n        \"created_at\": \"2026-12-08T02:04:58.000000Z\",\n        \"updated_at\": \"2026-12-08T02:04:58.000000Z\"\n      }\n    ],\n    \"payment\": {\n      \"id\": 1,\n      \"order_id\": 3,\n      \"midtrans_transaction_id\": \"midtrans-trx-001\",\n      \"payment_method\": \"va_bca\",\n      \"payment_type\": \"bank_transfer\",\n      \"gross_amount\": 355000,\n      \"transaction_status\": \"settlement\",\n      \"fraud_status\": \"accept\",\n      \"va_number\": \"123456789012\",\n      \"biller_code\": null,\n      \"qr_url\": null,\n      \"qr_string\": null,\n      \"deeplink_url\": null,\n      \"expired_at\": \"2026-12-08T02:19:58.000000Z\",\n      \"paid_at\": \"2026-12-08T02:10:35.000000Z\",\n      \"raw_payload\": {\n        \"order_id\": \"RR-20261208-LOPBST\",\n        \"status_code\": \"200\",\n        \"fraud_status\": \"accept\",\n        \"gross_amount\": \"355000\",\n        \"payment_type\": \"bank_transfer\",\n        \"signature_key\": \"b6898496f7611d4df43144b65b9a6bdeedce13de1a1aa5a430fffd9f4c0b56a1e28ad94b67f8d46546d23120be5ace33aa584c94db29eff3ec437d90d2f9f204\",\n        \"status_message\": \"midtrans payment notification\",\n        \"transaction_id\": \"midtrans-trx-001\",\n        \"transaction_time\": \"2026-12-07 10:00:00\",\n        \"transaction_status\": \"settlement\"\n      },\n      \"created_at\": \"2026-12-08T02:04:58.000000Z\",\n      \"updated_at\": \"2026-12-08T02:10:35.000000Z\"\n    }\n  }\n}"
+            }
+          ]
         },
         {
           "name": "5. [200 OK] Get Daftar Stok Inventory",
@@ -842,7 +1689,69 @@
               ]
             }
           },
-          "response": []
+          "response": [
+            {
+              "name": "5. [200 OK] Get Daftar Stok Inventory",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/inventory",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "inventory"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Server",
+                  "value": "nginx/1.31.10"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "X-Powered-By",
+                  "value": "PHP/8.3.37"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 08 Dec 2026 02:24:54 GMT"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Data inventori berhasil diambil.\",\n  \"data\": {\n    \"summary\": {\n      \"total_stock\": 172,\n      \"total_variants\": 37,\n      \"in_stock\": 14,\n      \"low_stock\": 17,\n      \"out_of_stock\": 6\n    },\n    \"variants\": [\n      {\n        \"id\": 12,\n        \"product_id\": 3,\n        \"size\": \"XL\",\n        \"sku\": \"RR-003-XL\",\n        \"stock\": 0,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"stock_status\": \"out_of_stock\",\n        \"product\": {\n          \"id\": 3,\n          \"category_id\": 2,\n          \"name\": \"Flannel Check Shirt\",\n          \"slug\": \"flannel-check-shirt\",\n          \"base_price\": 149000,\n          \"badge\": \"pre_loved\",\n          \"category\": {\n            \"id\": 2,\n            \"name\": \"Shirts\",\n            \"slug\": \"shirts\"\n          },\n          \"primary_image\": {\n            \"id\": 5,\n            \"product_id\": 3,\n            \"image_path\": \"products/flannel-check-shirt-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:52.000000Z\"\n          }\n        }\n      },\n      {\n        \"id\": 20,\n        \"product_id\": 5,\n        \"size\": \"XL\",\n        \"sku\": \"RR-005-XL\",\n        \"stock\": 0,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"stock_status\": \"out_of_stock\",\n        \"product\": {\n          \"id\": 5,\n          \"category_id\": 3,\n          \"name\": \"Denim Trucker Jacket\",\n          \"slug\": \"denim-trucker-jacket\",\n          \"base_price\": 349000,\n          \"badge\": \"limited\",\n          \"category\": {\n            \"id\": 3,\n            \"name\": \"Jackets\",\n            \"slug\": \"jackets\"\n          },\n          \"primary_image\": {\n            \"id\": 9,\n            \"product_id\": 5,\n            \"image_path\": \"products/denim-trucker-jacket-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:53.000000Z\"\n          }\n        }\n      },\n      {\n        \"id\": 21,\n        \"product_id\": 6,\n        \"size\": \"S\",\n        \"sku\": \"RR-006-S\",\n        \"stock\": 0,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"stock_status\": \"out_of_stock\",\n        \"product\": {\n          \"id\": 6,\n          \"category_id\": 3,\n          \"name\": \"Classic Bomber Jacket\",\n          \"slug\": \"classic-bomber-jacket\",\n          \"base_price\": 399000,\n          \"badge\": \"limited\",\n          \"category\": {\n            \"id\": 3,\n            \"name\": \"Jackets\",\n            \"slug\": \"jackets\"\n          },\n          \"primary_image\": {\n            \"id\": 11,\n            \"product_id\": 6,\n            \"image_path\": \"products/classic-bomber-jacket-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:53.000000Z\"\n          }\n        }\n      },\n      {\n        \"id\": 22,\n        \"product_id\": 6,\n        \"size\": \"M\",\n        \"sku\": \"RR-006-M\",\n        \"stock\": 0,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"stock_status\": \"out_of_stock\",\n        \"product\": {\n          \"id\": 6,\n          \"category_id\": 3,\n          \"name\": \"Classic Bomber Jacket\",\n          \"slug\": \"classic-bomber-jacket\",\n          \"base_price\": 399000,\n          \"badge\": \"limited\",\n          \"category\": {\n            \"id\": 3,\n            \"name\": \"Jackets\",\n            \"slug\": \"jackets\"\n          },\n          \"primary_image\": {\n            \"id\": 11,\n            \"product_id\": 6,\n            \"image_path\": \"products/classic-bomber-jacket-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:53.000000Z\"\n          }\n        }\n      },\n      {\n        \"id\": 23,\n        \"product_id\": 6,\n        \"size\": \"L\",\n        \"sku\": \"RR-006-L\",\n        \"stock\": 0,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"stock_status\": \"out_of_stock\",\n        \"product\": {\n          \"id\": 6,\n          \"category_id\": 3,\n          \"name\": \"Classic Bomber Jacket\",\n          \"slug\": \"classic-bomber-jacket\",\n          \"base_price\": 399000,\n          \"badge\": \"limited\",\n          \"category\": {\n            \"id\": 3,\n            \"name\": \"Jackets\",\n            \"slug\": \"jackets\"\n          },\n          \"primary_image\": {\n            \"id\": 11,\n            \"product_id\": 6,\n            \"image_path\": \"products/classic-bomber-jacket-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:53.000000Z\"\n          }\n        }\n      },\n      {\n        \"id\": 24,\n        \"product_id\": 6,\n        \"size\": \"XL\",\n        \"sku\": \"RR-006-XL\",\n        \"stock\": 0,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"stock_status\": \"out_of_stock\",\n        \"product\": {\n          \"id\": 6,\n          \"category_id\": 3,\n          \"name\": \"Classic Bomber Jacket\",\n          \"slug\": \"classic-bomber-jacket\",\n          \"base_price\": 399000,\n          \"badge\": \"limited\",\n          \"category\": {\n            \"id\": 3,\n            \"name\": \"Jackets\",\n            \"slug\": \"jackets\"\n          },\n          \"primary_image\": {\n            \"id\": 11,\n            \"product_id\": 6,\n            \"image_path\": \"products/classic-bomber-jacket-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:53.000000Z\"\n          }\n        }\n      },\n      {\n        \"id\": 1,\n        \"product_id\": 1,\n        \"size\": \"S\",\n        \"sku\": \"RR-001-S\",\n        \"stock\": 1,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"updated_at\": \"2026-12-08T02:04:58.000000Z\",\n        \"stock_status\": \"low_stock\",\n        \"product\": {\n          \"id\": 1,\n          \"category_id\": 1,\n          \"name\": \"Vintage Band Tee\",\n          \"slug\": \"vintage-band-tee\",\n          \"base_price\": 85000,\n          \"badge\": \"pre_loved\",\n          \"category\": {\n            \"id\": 1,\n            \"name\": \"T-Shirts\",\n            \"slug\": \"t-shirts\"\n          },\n          \"primary_image\": {\n            \"id\": 1,\n            \"product_id\": 1,\n            \"image_path\": \"products/vintage-band-tee-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:52.000000Z\"\n          }\n        }\n      },\n      {\n        \"id\": 17,\n        \"product_id\": 5,\n        \"size\": \"S\",\n        \"sku\": \"RR-005-S\",\n        \"stock\": 2,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"stock_status\": \"low_stock\",\n        \"product\": {\n          \"id\": 5,\n          \"category_id\": 3,\n          \"name\": \"Denim Trucker Jacket\",\n          \"slug\": \"denim-trucker-jacket\",\n          \"base_price\": 349000,\n          \"badge\": \"limited\",\n          \"category\": {\n            \"id\": 3,\n            \"name\": \"Jackets\",\n            \"slug\": \"jackets\"\n          },\n          \"primary_image\": {\n            \"id\": 9,\n            \"product_id\": 5,\n            \"image_path\": \"products/denim-trucker-jacket-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:53.000000Z\"\n          }\n        }\n      },\n      {\n        \"id\": 36,\n        \"product_id\": 9,\n        \"size\": \"XL\",\n        \"sku\": \"RR-009-XL\",\n        \"stock\": 2,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"stock_status\": \"low_stock\",\n        \"product\": {\n          \"id\": 9,\n          \"category_id\": 5,\n          \"name\": \"Floral Midi Dress\",\n          \"slug\": \"floral-midi-dress\",\n          \"base_price\": 249000,\n          \"badge\": \"new\",\n          \"category\": {\n            \"id\": 5,\n            \"name\": \"Dresses\",\n            \"slug\": \"dresses\"\n          },\n          \"primary_image\": {\n            \"id\": 17,\n            \"product_id\": 9,\n            \"image_path\": \"products/floral-midi-dress-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:53.000000Z\"\n          }\n        }\n      },\n      {\n        \"id\": 4,\n        \"product_id\": 1,\n        \"size\": \"XL\",\n        \"sku\": \"RR-001-XL\",\n        \"stock\": 3,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"stock_status\": \"low_stock\",\n        \"product\": {\n          \"id\": 1,\n          \"category_id\": 1,\n          \"name\": \"Vintage Band Tee\",\n          \"slug\": \"vintage-band-tee\",\n          \"base_price\": 85000,\n          \"badge\": \"pre_loved\",\n          \"category\": {\n            \"id\": 1,\n            \"name\": \"T-Shirts\",\n            \"slug\": \"t-shirts\"\n          },\n          \"primary_image\": {\n            \"id\": 1,\n            \"product_id\": 1,\n            \"image_path\": \"products/vintage-band-tee-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:52.000000Z\"\n          }\n        }\n      },\n      {\n        \"id\": 9,\n        \"product_id\": 3,\n        \"size\": \"S\",\n        \"sku\": \"RR-003-S\",\n        \"stock\": 3,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"stock_status\": \"low_stock\",\n        \"product\": {\n          \"id\": 3,\n          \"category_id\": 2,\n          \"name\": \"Flannel Check Shirt\",\n          \"slug\": \"flannel-check-shirt\",\n          \"base_price\": 149000,\n          \"badge\": \"pre_loved\",\n          \"category\": {\n            \"id\": 2,\n            \"name\": \"Shirts\",\n            \"slug\": \"shirts\"\n          },\n          \"primary_image\": {\n            \"id\": 5,\n            \"product_id\": 3,\n            \"image_path\": \"products/flannel-check-shirt-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:52.000000Z\"\n          }\n        }\n      },\n      {\n        \"id\": 16,\n        \"product_id\": 4,\n        \"size\": \"XL\",\n        \"sku\": \"RR-004-XL\",\n        \"stock\": 3,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"stock_status\": \"low_stock\",\n        \"product\": {\n          \"id\": 4,\n          \"category_id\": 2,\n          \"name\": \"Linen Button-Up Shirt\",\n          \"slug\": \"linen-button-up-shirt\",\n          \"base_price\": 179000,\n          \"badge\": \"new\",\n          \"category\": {\n            \"id\": 2,\n            \"name\": \"Shirts\",\n            \"slug\": \"shirts\"\n          },\n          \"primary_image\": {\n            \"id\": 7,\n            \"product_id\": 4,\n            \"image_path\": \"products/linen-button-up-shirt-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:52.000000Z\"\n          }\n        }\n      },\n      {\n        \"id\": 18,\n        \"product_id\": 5,\n        \"size\": \"M\",\n        \"sku\": \"RR-005-M\",\n        \"stock\": 3,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"stock_status\": \"low_stock\",\n        \"product\": {\n          \"id\": 5,\n          \"category_id\": 3,\n          \"name\": \"Denim Trucker Jacket\",\n          \"slug\": \"denim-trucker-jacket\",\n          \"base_price\": 349000,\n          \"badge\": \"limited\",\n          \"category\": {\n            \"id\": 3,\n            \"name\": \"Jackets\",\n            \"slug\": \"jackets\"\n          },\n          \"primary_image\": {\n            \"id\": 9,\n            \"product_id\": 5,\n            \"image_path\": \"products/denim-trucker-jacket-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:53.000000Z\"\n          }\n        }\n      },\n      {\n        \"id\": 19,\n        \"product_id\": 5,\n        \"size\": \"L\",\n        \"sku\": \"RR-005-L\",\n        \"stock\": 3,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"stock_status\": \"low_stock\",\n        \"product\": {\n          \"id\": 5,\n          \"category_id\": 3,\n          \"name\": \"Denim Trucker Jacket\",\n          \"slug\": \"denim-trucker-jacket\",\n          \"base_price\": 349000,\n          \"badge\": \"limited\",\n          \"category\": {\n            \"id\": 3,\n            \"name\": \"Jackets\",\n            \"slug\": \"jackets\"\n          },\n          \"primary_image\": {\n            \"id\": 9,\n            \"product_id\": 5,\n            \"image_path\": \"products/denim-trucker-jacket-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:53.000000Z\"\n          }\n        }\n      },\n      {\n        \"id\": 28,\n        \"product_id\": 7,\n        \"size\": \"XL\",\n        \"sku\": \"RR-007-XL\",\n        \"stock\": 3,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"stock_status\": \"low_stock\",\n        \"product\": {\n          \"id\": 7,\n          \"category_id\": 4,\n          \"name\": \"Straight Cut Jeans\",\n          \"slug\": \"straight-cut-jeans\",\n          \"base_price\": 229000,\n          \"badge\": \"pre_loved\",\n          \"category\": {\n            \"id\": 4,\n            \"name\": \"Pants\",\n            \"slug\": \"pants\"\n          },\n          \"primary_image\": {\n            \"id\": 13,\n            \"product_id\": 7,\n            \"image_path\": \"products/straight-cut-jeans-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:53.000000Z\"\n          }\n        }\n      },\n      {\n        \"id\": 8,\n        \"product_id\": 2,\n        \"size\": \"XL\",\n        \"sku\": \"RR-002-XL\",\n        \"stock\": 4,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"stock_status\": \"low_stock\",\n        \"product\": {\n          \"id\": 2,\n          \"category_id\": 1,\n          \"name\": \"Oversized Graphic Tee\",\n          \"slug\": \"oversized-graphic-tee\",\n          \"base_price\": 99000,\n          \"badge\": \"new\",\n          \"category\": {\n            \"id\": 1,\n            \"name\": \"T-Shirts\",\n            \"slug\": \"t-shirts\"\n          },\n          \"primary_image\": {\n            \"id\": 3,\n            \"product_id\": 2,\n            \"image_path\": \"products/oversized-graphic-tee-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:52.000000Z\"\n          }\n        }\n      },\n      {\n        \"id\": 13,\n        \"product_id\": 4,\n        \"size\": \"S\",\n        \"sku\": \"RR-004-S\",\n        \"stock\": 4,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"stock_status\": \"low_stock\",\n        \"product\": {\n          \"id\": 4,\n          \"category_id\": 2,\n          \"name\": \"Linen Button-Up Shirt\",\n          \"slug\": \"linen-button-up-shirt\",\n          \"base_price\": 179000,\n          \"badge\": \"new\",\n          \"category\": {\n            \"id\": 2,\n            \"name\": \"Shirts\",\n            \"slug\": \"shirts\"\n          },\n          \"primary_image\": {\n            \"id\": 7,\n            \"product_id\": 4,\n            \"image_path\": \"products/linen-button-up-shirt-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:52.000000Z\"\n          }\n        }\n      },\n      {\n        \"id\": 25,\n        \"product_id\": 7,\n        \"size\": \"S\",\n        \"sku\": \"RR-007-S\",\n        \"stock\": 4,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"stock_status\": \"low_stock\",\n        \"product\": {\n          \"id\": 7,\n          \"category_id\": 4,\n          \"name\": \"Straight Cut Jeans\",\n          \"slug\": \"straight-cut-jeans\",\n          \"base_price\": 229000,\n          \"badge\": \"pre_loved\",\n          \"category\": {\n            \"id\": 4,\n            \"name\": \"Pants\",\n            \"slug\": \"pants\"\n          },\n          \"primary_image\": {\n            \"id\": 13,\n            \"product_id\": 7,\n            \"image_path\": \"products/straight-cut-jeans-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:53.000000Z\"\n          }\n        }\n      },\n      {\n        \"id\": 32,\n        \"product_id\": 8,\n        \"size\": \"XL\",\n        \"sku\": \"RR-008-XL\",\n        \"stock\": 4,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"stock_status\": \"low_stock\",\n        \"product\": {\n          \"id\": 8,\n          \"category_id\": 4,\n          \"name\": \"Utility Cargo Pants\",\n          \"slug\": \"utility-cargo-pants\",\n          \"base_price\": 259000,\n          \"badge\": \"new\",\n          \"category\": {\n            \"id\": 4,\n            \"name\": \"Pants\",\n            \"slug\": \"pants\"\n          },\n          \"primary_image\": {\n            \"id\": 15,\n            \"product_id\": 8,\n            \"image_path\": \"products/utility-cargo-pants-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:53.000000Z\"\n          }\n        }\n      },\n      {\n        \"id\": 33,\n        \"product_id\": 9,\n        \"size\": \"S\",\n        \"sku\": \"RR-009-S\",\n        \"stock\": 4,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"stock_status\": \"low_stock\",\n        \"product\": {\n          \"id\": 9,\n          \"category_id\": 5,\n          \"name\": \"Floral Midi Dress\",\n          \"slug\": \"floral-midi-dress\",\n          \"base_price\": 249000,\n          \"badge\": \"new\",\n          \"category\": {\n            \"id\": 5,\n            \"name\": \"Dresses\",\n            \"slug\": \"dresses\"\n          },\n          \"primary_image\": {\n            \"id\": 17,\n            \"product_id\": 9,\n            \"image_path\": \"products/floral-midi-dress-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:53.000000Z\"\n          }\n        }\n      },\n      {\n        \"id\": 11,\n        \"product_id\": 3,\n        \"size\": \"L\",\n        \"sku\": \"RR-003-L\",\n        \"stock\": 5,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"stock_status\": \"low_stock\",\n        \"product\": {\n          \"id\": 3,\n          \"category_id\": 2,\n          \"name\": \"Flannel Check Shirt\",\n          \"slug\": \"flannel-check-shirt\",\n          \"base_price\": 149000,\n          \"badge\": \"pre_loved\",\n          \"category\": {\n            \"id\": 2,\n            \"name\": \"Shirts\",\n            \"slug\": \"shirts\"\n          },\n          \"primary_image\": {\n            \"id\": 5,\n            \"product_id\": 3,\n            \"image_path\": \"products/flannel-check-shirt-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:52.000000Z\"\n          }\n        }\n      },\n      {\n        \"id\": 29,\n        \"product_id\": 8,\n        \"size\": \"S\",\n        \"sku\": \"RR-008-S\",\n        \"stock\": 5,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"stock_status\": \"low_stock\",\n        \"product\": {\n          \"id\": 8,\n          \"category_id\": 4,\n          \"name\": \"Utility Cargo Pants\",\n          \"slug\": \"utility-cargo-pants\",\n          \"base_price\": 259000,\n          \"badge\": \"new\",\n          \"category\": {\n            \"id\": 4,\n            \"name\": \"Pants\",\n            \"slug\": \"pants\"\n          },\n          \"primary_image\": {\n            \"id\": 15,\n            \"product_id\": 8,\n            \"image_path\": \"products/utility-cargo-pants-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:53.000000Z\"\n          }\n        }\n      },\n      {\n        \"id\": 35,\n        \"product_id\": 9,\n        \"size\": \"L\",\n        \"sku\": \"RR-009-L\",\n        \"stock\": 5,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"stock_status\": \"low_stock\",\n        \"product\": {\n          \"id\": 9,\n          \"category_id\": 5,\n          \"name\": \"Floral Midi Dress\",\n          \"slug\": \"floral-midi-dress\",\n          \"base_price\": 249000,\n          \"badge\": \"new\",\n          \"category\": {\n            \"id\": 5,\n            \"name\": \"Dresses\",\n            \"slug\": \"dresses\"\n          },\n          \"primary_image\": {\n            \"id\": 17,\n            \"product_id\": 9,\n            \"image_path\": \"products/floral-midi-dress-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:53.000000Z\"\n          }\n        }\n      },\n      {\n        \"id\": 3,\n        \"product_id\": 1,\n        \"size\": \"L\",\n        \"sku\": \"RR-001-L\",\n        \"stock\": 6,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"stock_status\": \"in_stock\",\n        \"product\": {\n          \"id\": 1,\n          \"category_id\": 1,\n          \"name\": \"Vintage Band Tee\",\n          \"slug\": \"vintage-band-tee\",\n          \"base_price\": 85000,\n          \"badge\": \"pre_loved\",\n          \"category\": {\n            \"id\": 1,\n            \"name\": \"T-Shirts\",\n            \"slug\": \"t-shirts\"\n          },\n          \"primary_image\": {\n            \"id\": 1,\n            \"product_id\": 1,\n            \"image_path\": \"products/vintage-band-tee-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:52.000000Z\"\n          }\n        }\n      },\n      {\n        \"id\": 5,\n        \"product_id\": 2,\n        \"size\": \"S\",\n        \"sku\": \"RR-002-S\",\n        \"stock\": 6,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"stock_status\": \"in_stock\",\n        \"product\": {\n          \"id\": 2,\n          \"category_id\": 1,\n          \"name\": \"Oversized Graphic Tee\",\n          \"slug\": \"oversized-graphic-tee\",\n          \"base_price\": 99000,\n          \"badge\": \"new\",\n          \"category\": {\n            \"id\": 1,\n            \"name\": \"T-Shirts\",\n            \"slug\": \"t-shirts\"\n          },\n          \"primary_image\": {\n            \"id\": 3,\n            \"product_id\": 2,\n            \"image_path\": \"products/oversized-graphic-tee-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:52.000000Z\"\n          }\n        }\n      },\n      {\n        \"id\": 10,\n        \"product_id\": 3,\n        \"size\": \"M\",\n        \"sku\": \"RR-003-M\",\n        \"stock\": 6,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"stock_status\": \"in_stock\",\n        \"product\": {\n          \"id\": 3,\n          \"category_id\": 2,\n          \"name\": \"Flannel Check Shirt\",\n          \"slug\": \"flannel-check-shirt\",\n          \"base_price\": 149000,\n          \"badge\": \"pre_loved\",\n          \"category\": {\n            \"id\": 2,\n            \"name\": \"Shirts\",\n            \"slug\": \"shirts\"\n          },\n          \"primary_image\": {\n            \"id\": 5,\n            \"product_id\": 3,\n            \"image_path\": \"products/flannel-check-shirt-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:52.000000Z\"\n          }\n        }\n      },\n      {\n        \"id\": 26,\n        \"product_id\": 7,\n        \"size\": \"M\",\n        \"sku\": \"RR-007-M\",\n        \"stock\": 6,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"stock_status\": \"in_stock\",\n        \"product\": {\n          \"id\": 7,\n          \"category_id\": 4,\n          \"name\": \"Straight Cut Jeans\",\n          \"slug\": \"straight-cut-jeans\",\n          \"base_price\": 229000,\n          \"badge\": \"pre_loved\",\n          \"category\": {\n            \"id\": 4,\n            \"name\": \"Pants\",\n            \"slug\": \"pants\"\n          },\n          \"primary_image\": {\n            \"id\": 13,\n            \"product_id\": 7,\n            \"image_path\": \"products/straight-cut-jeans-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:53.000000Z\"\n          }\n        }\n      },\n      {\n        \"id\": 27,\n        \"product_id\": 7,\n        \"size\": \"L\",\n        \"sku\": \"RR-007-L\",\n        \"stock\": 6,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"stock_status\": \"in_stock\",\n        \"product\": {\n          \"id\": 7,\n          \"category_id\": 4,\n          \"name\": \"Straight Cut Jeans\",\n          \"slug\": \"straight-cut-jeans\",\n          \"base_price\": 229000,\n          \"badge\": \"pre_loved\",\n          \"category\": {\n            \"id\": 4,\n            \"name\": \"Pants\",\n            \"slug\": \"pants\"\n          },\n          \"primary_image\": {\n            \"id\": 13,\n            \"product_id\": 7,\n            \"image_path\": \"products/straight-cut-jeans-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:53.000000Z\"\n          }\n        }\n      },\n      {\n        \"id\": 34,\n        \"product_id\": 9,\n        \"size\": \"M\",\n        \"sku\": \"RR-009-M\",\n        \"stock\": 6,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"stock_status\": \"in_stock\",\n        \"product\": {\n          \"id\": 9,\n          \"category_id\": 5,\n          \"name\": \"Floral Midi Dress\",\n          \"slug\": \"floral-midi-dress\",\n          \"base_price\": 249000,\n          \"badge\": \"new\",\n          \"category\": {\n            \"id\": 5,\n            \"name\": \"Dresses\",\n            \"slug\": \"dresses\"\n          },\n          \"primary_image\": {\n            \"id\": 17,\n            \"product_id\": 9,\n            \"image_path\": \"products/floral-midi-dress-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:53.000000Z\"\n          }\n        }\n      },\n      {\n        \"id\": 14,\n        \"product_id\": 4,\n        \"size\": \"M\",\n        \"sku\": \"RR-004-M\",\n        \"stock\": 7,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"stock_status\": \"in_stock\",\n        \"product\": {\n          \"id\": 4,\n          \"category_id\": 2,\n          \"name\": \"Linen Button-Up Shirt\",\n          \"slug\": \"linen-button-up-shirt\",\n          \"base_price\": 179000,\n          \"badge\": \"new\",\n          \"category\": {\n            \"id\": 2,\n            \"name\": \"Shirts\",\n            \"slug\": \"shirts\"\n          },\n          \"primary_image\": {\n            \"id\": 7,\n            \"product_id\": 4,\n            \"image_path\": \"products/linen-button-up-shirt-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:52.000000Z\"\n          }\n        }\n      },\n      {\n        \"id\": 15,\n        \"product_id\": 4,\n        \"size\": \"L\",\n        \"sku\": \"RR-004-L\",\n        \"stock\": 7,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"stock_status\": \"in_stock\",\n        \"product\": {\n          \"id\": 4,\n          \"category_id\": 2,\n          \"name\": \"Linen Button-Up Shirt\",\n          \"slug\": \"linen-button-up-shirt\",\n          \"base_price\": 179000,\n          \"badge\": \"new\",\n          \"category\": {\n            \"id\": 2,\n            \"name\": \"Shirts\",\n            \"slug\": \"shirts\"\n          },\n          \"primary_image\": {\n            \"id\": 7,\n            \"product_id\": 4,\n            \"image_path\": \"products/linen-button-up-shirt-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:52.000000Z\"\n          }\n        }\n      },\n      {\n        \"id\": 2,\n        \"product_id\": 1,\n        \"size\": \"M\",\n        \"sku\": \"RR-001-M\",\n        \"stock\": 8,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"stock_status\": \"in_stock\",\n        \"product\": {\n          \"id\": 1,\n          \"category_id\": 1,\n          \"name\": \"Vintage Band Tee\",\n          \"slug\": \"vintage-band-tee\",\n          \"base_price\": 85000,\n          \"badge\": \"pre_loved\",\n          \"category\": {\n            \"id\": 1,\n            \"name\": \"T-Shirts\",\n            \"slug\": \"t-shirts\"\n          },\n          \"primary_image\": {\n            \"id\": 1,\n            \"product_id\": 1,\n            \"image_path\": \"products/vintage-band-tee-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:52.000000Z\"\n          }\n        }\n      },\n      {\n        \"id\": 30,\n        \"product_id\": 8,\n        \"size\": \"M\",\n        \"sku\": \"RR-008-M\",\n        \"stock\": 8,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"stock_status\": \"in_stock\",\n        \"product\": {\n          \"id\": 8,\n          \"category_id\": 4,\n          \"name\": \"Utility Cargo Pants\",\n          \"slug\": \"utility-cargo-pants\",\n          \"base_price\": 259000,\n          \"badge\": \"new\",\n          \"category\": {\n            \"id\": 4,\n            \"name\": \"Pants\",\n            \"slug\": \"pants\"\n          },\n          \"primary_image\": {\n            \"id\": 15,\n            \"product_id\": 8,\n            \"image_path\": \"products/utility-cargo-pants-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:53.000000Z\"\n          }\n        }\n      },\n      {\n        \"id\": 31,\n        \"product_id\": 8,\n        \"size\": \"L\",\n        \"sku\": \"RR-008-L\",\n        \"stock\": 8,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"stock_status\": \"in_stock\",\n        \"product\": {\n          \"id\": 8,\n          \"category_id\": 4,\n          \"name\": \"Utility Cargo Pants\",\n          \"slug\": \"utility-cargo-pants\",\n          \"base_price\": 259000,\n          \"badge\": \"new\",\n          \"category\": {\n            \"id\": 4,\n            \"name\": \"Pants\",\n            \"slug\": \"pants\"\n          },\n          \"primary_image\": {\n            \"id\": 15,\n            \"product_id\": 8,\n            \"image_path\": \"products/utility-cargo-pants-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:53.000000Z\"\n          }\n        }\n      },\n      {\n        \"id\": 6,\n        \"product_id\": 2,\n        \"size\": \"M\",\n        \"sku\": \"RR-002-M\",\n        \"stock\": 10,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"stock_status\": \"in_stock\",\n        \"product\": {\n          \"id\": 2,\n          \"category_id\": 1,\n          \"name\": \"Oversized Graphic Tee\",\n          \"slug\": \"oversized-graphic-tee\",\n          \"base_price\": 99000,\n          \"badge\": \"new\",\n          \"category\": {\n            \"id\": 1,\n            \"name\": \"T-Shirts\",\n            \"slug\": \"t-shirts\"\n          },\n          \"primary_image\": {\n            \"id\": 3,\n            \"product_id\": 2,\n            \"image_path\": \"products/oversized-graphic-tee-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:52.000000Z\"\n          }\n        }\n      },\n      {\n        \"id\": 7,\n        \"product_id\": 2,\n        \"size\": \"L\",\n        \"sku\": \"RR-002-L\",\n        \"stock\": 10,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:52.000000Z\",\n        \"stock_status\": \"in_stock\",\n        \"product\": {\n          \"id\": 2,\n          \"category_id\": 1,\n          \"name\": \"Oversized Graphic Tee\",\n          \"slug\": \"oversized-graphic-tee\",\n          \"base_price\": 99000,\n          \"badge\": \"new\",\n          \"category\": {\n            \"id\": 1,\n            \"name\": \"T-Shirts\",\n            \"slug\": \"t-shirts\"\n          },\n          \"primary_image\": {\n            \"id\": 3,\n            \"product_id\": 2,\n            \"image_path\": \"products/oversized-graphic-tee-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:52.000000Z\"\n          }\n        }\n      },\n      {\n        \"id\": 37,\n        \"product_id\": 10,\n        \"size\": \"All Size\",\n        \"sku\": \"RR-010-ALLSIZE\",\n        \"stock\": 20,\n        \"low_stock_threshold\": 5,\n        \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"updated_at\": \"2026-12-07T07:59:53.000000Z\",\n        \"stock_status\": \"in_stock\",\n        \"product\": {\n          \"id\": 10,\n          \"category_id\": 6,\n          \"name\": \"Canvas Tote Bag\",\n          \"slug\": \"canvas-tote-bag\",\n          \"base_price\": 79000,\n          \"badge\": null,\n          \"category\": {\n            \"id\": 6,\n            \"name\": \"Accessories\",\n            \"slug\": \"accessories\"\n          },\n          \"primary_image\": {\n            \"id\": 19,\n            \"product_id\": 10,\n            \"image_path\": \"products/canvas-tote-bag-1.jpg\",\n            \"is_primary\": true,\n            \"sort_order\": 0,\n            \"created_at\": \"2026-12-07T07:59:53.000000Z\",\n            \"updated_at\": \"2026-12-07T07:59:53.000000Z\"\n          }\n        }\n      }\n    ]\n  }\n}"
+            }
+          ]
         },
         {
           "name": "6. [200 OK] Update Stok Varian Produk",
@@ -908,7 +1817,83 @@
               ]
             }
           },
-          "response": []
+          "response": [
+            {
+              "name": "6. [200 OK] Update Stok Varian Produk",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"stock\": 25\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/admin/inventory/{{variant_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "inventory",
+                    "{{variant_id}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Server",
+                  "value": "nginx/1.31.10"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "X-Powered-By",
+                  "value": "PHP/8.3.37"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 08 Dec 2026 02:29:59 GMT"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Stok inventori berhasil diperbarui.\",\n  \"data\": {\n    \"id\": 12,\n    \"product_id\": 3,\n    \"size\": \"XL\",\n    \"sku\": \"RR-003-XL\",\n    \"stock\": 25,\n    \"low_stock_threshold\": 5,\n    \"created_at\": \"2026-12-07T07:59:52.000000Z\",\n    \"updated_at\": \"2026-12-08T02:29:57.000000Z\",\n    \"stock_status\": \"in_stock\",\n    \"product\": {\n      \"id\": 3,\n      \"name\": \"Flannel Check Shirt\",\n      \"slug\": \"flannel-check-shirt\"\n    }\n  }\n}"
+            }
+          ]
         }
       ]
     }
