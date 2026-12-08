@@ -35,6 +35,7 @@ class CheckoutAndPaymentEndpointsTest extends TestCase
         ]);
 
         config()->set('midtrans.server_key', 'SB-Mid-server-test-key-123');
+        config()->set('midtrans.signature_secret', null);
         config()->set('midtrans.expiry_duration', 15);
     }
 
@@ -120,15 +121,15 @@ class CheckoutAndPaymentEndpointsTest extends TestCase
         $user = User::factory()->create();
         Sanctum::actingAs($user);
 
-        $product = Product::where('slug', 'vintage-band-tee')->firstOrFail(); // 85000
+        $product = Product::where('slug', 'aerofit-running-tee')->firstOrFail(); // 249000
         $variant = ProductVariant::where('product_id', $product->id)
-            ->where('size', 'M')
-            ->firstOrFail(); // stock = 8
+            ->where('size', 'S')
+            ->firstOrFail(); // stock = 6
 
         $cart = Cart::create(['user_id' => $user->id]);
         $cart->items()->create([
             'product_variant_id' => $variant->id,
-            'quantity' => 2, // subtotal = 170000
+            'quantity' => 2, // subtotal = 498000
         ]);
 
         $response = $this->postJson('/api/checkout', [
@@ -138,7 +139,7 @@ class CheckoutAndPaymentEndpointsTest extends TestCase
             'address' => 'Jl. Rawamangun Muka No. 1',
             'city' => 'Jakarta Timur',
             'postal_code' => '13220',
-            'promo_code' => 'WELCOME10', // 10% = 17000
+            'promo_code' => 'WELCOME10', // 10% = 49800
             'shipping_cost' => 15000,
             'payment_method' => 'qris',
         ]);
@@ -147,10 +148,10 @@ class CheckoutAndPaymentEndpointsTest extends TestCase
             ->assertJsonPath('status', true)
             ->assertJsonPath('data.order.status', 'pending')
             ->assertJsonPath('data.order.payment_status', 'unpaid')
-            ->assertJsonPath('data.order.subtotal', 170000)
-            ->assertJsonPath('data.order.discount_amount', 17000)
+            ->assertJsonPath('data.order.subtotal', 498000)
+            ->assertJsonPath('data.order.discount_amount', 49800)
             ->assertJsonPath('data.order.shipping_cost', 15000)
-            ->assertJsonPath('data.order.grand_total', 168000)
+            ->assertJsonPath('data.order.grand_total', 463200)
             ->assertJsonPath('data.payment.midtrans_transaction_id', 'midtrans-qris-001')
             ->assertJsonPath('data.payment_instruction.payment_flow', 'qris')
             ->assertJsonPath('data.payment_instruction.qr_url', 'https://api.sandbox.midtrans.com/v2/qris/midtrans-qris-001/qr-code');
@@ -158,10 +159,10 @@ class CheckoutAndPaymentEndpointsTest extends TestCase
         // Pastikan sum item_details yang dikirim ke Midtrans sama persis dengan grand_total
         $itemSum = collect($capturedPayload['item_details'])
             ->sum(fn ($item) => $item['price'] * $item['quantity']);
-        $this->assertSame(168000, $itemSum);
+        $this->assertSame(463200, $itemSum);
 
-        // Stok berkurang dari 8 menjadi 6
-        $this->assertSame(6, $variant->fresh()->stock);
+        // Stok berkurang dari 6 menjadi 4
+        $this->assertSame(4, $variant->fresh()->stock);
 
         // KRUSIAL: cart_items TIDAK boleh dihapus saat masih pending/unpaid!
         $this->assertSame(1, $cart->items()->count());
@@ -169,10 +170,10 @@ class CheckoutAndPaymentEndpointsTest extends TestCase
 
     public function test_guest_checkout_supports_va_bca_va_mandiri_gopay_and_ovo_qris_fallback(): void
     {
-        $product = Product::where('slug', 'oversized-graphic-tee')->firstOrFail(); // 99000
+        $product = Product::where('slug', 'seamless-run-tee')->firstOrFail(); // 199000
         $variant = ProductVariant::where('product_id', $product->id)
             ->where('size', 'M')
-            ->firstOrFail(); // stock = 10
+            ->firstOrFail(); // stock = 6
 
         $basePayload = [
             'name' => 'Guest Pembeli',
@@ -246,12 +247,12 @@ class CheckoutAndPaymentEndpointsTest extends TestCase
             ->assertJsonPath('data.payment.payment_type', 'qris')
             ->assertJsonPath('data.payment_instruction.payment_flow', 'qris');
 
-        $this->assertSame(6, $variant->fresh()->stock);
+        $this->assertSame(2, $variant->fresh()->stock);
     }
 
     public function test_checkout_rejects_out_of_stock_and_restores_stock_on_midtrans_502_failure(): void
     {
-        $product = Product::where('slug', 'classic-bomber-jacket')->firstOrFail();
+        $product = Product::where('slug', 'pace-lite-tee')->firstOrFail();
         $outOfStockVariant = $product->variants()->firstOrFail(); // stock = 0
 
         $this->postJson('/api/checkout', [
@@ -269,10 +270,10 @@ class CheckoutAndPaymentEndpointsTest extends TestCase
             ->assertJsonValidationErrors(['items']);
 
         // Simulasi Midtrans charge gagal -> harus 502 dan stok kembali utuh
-        $availableVariant = Product::where('slug', 'vintage-band-tee')
+        $availableVariant = Product::where('slug', 'aerofit-running-tee')
             ->firstOrFail()
             ->variants()
-            ->where('size', 'S')
+            ->where('size', 'L')
             ->firstOrFail(); // stock = 5
 
         $this->fakeMidtransCharge(function (): array {
@@ -311,11 +312,11 @@ class CheckoutAndPaymentEndpointsTest extends TestCase
         $user = User::factory()->create();
         Sanctum::actingAs($user);
 
-        $variant = Product::where('slug', 'vintage-band-tee')
+        $variant = Product::where('slug', 'aerofit-running-tee')
             ->firstOrFail()
             ->variants()
-            ->where('size', 'M')
-            ->firstOrFail(); // stock = 8
+            ->where('size', 'S')
+            ->firstOrFail(); // stock = 6
 
         $cart = Cart::create(['user_id' => $user->id]);
         $cart->items()->create([
@@ -388,10 +389,10 @@ class CheckoutAndPaymentEndpointsTest extends TestCase
         $user = User::factory()->create();
         Sanctum::actingAs($user);
 
-        $variant = Product::where('slug', 'vintage-band-tee')
+        $variant = Product::where('slug', 'aerofit-running-tee')
             ->firstOrFail()
             ->variants()
-            ->where('size', 'S')
+            ->where('size', 'L')
             ->firstOrFail(); // stock = 5
 
         $cart = Cart::create(['user_id' => $user->id]);
@@ -452,10 +453,10 @@ class CheckoutAndPaymentEndpointsTest extends TestCase
         $user = User::factory()->create();
         Sanctum::actingAs($user);
 
-        $variant = Product::where('slug', 'vintage-band-tee')
+        $variant = Product::where('slug', 'aerofit-running-tee')
             ->firstOrFail()
             ->variants()
-            ->where('size', 'L')
+            ->where('size', 'S')
             ->firstOrFail(); // stock = 6
 
         $cart = Cart::create(['user_id' => $user->id]);
@@ -520,10 +521,10 @@ class CheckoutAndPaymentEndpointsTest extends TestCase
             'transaction_status' => 'pending',
         ]);
 
-        $variant = Product::where('slug', 'vintage-band-tee')
+        $variant = Product::where('slug', 'aerofit-running-tee')
             ->firstOrFail()
             ->variants()
-            ->where('size', 'M')
+            ->where('size', 'S')
             ->firstOrFail();
 
         $checkout = $this->postJson('/api/checkout', [

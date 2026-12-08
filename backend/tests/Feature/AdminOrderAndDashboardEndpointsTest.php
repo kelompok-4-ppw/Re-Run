@@ -32,8 +32,11 @@ class AdminOrderAndDashboardEndpointsTest extends TestCase
 
     private function createOrderWithPayment(array $overrides = []): Order
     {
-        $product = Product::where('slug', 'vintage-band-tee')->firstOrFail();
-        $variant = $product->variants()->where('size', 'M')->firstOrFail();
+        $product = Product::where('slug', 'aerofit-running-tee')->firstOrFail();
+        $variant = $product->variants()->where('size', 'S')->firstOrFail();
+
+        $createdAt = $overrides['created_at'] ?? null;
+        unset($overrides['created_at']);
 
         $order = Order::create(array_merge([
             'user_id' => null,
@@ -44,14 +47,18 @@ class AdminOrderAndDashboardEndpointsTest extends TestCase
             'address' => 'Jl. Rawamangun No. 1',
             'city' => 'Jakarta Timur',
             'postal_code' => '13220',
-            'subtotal' => 170000,
+            'subtotal' => 498000,
             'discount_amount' => 0,
             'shipping_cost' => 0,
-            'grand_total' => 170000,
+            'grand_total' => 498000,
             'status' => 'pending',
             'payment_method' => 'qris',
             'payment_status' => 'unpaid',
         ], $overrides));
+
+        if ($createdAt !== null) {
+            $order->forceFill(['created_at' => $createdAt])->save();
+        }
 
         $order->items()->create([
             'product_id' => $product->id,
@@ -151,9 +158,9 @@ class AdminOrderAndDashboardEndpointsTest extends TestCase
 
     public function test_admin_update_order_status_logs_history_auto_restocks_and_prevents_double_restock(): void
     {
-        $product = Product::where('slug', 'vintage-band-tee')->firstOrFail();
-        $variant = $product->variants()->where('size', 'M')->firstOrFail();
-        $initialStock = $variant->stock; // 8
+        $product = Product::where('slug', 'aerofit-running-tee')->firstOrFail();
+        $variant = $product->variants()->where('size', 'S')->firstOrFail();
+        $initialStock = $variant->stock; // 6
 
         $order = $this->createOrderWithPayment([
             'status' => 'pending',
@@ -200,7 +207,18 @@ class AdminOrderAndDashboardEndpointsTest extends TestCase
 
     public function test_admin_dashboard_returns_accurate_summary_recent_orders_and_stock_alerts(): void
     {
-        // Buat 6 pesanan (2 pending, 2 paid/processing, 1 paid/completed, 1 cancelled)
+        // Buat 4 pesanan minggu lalu (9 hari lalu) agar pembanding mingguan teruji (+50%)
+        $lastWeek = now()->subDays(9);
+        for ($i = 0; $i < 4; $i++) {
+            $this->createOrderWithPayment([
+                'status' => 'completed',
+                'payment_status' => 'paid',
+                'grand_total' => 100000,
+                'created_at' => $lastWeek,
+            ]);
+        }
+
+        // Buat 6 pesanan minggu ini (2 pending, 2 paid/processing, 1 paid/completed, 1 cancelled)
         $this->createOrderWithPayment(['status' => 'pending', 'payment_status' => 'unpaid', 'grand_total' => 100000]);
         $this->createOrderWithPayment(['status' => 'pending', 'payment_status' => 'unpaid', 'grand_total' => 120000]);
         $this->createOrderWithPayment(['status' => 'processing', 'payment_status' => 'paid', 'grand_total' => 200000]);
@@ -214,11 +232,14 @@ class AdminOrderAndDashboardEndpointsTest extends TestCase
 
         $response->assertOk()
             ->assertJsonPath('status', true)
-            ->assertJsonPath('data.summary.total_products', 10)
-            ->assertJsonPath('data.summary.available_products', 9)
-            ->assertJsonPath('data.summary.total_orders', 6)
+            ->assertJsonPath('data.summary.total_products', 11)
+            ->assertJsonPath('data.summary.available_products', 8)
+            ->assertJsonPath('data.summary.total_orders', 10)
             ->assertJsonPath('data.summary.pending_orders', 2)
-            ->assertJsonPath('data.summary.total_revenue', 650000)
+            ->assertJsonPath('data.summary.total_revenue', 1050000)
+            ->assertJsonPath('data.summary.new_products_this_month', 11)
+            ->assertJsonPath('data.summary.in_stock_variants_percentage', 57.9)
+            ->assertJsonPath('data.summary.orders_change_vs_last_week_percentage', 50)
             ->assertJsonCount(5, 'data.recent_orders')
             ->assertJsonCount(7, 'data.orders_last_7_days')
             ->assertJsonStructure([
@@ -231,6 +252,9 @@ class AdminOrderAndDashboardEndpointsTest extends TestCase
                         'total_orders',
                         'pending_orders',
                         'total_revenue',
+                        'new_products_this_month',
+                        'in_stock_variants_percentage',
+                        'orders_change_vs_last_week_percentage',
                     ],
                     'recent_orders' => [
                         '*' => ['id', 'order_number', 'name', 'grand_total', 'status', 'payment_status', 'items_count'],

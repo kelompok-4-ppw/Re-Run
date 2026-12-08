@@ -52,12 +52,12 @@ class AdminProductEndpointsTest extends TestCase
         Sanctum::actingAs($this->admin);
 
         // Buat 1 produk yang seluruh variannya di atas threshold agar filter in_stock teruji jelas
-        $tshirtCategory = Category::where('slug', 't-shirts')->firstOrFail();
+        $essentialsCategory = Category::where('slug', 'essentials')->firstOrFail();
         $healthyProduct = Product::create([
-            'category_id' => $tshirtCategory->id,
+            'category_id' => $essentialsCategory->id,
             'name' => 'Healthy Stock Tee',
             'slug' => 'healthy-stock-tee',
-            'base_price' => 110000,
+            'base_price' => 210000,
             'badge' => 'new',
             'is_featured' => false,
         ]);
@@ -68,25 +68,26 @@ class AdminProductEndpointsTest extends TestCase
             'low_stock_threshold' => 5,
         ]);
 
-        // Filter out_of_stock -> hanya Classic Bomber Jacket
+        // Filter out_of_stock -> 3 produk habis total (Pace Lite, Race Day, Club Run)
         $this->getJson('/api/admin/products?stock_status=out_of_stock')
             ->assertOk()
             ->assertJsonPath('status', true)
-            ->assertJsonPath('meta.total', 1)
-            ->assertJsonPath('data.0.slug', 'classic-bomber-jacket')
-            ->assertJsonPath('data.0.stock_status', 'out_of_stock');
+            ->assertJsonPath('meta.total', 3)
+            ->assertJsonFragment(['slug' => 'pace-lite-tee', 'stock_status' => 'out_of_stock'])
+            ->assertJsonFragment(['slug' => 'race-day-tee', 'stock_status' => 'out_of_stock'])
+            ->assertJsonFragment(['slug' => 'club-run-tee', 'stock_status' => 'out_of_stock']);
 
         // Filter in_stock -> memuat Healthy Stock Tee
         $inStockResponse = $this->getJson('/api/admin/products?stock_status=in_stock&per_page=20');
         $inStockResponse->assertOk()
             ->assertJsonFragment(['slug' => 'healthy-stock-tee', 'stock_status' => 'in_stock'])
-            ->assertJsonMissing(['slug' => 'classic-bomber-jacket']);
+            ->assertJsonMissing(['slug' => 'pace-lite-tee']);
 
-        // Filter low_stock -> memuat produk yang punya varian <= threshold
-        $this->getJson('/api/admin/products?stock_status=low_stock&category=jackets')
+        // Filter low_stock + category=race-day -> memuat City Run Tee
+        $this->getJson('/api/admin/products?stock_status=low_stock&category=race-day')
             ->assertOk()
             ->assertJsonPath('meta.total', 1)
-            ->assertJsonPath('data.0.slug', 'denim-trucker-jacket')
+            ->assertJsonPath('data.0.slug', 'city-run-tee')
             ->assertJsonPath('data.0.stock_status', 'low_stock');
 
         // Search berdasarkan SKU
@@ -107,20 +108,21 @@ class AdminProductEndpointsTest extends TestCase
     {
         Sanctum::actingAs($this->admin);
 
-        $product = Product::where('slug', 'denim-trucker-jacket')->firstOrFail();
+        $product = Product::where('slug', 'aerofit-running-tee')->firstOrFail();
 
         $response = $this->getJson("/api/admin/products/{$product->id}");
 
         $response->assertOk()
             ->assertJsonPath('status', true)
             ->assertJsonPath('data.id', $product->id)
-            ->assertJsonPath('data.slug', 'denim-trucker-jacket')
+            ->assertJsonPath('data.slug', 'aerofit-running-tee')
+            ->assertJsonPath('data.total_stock', 18)
             ->assertJsonCount(2, 'data.images')
-            ->assertJsonCount(4, 'data.variants');
+            ->assertJsonCount(5, 'data.variants');
 
         $variantsBySize = collect($response->json('data.variants'))->keyBy('size');
-        $this->assertSame(0, $variantsBySize['XL']['stock']);
-        $this->assertSame('out_of_stock', $variantsBySize['XL']['stock_status']);
+        $this->assertSame(0, $variantsBySize['XS']['stock']);
+        $this->assertSame('out_of_stock', $variantsBySize['XS']['stock_status']);
 
         $this->getJson('/api/admin/products/999999')
             ->assertNotFound()
@@ -132,38 +134,38 @@ class AdminProductEndpointsTest extends TestCase
         Storage::fake('public');
         Sanctum::actingAs($this->admin);
 
-        $category = Category::where('slug', 'jackets')->firstOrFail();
+        $category = Category::where('slug', 'performance')->firstOrFail();
 
         $response = $this->post('/api/admin/products', [
             'category_id' => $category->id,
-            'name' => 'Vintage Track Jacket',
-            'description' => 'Jaket olahraga vintage kondisi sangat terawat.',
+            'name' => 'Tempo Mesh Tee',
+            'description' => 'Kaos lari mesh ringan untuk sesi tempo.',
             'base_price' => 275000,
             'badge' => 'pre_loved',
-            'condition' => 'Preloved, 9.5/10',
-            'material' => 'Nylon Ripstop',
-            'fit' => 'Boxy fit',
-            'size_guide' => 'M: 54cm | L: 57cm',
-            'care_instructions' => 'Cuci lembut dengan air dingin.',
-            'shipping_return_info' => 'Pengiriman 1-2 hari kerja.',
+            'condition' => 'Like new · 9.5/10',
+            'material' => '88% polyester · 12% elastane',
+            'fit' => 'Regular fit, true to size',
+            'size_guide' => 'M: Chest 58 cm · Length 74 cm | L: Chest 61 cm · Length 77 cm',
+            'care_instructions' => 'Machine wash cold, hang dry',
+            'shipping_return_info' => 'Ships in 1–2 days from Jakarta',
             'is_featured' => true,
             'images' => [
                 UploadedFile::fake()->image('front.jpg', 800, 800),
                 UploadedFile::fake()->image('back.png', 800, 800),
             ],
             'variants' => [
-                ['size' => 'M', 'sku' => 'RR-TRK-M', 'stock' => 7, 'low_stock_threshold' => 3],
-                ['size' => 'L', 'sku' => 'RR-TRK-L', 'stock' => 2, 'low_stock_threshold' => 3],
+                ['size' => 'M', 'sku' => 'RR-TMP-M', 'stock' => 7, 'low_stock_threshold' => 3],
+                ['size' => 'L', 'sku' => 'RR-TMP-L', 'stock' => 2, 'low_stock_threshold' => 3],
             ],
         ], ['Accept' => 'application/json']);
 
         $response->assertCreated()
             ->assertJsonPath('status', true)
-            ->assertJsonPath('data.name', 'Vintage Track Jacket')
-            ->assertJsonPath('data.slug', 'vintage-track-jacket')
+            ->assertJsonPath('data.name', 'Tempo Mesh Tee')
+            ->assertJsonPath('data.slug', 'tempo-mesh-tee')
             ->assertJsonPath('data.badge', 'pre_loved')
-            ->assertJsonPath('data.condition', 'Preloved, 9.5/10')
-            ->assertJsonPath('data.material', 'Nylon Ripstop')
+            ->assertJsonPath('data.condition', 'Like new · 9.5/10')
+            ->assertJsonPath('data.material', '88% polyester · 12% elastane')
             ->assertJsonPath('data.is_featured', true)
             ->assertJsonPath('data.total_stock', 9)
             ->assertJsonPath('data.stock_status', 'low_stock')
@@ -179,15 +181,15 @@ class AdminProductEndpointsTest extends TestCase
         // Nama duplikat otomatis mendapat slug unik (-2)
         $duplicateNameResponse = $this->post('/api/admin/products', [
             'category_id' => $category->id,
-            'name' => 'Vintage Track Jacket',
+            'name' => 'Tempo Mesh Tee',
             'base_price' => 280000,
             'variants' => json_encode([
-                ['size' => 'XL', 'sku' => 'RR-TRK-XL', 'stock' => 4],
+                ['size' => 'XL', 'sku' => 'RR-TMP-XL', 'stock' => 4],
             ]),
         ], ['Accept' => 'application/json']);
 
         $duplicateNameResponse->assertCreated()
-            ->assertJsonPath('data.slug', 'vintage-track-jacket-2');
+            ->assertJsonPath('data.slug', 'tempo-mesh-tee-2');
     }
 
     public function test_admin_can_update_product_with_put_spoofing_without_and_with_new_images(): void
@@ -196,7 +198,7 @@ class AdminProductEndpointsTest extends TestCase
         Sanctum::actingAs($this->admin);
 
         $product = Product::with(['images', 'variants'])
-            ->where('slug', 'vintage-band-tee')
+            ->where('slug', 'aerofit-running-tee')
             ->firstOrFail();
 
         $existingVariantM = $product->variants->firstWhere('size', 'M');
@@ -204,19 +206,19 @@ class AdminProductEndpointsTest extends TestCase
         // 1. Update data & sinkronisasi varian tanpa mengubah foto via POST + _method=PUT
         $updateWithoutImages = $this->post("/api/admin/products/{$product->id}", [
             '_method' => 'PUT',
-            'name' => 'Vintage Band Tee Remastered',
-            'base_price' => 95000,
+            'name' => 'AeroFit Running Tee V2',
+            'base_price' => 259000,
             'badge' => 'limited',
             'variants' => [
                 ['id' => $existingVariantM->id, 'size' => 'M', 'sku' => $existingVariantM->sku, 'stock' => 15, 'low_stock_threshold' => 4],
-                ['size' => 'XXL', 'sku' => 'RR-VBT-XXL', 'stock' => 6, 'low_stock_threshold' => 2],
+                ['size' => 'XL', 'sku' => 'RR-SS-001-XL-NEW', 'stock' => 8, 'low_stock_threshold' => 2],
             ],
         ], ['Accept' => 'application/json']);
 
         $updateWithoutImages->assertOk()
             ->assertJsonPath('status', true)
-            ->assertJsonPath('data.name', 'Vintage Band Tee Remastered')
-            ->assertJsonPath('data.base_price', 95000)
+            ->assertJsonPath('data.name', 'AeroFit Running Tee V2')
+            ->assertJsonPath('data.base_price', 259000)
             ->assertJsonPath('data.badge', 'limited')
             ->assertJsonPath('data.stock_status', 'in_stock')
             ->assertJsonCount(2, 'data.images')
@@ -225,14 +227,14 @@ class AdminProductEndpointsTest extends TestCase
         // 2. Update sambil menambah foto baru
         $updateWithNewImage = $this->post("/api/admin/products/{$product->id}", [
             '_method' => 'PUT',
-            'condition' => 'Preloved, 9.5/10',
+            'condition' => 'Like new · 9.5/10',
             'images' => [
                 UploadedFile::fake()->image('extra-angle.jpg', 600, 600),
             ],
         ], ['Accept' => 'application/json']);
 
         $updateWithNewImage->assertOk()
-            ->assertJsonPath('data.condition', 'Preloved, 9.5/10')
+            ->assertJsonPath('data.condition', 'Like new · 9.5/10')
             ->assertJsonCount(3, 'data.images')
             ->assertJsonPath('data.images.0.is_primary', true)
             ->assertJsonPath('data.images.2.is_primary', false);
@@ -241,7 +243,7 @@ class AdminProductEndpointsTest extends TestCase
         Storage::disk('public')->assertExists($newImagePath);
 
         // 3. SKU konflik dengan varian produk lain ditolak 422
-        $otherSku = Product::where('slug', 'oversized-graphic-tee')
+        $otherSku = Product::where('slug', 'cooldry-run-tee')
             ->firstOrFail()
             ->variants()
             ->firstOrFail()
@@ -261,7 +263,7 @@ class AdminProductEndpointsTest extends TestCase
     {
         Sanctum::actingAs($this->admin);
 
-        $product = Product::where('slug', 'canvas-tote-bag')->firstOrFail();
+        $product = Product::where('slug', 'seamless-run-tee')->firstOrFail();
 
         $this->deleteJson("/api/admin/products/{$product->id}")
             ->assertOk()
@@ -270,9 +272,9 @@ class AdminProductEndpointsTest extends TestCase
         $this->assertSoftDeleted('products', ['id' => $product->id]);
 
         // Tidak muncul lagi di katalog publik maupun detail admin
-        $this->getJson('/api/products/canvas-tote-bag')->assertNotFound();
+        $this->getJson('/api/products/seamless-run-tee')->assertNotFound();
         $this->getJson("/api/admin/products/{$product->id}")->assertNotFound();
-        $this->getJson('/api/products?search=Canvas+Tote+Bag')
+        $this->getJson('/api/products?search=Seamless+Run+Tee')
             ->assertOk()
             ->assertJsonPath('meta.total', 0);
     }
@@ -282,7 +284,7 @@ class AdminProductEndpointsTest extends TestCase
         Storage::fake('public');
         Sanctum::actingAs($this->admin);
 
-        $category = Category::where('slug', 't-shirts')->firstOrFail();
+        $category = Category::where('slug', 'essentials')->firstOrFail();
 
         $created = $this->post('/api/admin/products', [
             'category_id' => $category->id,
