@@ -1,3 +1,9 @@
+.DS_Store
+**/.DS_Store
+backend/.env
+backend/.env.bak
+backend/vendor/
+backend/storage/*.key
 /frontend/node_modules/
 /frontend/dist/
 /frontend/.env

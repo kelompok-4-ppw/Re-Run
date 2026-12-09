@@ -1,10 +1,11 @@
 {
   "info": {
-    "_postman_id": "e593afcd-ed0d-461c-954f-e36ce2b3e78b",
+    "_postman_id": "20949933-0289-4ff6-aa07-a7ed15710869",
     "name": "Re-Run API — Fase 0 (Contract & Middleware Smoke Test)",
     "description": "Pengujian kontrak JSON standar (status, message, data) dan middleware auth:sanctum + role:admin pada Fase 0.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "36993864"
+    "_exporter_id": "60358062",
+    "_collection_link": "https://go.postman.co/collection/60358062-20949933-0289-4ff6-aa07-a7ed15710869?source=collection_link"
   },
   "item": [
     {
@@ -42,7 +43,63 @@
           ]
         }
       },
-      "response": []
+      "response": [
+        {
+          "name": "1. [200 OK] Smoke Test ApiResponse",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/home",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "home"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Server",
+              "value": "nginx/1.31.10"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "PHP/8.3.37"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, private"
+            },
+            {
+              "key": "Date",
+              "value": "Tue, 01 Dec 2026 02:01:16 GMT"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"status\": true,\n  \"message\": \"API Active\",\n  \"data\": {\n    \"service\": \"Re-Run API\"\n  }\n}"
+        }
+      ]
     },
     {
       "name": "2. [404 Not Found] Endpoint Tidak Terdaftar",
@@ -78,7 +135,63 @@
           ]
         }
       },
-      "response": []
+      "response": [
+        {
+          "name": "2. [404 Not Found] Endpoint Tidak Terdaftar",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/endpoint-ngasal",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "endpoint-ngasal"
+              ]
+            }
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Server",
+              "value": "nginx/1.31.10"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "PHP/8.3.37"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, private"
+            },
+            {
+              "key": "Date",
+              "value": "Tue, 01 Dec 2026 02:04:00 GMT"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"status\": false,\n  \"message\": \"Data atau endpoint tidak ditemukan.\",\n  \"data\": null\n}"
+        }
+      ]
     },
     {
       "name": "3. [401 Unauthorized] Akses Protected Tanpa Token",
@@ -117,7 +230,63 @@
           ]
         }
       },
-      "response": []
+      "response": [
+        {
+          "name": "3. [401 Unauthorized] Akses Protected Tanpa Token",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/wishlist",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wishlist"
+              ]
+            }
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Server",
+              "value": "nginx/1.31.10"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "PHP/8.3.37"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, private"
+            },
+            {
+              "key": "Date",
+              "value": "Tue, 01 Dec 2026 02:05:21 GMT"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"status\": false,\n  \"message\": \"Unauthenticated. Token tidak valid atau tidak ditemukan.\",\n  \"data\": null\n}"
+        }
+      ]
     },
     {
       "name": "4. [403 Forbidden] Akses Admin Pakai Token Non-Admin",
@@ -164,7 +333,64 @@
           ]
         }
       },
-      "response": []
+      "response": [
+        {
+          "name": "4. [403 Forbidden] Akses Admin Pakai Token Non-Admin",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/admin/dashboard",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "dashboard"
+              ]
+            }
+          },
+          "status": "Forbidden",
+          "code": 403,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Server",
+              "value": "nginx/1.31.10"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "PHP/8.3.37"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, private"
+            },
+            {
+              "key": "Date",
+              "value": "Tue, 01 Dec 2026 02:05:55 GMT"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"status\": false,\n  \"message\": \"Forbidden. Akses khusus admin.\",\n  \"data\": null\n}"
+        }
+      ]
     }
   ],
   "variable": [
@@ -175,6 +401,10 @@
     {
       "key": "token",
       "value": "PASTE_SANCTUM_TOKEN_DISINI"
+    },
+    {
+      "key": "midtrans_server_key",
+      "value": "PASTE_MIDTRANS_SERVER_KEY_SANDBOX_DISINI"
     }
   ]
 }
