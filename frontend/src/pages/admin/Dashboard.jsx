@@ -1,79 +1,70 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
+import { apiRequest, formatRupiah } from '../../services/api';
+import { capitalize, formatAdminDate, formatNumber } from '../../services/admin';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
-
-const INITIAL_DASHBOARD_DATA = {
-  stats: {
-    totalProducts: 248,
-    totalProductsTrend: '+12 this month',
-    availableProducts: 201,
-    availableProductsTrend: '81% in stock',
-    totalOrders: '1.284',
-    totalOrdersTrend: '+8,2% vs last week',
-    pendingOrders: 23,
-    pendingOrdersTrend: 'Needs attention',
-  },
-  recentOrders: [
-    { id: '#RR-20482', customer: 'Alya Putri', date: '20 Nov 2026', total: 'Rp 917.000', status: 'Pending' },
-    { id: '#RR-20481', customer: 'Bima Pratama', date: '19 Nov 2026', total: 'Rp 638.000', status: 'Processing' },
-    { id: '#RR-20480', customer: 'Citra Lestari', date: '19 Nov 2026', total: 'Rp 249.000', status: 'Completed' },
-    { id: '#RR-20479', customer: 'Dimas Aditya', date: '18 Nov 2026', total: 'Rp 389.000', status: 'Cancelled' },
-    { id: '#RR-20478', customer: 'Eka Wulandari', date: '18 Nov 2026', total: 'Rp 1.126.000', status: 'Completed' },
-  ],
-  lowStockProducts: [
-    { name: 'CoolDry Run Tee (L)', qty: '3 pcs' },
-    { name: 'Lightweight Run Tee (S)', qty: '2 pcs' },
-    { name: 'Seamless Run Tee (M)', qty: '4 pcs' },
-  ],
-  outOfStockProducts: [
-    { name: 'Pace Lite Tee (M)', qty: '0 pcs' },
-    { name: 'Race Day Tee', qty: '0 pcs' },
-  ],
-};
+// Persentase dari backend: 8.2 -> "+8,2%", -3 -> "-3%"
+function formatPercent(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return null;
+  const abs = Math.abs(n).toLocaleString('id-ID', { maximumFractionDigits: 1 });
+  return `${n < 0 ? '-' : '+'}${abs}%`;
+}
 
 export default function Dashboard() {
   const outletContext = useOutletContext();
   const searchQuery = (outletContext?.searchQuery || '').toLowerCase();
-  const [data, setData] = useState(INITIAL_DASHBOARD_DATA);
 
-  useEffect(() => {
-    const token = localStorage.getItem('rerun_admin_token');
-    fetch(`${API_BASE_URL}/admin/dashboard`, {
-      headers: {
-        Accept: 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((json) => {
-        if (json?.stats) {
-          setData((prev) => ({ ...prev, ...json }));
-        }
-      })
-      .catch(() => {
-        // Gunakan data default saat REST API Laravel belum berjalan
-      });
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  // GET /admin/dashboard
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    const r = await apiRequest('/admin/dashboard', { auth: 'admin' });
+    setLoading(false);
+    if (!r.ok) {
+      setError(r.message);
+      return;
+    }
+    setData(r.data);
   }, []);
 
-  const filteredOrders = data.recentOrders.filter(
-    (order) =>
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const summary = data?.summary || {};
+  const newThisMonth = summary.new_products_this_month;
+  const inStockPct = summary.in_stock_variants_percentage;
+  const weekChange = formatPercent(summary.orders_change_vs_last_week_percentage);
+
+  const recentOrders = (data?.recent_orders || []).filter(
+    (o) =>
       !searchQuery ||
-      order.id.toLowerCase().includes(searchQuery) ||
-      order.customer.toLowerCase().includes(searchQuery) ||
-      order.status.toLowerCase().includes(searchQuery)
+      String(o.order_number).toLowerCase().includes(searchQuery) ||
+      String(o.name || '').toLowerCase().includes(searchQuery) ||
+      String(o.status || '').toLowerCase().includes(searchQuery)
   );
 
-  const filteredLowStock = data.lowStockProducts.filter(
-    (item) => !searchQuery || item.name.toLowerCase().includes(searchQuery)
-  );
+  const variantRow = (v) => ({ key: v.id, name: `${v.product?.name ?? 'Product'} (${v.size})`, qty: `${v.stock} pcs` });
+  const matches = (item) => !searchQuery || item.name.toLowerCase().includes(searchQuery);
+  const lowStock = (data?.low_stock_variants || []).map(variantRow).filter(matches);
+  const outOfStock = (data?.out_of_stock_variants || []).map(variantRow).filter(matches);
 
-  const filteredOutOfStock = data.outOfStockProducts.filter(
-    (item) => !searchQuery || item.name.toLowerCase().includes(searchQuery)
-  );
+  const dash = loading ? '…' : '-';
 
   return (
     <div>
+      {error && (
+        <div className="dash-card" role="alert" style={{ marginBottom: 20, color: 'var(--color-danger)', display: 'flex', alignItems: 'center', gap: 12, justifyContent: 'space-between' }}>
+          <span>{error}</span>
+          <button type="button" className="dash-qa-btn dash-qa-outline" onClick={load}>Retry</button>
+        </div>
+      )}
+
       {/* 4 Kartu Ringkasan */}
       <section className="dash-stats-grid" aria-label="Store Summary Statistics">
         <div className="dash-stat-card">
@@ -87,8 +78,8 @@ export default function Dashboard() {
               </svg>
             </span>
           </div>
-          <div className="dash-stat-value">{data.stats.totalProducts}</div>
-          <div className="dash-stat-sub positive">{data.stats.totalProductsTrend}</div>
+          <div className="dash-stat-value">{data ? formatNumber(summary.total_products) : dash}</div>
+          {data && newThisMonth !== undefined && <div className="dash-stat-sub positive">+{formatNumber(newThisMonth)} this month</div>}
         </div>
 
         <div className="dash-stat-card">
@@ -100,8 +91,10 @@ export default function Dashboard() {
               </svg>
             </span>
           </div>
-          <div className="dash-stat-value">{data.stats.availableProducts}</div>
-          <div className="dash-stat-sub positive">{data.stats.availableProductsTrend}</div>
+          <div className="dash-stat-value">{data ? formatNumber(summary.available_products) : dash}</div>
+          {data && inStockPct !== undefined && (
+            <div className="dash-stat-sub positive">{Number(inStockPct).toLocaleString('id-ID', { maximumFractionDigits: 1 })}% in stock</div>
+          )}
         </div>
 
         <div className="dash-stat-card">
@@ -117,8 +110,10 @@ export default function Dashboard() {
               </svg>
             </span>
           </div>
-          <div className="dash-stat-value">{data.stats.totalOrders}</div>
-          <div className="dash-stat-sub positive">{data.stats.totalOrdersTrend}</div>
+          <div className="dash-stat-value">{data ? formatNumber(summary.total_orders) : dash}</div>
+          {data && weekChange && (
+            <div className={`dash-stat-sub ${Number(summary.orders_change_vs_last_week_percentage) < 0 ? 'warning' : 'positive'}`}>{weekChange} vs last week</div>
+          )}
         </div>
 
         <div className="dash-stat-card">
@@ -131,8 +126,8 @@ export default function Dashboard() {
               </svg>
             </span>
           </div>
-          <div className="dash-stat-value">{data.stats.pendingOrders}</div>
-          <div className="dash-stat-sub warning">{data.stats.pendingOrdersTrend}</div>
+          <div className="dash-stat-value">{data ? formatNumber(summary.pending_orders) : dash}</div>
+          {data && Number(summary.pending_orders) > 0 && <div className="dash-stat-sub warning">Needs attention</div>}
         </div>
       </section>
 
@@ -154,7 +149,6 @@ export default function Dashboard() {
 
       {/* Recent Orders & Inventory Overview */}
       <section className="dash-bottom-grid">
-        {/* Tabel Recent Orders */}
         <div className="dash-card">
           <div className="dash-card-header">
             <h2 className="dash-section-title">Recent Orders</h2>
@@ -175,21 +169,25 @@ export default function Dashboard() {
                 </tr>
               </thead>
               <tbody>
-                {filteredOrders.length > 0 ? (
-                  filteredOrders.map((order) => (
+                {loading && !data ? (
+                  <tr>
+                    <td colSpan="5" style={{ textAlign: 'center', color: 'var(--color-text-secondary)', padding: '24px' }}>Loading orders…</td>
+                  </tr>
+                ) : recentOrders.length > 0 ? (
+                  recentOrders.map((order) => (
                     <tr key={order.id}>
                       <td>
-                        <Link to="/admin/orders" className="dash-order-id">
-                          {order.id}
+                        <Link to={`/admin/orders/${order.id}`} className="dash-order-id">
+                          #{order.order_number}
                         </Link>
                       </td>
-                      <td>{order.customer}</td>
-                      <td>{order.date}</td>
-                      <td>{order.total}</td>
+                      <td>{order.name}</td>
+                      <td>{formatAdminDate(order.created_at)}</td>
+                      <td>{formatRupiah(order.grand_total)}</td>
                       <td>
-                        <span className={`status-badge status-${order.status.toLowerCase()}`}>
+                        <span className={`status-badge status-${order.status}`}>
                           <span className="status-dot" />
-                          {order.status}
+                          {capitalize(order.status)}
                         </span>
                       </td>
                     </tr>
@@ -197,7 +195,7 @@ export default function Dashboard() {
                 ) : (
                   <tr>
                     <td colSpan="5" style={{ textAlign: 'center', color: 'var(--color-text-secondary)', padding: '24px' }}>
-                      No matching orders found.
+                      {data && (data.recent_orders || []).length === 0 ? 'No orders yet.' : 'No matching orders found.'}
                     </td>
                   </tr>
                 )}
@@ -206,7 +204,6 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Kartu Inventory Overview */}
         <div className="dash-card">
           <h2 className="dash-section-title">Inventory Overview</h2>
 
@@ -218,14 +215,14 @@ export default function Dashboard() {
                 Low Stock
               </span>
             </div>
-
             <div className="inv-item-list">
-              {filteredLowStock.map((item) => (
-                <div key={item.name} className="inv-item-row">
+              {lowStock.map((item) => (
+                <div key={item.key} className="inv-item-row">
                   <span className="inv-item-name">{item.name}</span>
                   <span className="inv-item-qty">{item.qty}</span>
                 </div>
               ))}
+              {data && lowStock.length === 0 && <div className="inv-item-row"><span className="inv-item-name" style={{ color: 'var(--color-text-secondary)' }}>No low stock items.</span></div>}
             </div>
           </div>
 
@@ -237,14 +234,14 @@ export default function Dashboard() {
                 Out of Stock
               </span>
             </div>
-
             <div className="inv-item-list">
-              {filteredOutOfStock.map((item) => (
-                <div key={item.name} className="inv-item-row">
+              {outOfStock.map((item) => (
+                <div key={item.key} className="inv-item-row">
                   <span className="inv-item-name">{item.name}</span>
                   <span className="inv-item-qty">{item.qty}</span>
                 </div>
               ))}
+              {data && outOfStock.length === 0 && <div className="inv-item-row"><span className="inv-item-name" style={{ color: 'var(--color-text-secondary)' }}>Nothing is out of stock.</span></div>}
             </div>
           </div>
         </div>

@@ -167,6 +167,22 @@
     color: var(--color-success);
 }
 
+.status-unpaid {
+    background-color: var(--color-warning-tint);
+    color: var(--color-warning);
+}
+
+.status-expired,
+.status-failed {
+    background-color: var(--color-danger-tint);
+    color: var(--color-danger);
+}
+
+.status-refunded {
+    background-color: var(--color-muted-blue);
+    color: var(--color-royal-blue);
+}
+
 /* Tabel Ordered Products */
 .odet-items-table-wrap {
     margin: 0 -24px;

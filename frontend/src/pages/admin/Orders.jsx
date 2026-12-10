@@ -1,70 +1,50 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import '../../styles/admin-orders.css';
+import { apiRequest, formatRupiah } from '../../services/api';
+import { capitalize, daysAgoParam, formatAdminDate, formatNumber } from '../../services/admin';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
-
-const INITIAL_ORDERS = [
-  { id: '#RR-20482', slug: 'RR-20482', customer: 'Alya Putri', date: '20 Nov 2026', timestamp: 20261120, daysAgo: 8, items: 3, total: 917000, status: 'Pending' },
-  { id: '#RR-20481', slug: 'RR-20481', customer: 'Bima Pratama', date: '19 Nov 2026', timestamp: 20261119, daysAgo: 9, items: 2, total: 638000, status: 'Processing' },
-  { id: '#RR-20480', slug: 'RR-20480', customer: 'Citra Lestari', date: '19 Nov 2026', timestamp: 20261119, daysAgo: 9, items: 1, total: 249000, status: 'Completed' },
-  { id: '#RR-20479', slug: 'RR-20479', customer: 'Dimas Aditya', date: '18 Nov 2026', timestamp: 20261118, daysAgo: 10, items: 1, total: 389000, status: 'Cancelled' },
-  { id: '#RR-20478', slug: 'RR-20478', customer: 'Eka Wulandari', date: '18 Nov 2026', timestamp: 20261118, daysAgo: 10, items: 4, total: 1126000, status: 'Completed' },
-  { id: '#RR-20477', slug: 'RR-20477', customer: 'Fajar Ramadhan', date: '17 Nov 2026', timestamp: 20261117, daysAgo: 11, items: 2, total: 508000, status: 'Processing' },
-  { id: '#RR-20476', slug: 'RR-20476', customer: 'Gita Anjani', date: '17 Nov 2026', timestamp: 20261117, daysAgo: 11, items: 1, total: 199000, status: 'Pending' },
-  { id: '#RR-20475', slug: 'RR-20475', customer: 'Hendra Wijaya', date: '16 Nov 2026', timestamp: 20261116, daysAgo: 12, items: 3, total: 795000, status: 'Completed' },
-];
+const PER_PAGE = 8; // sesuai Figma: "Showing 1–8 of ..."
 
 const STATUS_TABS = [
-  { key: 'All', label: 'All', defaultCount: '1.284' },
-  { key: 'Pending', label: 'Pending', defaultCount: '23' },
-  { key: 'Processing', label: 'Processing', defaultCount: '41' },
-  { key: 'Completed', label: 'Completed', defaultCount: '1.198' },
-  { key: 'Cancelled', label: 'Cancelled', defaultCount: '22' },
+  { key: 'All', label: 'All', api: 'all' },
+  { key: 'Pending', label: 'Pending', api: 'pending' },
+  { key: 'Processing', label: 'Processing', api: 'processing' },
+  { key: 'Completed', label: 'Completed', api: 'completed' },
+  { key: 'Cancelled', label: 'Cancelled', api: 'cancelled' },
 ];
 
 const STATUS_OPTIONS = ['All', 'Pending', 'Processing', 'Completed', 'Cancelled'];
 const DATE_OPTIONS = ['Last 30 days', 'Last 10 days', 'Last 7 days', 'All time'];
+const DATE_DAYS = { 'Last 30 days': 30, 'Last 10 days': 10, 'Last 7 days': 7 };
 const SORT_OPTIONS = ['Newest', 'Oldest', 'Total: High to Low', 'Total: Low to High'];
+const SORT_API = { Newest: 'latest', Oldest: 'oldest', 'Total: High to Low': 'total_desc', 'Total: Low to High': 'total_asc' };
 
-function formatRupiah(amount) {
-  return `Rp ${Number(amount).toLocaleString('id-ID')}`;
-}
-
-// Ubah baris pesanan dari API (/admin/orders) ke bentuk yang dipakai tabel.
-// `slug` dipakai sebagai segmen URL ke detail pesanan; untuk data API isinya `id` database,
-// karena route backend memakai /admin/orders/{id}. Kolom yang dipakai mengikuti migrasi tabel orders
-// (order_number, name, grand_total, status, created_at); controller admin-nya belum diimplementasikan.
-const capitalize = (v) => (v ? String(v).charAt(0).toUpperCase() + String(v).slice(1) : v);
-
-function normalizeAdminOrder(row) {
-  if (!row || row.order_number === undefined) return row; // data mock sudah berbentuk tabel
-  const created = row.created_at ? new Date(row.created_at) : null;
-  const valid = created && !Number.isNaN(created.getTime());
-  return {
-    ...row,
-    id: `#${row.order_number}`,
-    slug: String(row.id),
-    customer: row.name ?? '-',
-    date: valid
-      ? created.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
-      : '-',
-    timestamp: valid
-      ? created.getFullYear() * 10000 + (created.getMonth() + 1) * 100 + created.getDate()
-      : 0,
-    daysAgo: valid ? Math.floor((Date.now() - created.getTime()) / 86400000) : 0,
-    items: Array.isArray(row.items) ? row.items.length : 0, // relasi items() pada Model Order
-    total: row.grand_total ?? 0,
-    status: capitalize(row.status),
-  };
+// Nomor halaman yang ditampilkan: 1 2 3 ... terakhir
+function pageList(current, last) {
+  if (last <= 5) return Array.from({ length: last }, (_, i) => i + 1);
+  const set = new Set([1, 2, 3, last, current - 1, current, current + 1].filter((n) => n >= 1 && n <= last));
+  const sorted = [...set].sort((a, b) => a - b);
+  const out = [];
+  sorted.forEach((n, i) => {
+    if (i > 0 && n - sorted[i - 1] > 1) out.push('dots');
+    out.push(n);
+  });
+  return out;
 }
 
 export default function Orders() {
   const outletContext = useOutletContext();
   const topbarSearch = outletContext?.searchQuery || '';
 
-  const [orders, setOrders] = useState(INITIAL_ORDERS);
+  const [orders, setOrders] = useState([]);
+  const [meta, setMeta] = useState(null); // { total, last_page, from, to, status_counts }
+  const [statusCounts, setStatusCounts] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
   const [localSearch, setLocalSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [selectedStatus, setSelectedStatus] = useState('All');
   const [selectedDate, setSelectedDate] = useState('Last 30 days');
   const [selectedSort, setSelectedSort] = useState('Newest');
@@ -72,34 +52,51 @@ export default function Orders() {
   const [currentPage, setCurrentPage] = useState(1);
 
   const filterBarRef = useRef(null);
+  const requestId = useRef(0);
+
+  const effectiveQuery = (localSearch || topbarSearch).trim();
+
+  // Tunda pencarian agar tidak memanggil API di setiap ketukan
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(effectiveQuery), 350);
+    return () => clearTimeout(t);
+  }, [effectiveQuery]);
 
   useEffect(() => {
-    const statusOverrides = JSON.parse(localStorage.getItem('rerun_admin_order_statuses') || '{}');
-    if (Object.keys(statusOverrides).length > 0) {
-      setOrders(
-        INITIAL_ORDERS.map((ord) =>
-          statusOverrides[ord.slug] ? { ...ord, status: statusOverrides[ord.slug] } : ord
-        )
-      );
-    }
+    setCurrentPage(1);
+  }, [debouncedSearch]);
 
-    const token = localStorage.getItem('rerun_admin_token');
-    fetch(`${API_BASE_URL}/admin/orders`, {
-      headers: {
-        Accept: 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  // GET /admin/orders (filter, urutan, dan halaman diproses backend)
+  const load = useCallback(async () => {
+    const id = ++requestId.current;
+    setLoading(true);
+    setError('');
+    const tab = STATUS_TABS.find((t) => t.key === selectedStatus);
+    const r = await apiRequest('/admin/orders', {
+      auth: 'admin',
+      params: {
+        status: tab?.api,
+        search: debouncedSearch,
+        date_from: DATE_DAYS[selectedDate] ? daysAgoParam(DATE_DAYS[selectedDate]) : undefined,
+        sort: SORT_API[selectedSort],
+        per_page: PER_PAGE,
+        page: currentPage,
       },
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((json) => {
-        if (Array.isArray(json?.data) && json.data.length > 0) {
-          setOrders(json.data.map(normalizeAdminOrder));
-        }
-      })
-      .catch(() => {
-        // Gunakan data mockup saat REST API Laravel belum aktif
-      });
-  }, []);
+    });
+    if (id !== requestId.current) return; // abaikan respons lama
+    setLoading(false);
+    if (!r.ok) {
+      setError(r.message);
+      return;
+    }
+    setOrders(r.data || []);
+    setMeta(r.meta || null);
+    if (r.meta?.status_counts) setStatusCounts(r.meta.status_counts);
+  }, [selectedStatus, selectedDate, selectedSort, debouncedSearch, currentPage]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -111,37 +108,8 @@ export default function Orders() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const effectiveQuery = (localSearch || topbarSearch).trim().toLowerCase();
-
-  const filteredOrders = orders
-    .filter((order) => {
-      const matchesSearch =
-        !effectiveQuery ||
-        order.id.toLowerCase().includes(effectiveQuery) ||
-        order.customer.toLowerCase().includes(effectiveQuery);
-      const matchesStatus = selectedStatus === 'All' || order.status === selectedStatus;
-      const matchesDate =
-        selectedDate === 'All time' ||
-        selectedDate === 'Last 30 days' ||
-        (selectedDate === 'Last 10 days' && order.daysAgo <= 10) ||
-        (selectedDate === 'Last 7 days' && order.daysAgo <= 7);
-      return matchesSearch && matchesStatus && matchesDate;
-    })
-    .sort((a, b) => {
-      if (selectedSort === 'Oldest') return a.timestamp - b.timestamp || a.slug.localeCompare(b.slug);
-      if (selectedSort === 'Total: High to Low') return b.total - a.total;
-      if (selectedSort === 'Total: Low to High') return a.total - b.total;
-      return b.timestamp - a.timestamp || b.slug.localeCompare(a.slug);
-    });
-
-  const isDefaultUnfiltered =
-    !effectiveQuery &&
-    selectedStatus === 'All' &&
-    selectedDate === 'Last 30 days' &&
-    orders.length === INITIAL_ORDERS.length;
-
-  const totalOrdersDisplay = isDefaultUnfiltered ? '1.284' : String(filteredOrders.length);
-  const totalPages = isDefaultUnfiltered ? 161 : Math.max(1, Math.ceil(filteredOrders.length / 8));
+  const totalPages = meta?.last_page || 1;
+  const total = meta?.total ?? 0;
 
   const handleSelectStatus = (statusKey) => {
     setSelectedStatus(statusKey);
@@ -173,7 +141,7 @@ export default function Orders() {
                 onClick={() => handleSelectStatus(tab.key)}
               >
                 <span>{tab.label}</span>
-                <span className="ord-tab-badge">{tab.defaultCount}</span>
+                <span className="ord-tab-badge">{statusCounts ? formatNumber(statusCounts[tab.api]) : '–'}</span>
               </button>
             );
           })}
@@ -297,6 +265,7 @@ export default function Orders() {
                       onClick={() => {
                         setSelectedSort(option);
                         setOpenDropdown(null);
+                        setCurrentPage(1);
                       }}
                     >
                       <span>{option}</span>
@@ -324,25 +293,36 @@ export default function Orders() {
               </tr>
             </thead>
             <tbody>
-              {filteredOrders.length > 0 ? (
-                filteredOrders.map((order) => (
-                  <tr key={order.id}>
-                    <td className="ord-id-text">{order.id}</td>
-                    <td>{order.customer}</td>
-                    <td>{order.date}</td>
-                    <td>{order.items}</td>
-                    <td className="ord-total-text">{formatRupiah(order.total)}</td>
+              {loading && orders.length === 0 ? (
+                <tr>
+                  <td colSpan="7" style={{ textAlign: 'center', padding: '32px', color: 'var(--color-text-secondary)' }}>Loading orders…</td>
+                </tr>
+              ) : error ? (
+                <tr>
+                  <td colSpan="7" style={{ textAlign: 'center', padding: '32px', color: 'var(--color-danger)' }} role="alert">
+                    {error}{' '}
+                    <button type="button" className="ord-view-btn" onClick={load}>Retry</button>
+                  </td>
+                </tr>
+              ) : orders.length > 0 ? (
+                orders.map((order) => (
+                  <tr key={order.id} style={loading ? { opacity: 0.55 } : undefined}>
+                    <td className="ord-id-text">#{order.order_number}</td>
+                    <td>{order.name}</td>
+                    <td>{formatAdminDate(order.created_at)}</td>
+                    <td>{order.items_count ?? (order.items || []).length}</td>
+                    <td className="ord-total-text">{formatRupiah(order.grand_total)}</td>
                     <td>
-                      <span className={`status-badge status-${order.status.toLowerCase()}`}>
+                      <span className={`status-badge status-${order.status}`}>
                         <span className="status-dot" />
-                        {order.status}
+                        {capitalize(order.status)}
                       </span>
                     </td>
                     <td>
                       <Link
-                        to={`/admin/orders/${order.slug}`}
+                        to={`/admin/orders/${order.id}`}
                         className="ord-view-btn"
-                        aria-label={`View order ${order.id}`}
+                        aria-label={`View order #${order.order_number}`}
                       >
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                           <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
@@ -367,11 +347,9 @@ export default function Orders() {
         {/* Footer Pagination */}
         <div className="ord-pagination-bar">
           <div className="ord-showing-text">
-            {filteredOrders.length === 0
+            {total === 0
               ? 'Showing 0 orders'
-              : isDefaultUnfiltered
-              ? `Showing ${(currentPage - 1) * 8 + 1}–${Math.min(currentPage * 8, 1284)} of ${totalOrdersDisplay} orders`
-              : `Showing 1–${filteredOrders.length} of ${totalOrdersDisplay} orders`}
+              : `Showing ${formatNumber(meta?.from ?? 1)}–${formatNumber(meta?.to ?? orders.length)} of ${formatNumber(total)} orders`}
           </div>
 
           <div className="ord-page-controls" aria-label="Orders Pagination">
@@ -385,48 +363,20 @@ export default function Orders() {
               &lsaquo;
             </button>
 
-            <button
-              type="button"
-              className={`ord-page-btn ${currentPage === 1 ? 'active' : ''}`}
-              onClick={() => setCurrentPage(1)}
-            >
-              1
-            </button>
-
-            {totalPages >= 2 && (
-              <button
-                type="button"
-                className={`ord-page-btn ${currentPage === 2 ? 'active' : ''}`}
-                onClick={() => setCurrentPage(2)}
-              >
-                2
-              </button>
-            )}
-
-            {totalPages >= 3 && (
-              <button
-                type="button"
-                className={`ord-page-btn ${currentPage === 3 ? 'active' : ''}`}
-                onClick={() => setCurrentPage(3)}
-              >
-                3
-              </button>
-            )}
-
-            {totalPages > 4 && (
-              <span className="ord-page-btn dots" aria-hidden="true">
-                ...
-              </span>
-            )}
-
-            {totalPages > 3 && (
-              <button
-                type="button"
-                className={`ord-page-btn ${currentPage === totalPages ? 'active' : ''}`}
-                onClick={() => setCurrentPage(totalPages)}
-              >
-                {totalPages}
-              </button>
+            {pageList(currentPage, totalPages).map((n, i) =>
+              n === 'dots' ? (
+                <span key={`dots-${i}`} className="ord-page-btn dots" aria-hidden="true">...</span>
+              ) : (
+                <button
+                  key={n}
+                  type="button"
+                  className={`ord-page-btn ${currentPage === n ? 'active' : ''}`}
+                  aria-current={currentPage === n ? 'page' : undefined}
+                  onClick={() => setCurrentPage(n)}
+                >
+                  {n}
+                </button>
+              )
             )}
 
             <button

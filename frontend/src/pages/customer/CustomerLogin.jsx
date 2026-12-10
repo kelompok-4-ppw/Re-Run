@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Logo from '../../components/Logo';
 import '../../styles/customer-auth.css';
 import { mergeGuestCartIntoAccount } from '../../services/store';
+import { apiRequest } from '../../services/api';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
 
@@ -72,6 +73,8 @@ export default function CustomerLogin() {
   const [submitted, setSubmitted] = useState(false);
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
+  const googleHandled = useRef(false);
 
   const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   const isPasswordFilled = password.length >= 6;
@@ -91,6 +94,38 @@ export default function CustomerLogin() {
     await mergeGuestCartIntoAccount();
     navigate('/home');
   };
+
+  // Kembalian login Google dari backend: /login?token=... (berhasil) atau /login?google_error=... (gagal/dibatalkan)
+  useEffect(() => {
+    if (googleHandled.current) return;
+    const query = new URLSearchParams(window.location.search);
+    const token = query.get('token');
+    const googleError = query.get('google_error');
+    if (!token && !googleError) return;
+    googleHandled.current = true;
+    window.history.replaceState({}, '', '/login'); // jangan biarkan token tertinggal di URL
+
+    if (googleError) {
+      setFormError(googleError);
+      return;
+    }
+
+    setGoogleBusy(true);
+    (async () => {
+      localStorage.setItem('rerun_customer_token', token);
+      const me = await apiRequest('/me', { auth: 'customer' });
+      if (!me.ok) {
+        localStorage.removeItem('rerun_customer_token');
+        setGoogleBusy(false);
+        setFormError(me.message || 'Google sign-in could not be completed. Please try again.');
+        return;
+      }
+      localStorage.setItem('rerun_customer_user', JSON.stringify(me.data));
+      localStorage.setItem('rerun_customer_remember', 'true');
+      await mergeGuestCartIntoAccount();
+      navigate('/home', { replace: true });
+    })();
+  }, [navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -187,6 +222,12 @@ export default function CustomerLogin() {
         <div className="cauth-form-wrap">
           <h1 className="cauth-heading">Welcome back.</h1>
           <p className="cauth-subheading">Sign in to continue shopping with Re-Run.</p>
+
+          {googleBusy && (
+            <div className="cauth-alert success" role="status">
+              <span>Signing you in with Google&hellip;</span>
+            </div>
+          )}
 
           {registeredEmail && !formError && (
             <div className="cauth-alert success" role="status">

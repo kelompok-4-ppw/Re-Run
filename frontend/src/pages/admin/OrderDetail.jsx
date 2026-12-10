@@ -1,194 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import '../../styles/admin-order-detail.css';
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
+import { apiRequest, formatRupiah } from '../../services/api';
+import { capitalize, formatAdminDateTime } from '../../services/admin';
+import { PAYMENT_METHOD_LABEL, PAYMENT_STATUS_LABEL, productCode, productImage } from '../../services/store';
 
 const ORDER_STATUS_OPTIONS = ['Pending', 'Processing', 'Completed', 'Cancelled'];
-
-const SEED_ORDER_DETAILS = {
-  'RR-20482': {
-    id: '#RR-20482',
-    slug: 'RR-20482',
-    orderDate: '20 Nov 2026, 14:32',
-    status: 'Pending',
-    customer: {
-      name: 'Alya Putri',
-      email: 'alya@email.com',
-      phone: '+62 812-3456-7890',
-      address: 'Jl. Kemang Raya No. 18, RT 04/RW 02, Kemang, Jakarta Selatan 12730',
-    },
-    payment: {
-      method: 'QRIS',
-      status: 'Paid',
-      transactionId: 'TRX-8F2A91C3',
-      paidAt: '20 Nov 2026, 14:36',
-    },
-    items: [
-      { id: 1, name: 'AeroFit Running Tee', sku: 'SKU RR-SS-001', size: 'M', qty: 1, price: 249000 },
-      { id: 2, name: 'CoolDry Run Tee', sku: 'SKU RR-LS-014', size: 'L', qty: 1, price: 389000 },
-      { id: 3, name: 'Pace Lite Tee', sku: 'SKU RR-SG-007', size: 'M', qty: 1, price: 279000 },
-    ],
-  },
-  'RR-20481': {
-    id: '#RR-20481',
-    slug: 'RR-20481',
-    orderDate: '19 Nov 2026, 10:15',
-    status: 'Processing',
-    customer: {
-      name: 'Bima Pratama',
-      email: 'bima.pratama@email.com',
-      phone: '+62 813-9988-1122',
-      address: 'Jl. Tebet Barat Dalam IX No. 12, Tebet, Jakarta Selatan 12810',
-    },
-    payment: {
-      method: 'Virtual Account BCA',
-      status: 'Paid',
-      transactionId: 'TRX-7D19B4E0',
-      paidAt: '19 Nov 2026, 10:19',
-    },
-    items: [
-      { id: 1, name: 'AeroFit Running Tee', sku: 'SKU RR-SS-001', size: 'L', qty: 1, price: 249000 },
-      { id: 2, name: 'CoolDry Run Tee', sku: 'SKU RR-LS-014', size: 'M', qty: 1, price: 389000 },
-    ],
-  },
-  'RR-20480': {
-    id: '#RR-20480',
-    slug: 'RR-20480',
-    orderDate: '19 Nov 2026, 09:40',
-    status: 'Completed',
-    customer: {
-      name: 'Citra Lestari',
-      email: 'citra.lestari@email.com',
-      phone: '+62 821-7766-5544',
-      address: 'Jl. Rawamangun Muka Raya No. 45, Pulo Gadung, Jakarta Timur 13220',
-    },
-    payment: {
-      method: 'QRIS',
-      status: 'Paid',
-      transactionId: 'TRX-6C08A2D1',
-      paidAt: '19 Nov 2026, 09:42',
-    },
-    items: [
-      { id: 1, name: 'AeroFit Running Tee', sku: 'SKU RR-SS-001', size: 'S', qty: 1, price: 249000 },
-    ],
-  },
-  'RR-20479': {
-    id: '#RR-20479',
-    slug: 'RR-20479',
-    orderDate: '18 Nov 2026, 16:20',
-    status: 'Cancelled',
-    customer: {
-      name: 'Dimas Aditya',
-      email: 'dimas.aditya@email.com',
-      phone: '+62 857-2233-4455',
-      address: 'Jl. Bintaro Utama 3A Blok DC No. 7, Tangerang Selatan 15225',
-    },
-    payment: {
-      method: 'QRIS',
-      status: 'Paid',
-      transactionId: 'TRX-5B97E1C4',
-      paidAt: '18 Nov 2026, 16:23',
-    },
-    items: [
-      { id: 1, name: 'CoolDry Run Tee', sku: 'SKU RR-LS-014', size: 'XL', qty: 1, price: 389000 },
-    ],
-  },
-  'RR-20478': {
-    id: '#RR-20478',
-    slug: 'RR-20478',
-    orderDate: '18 Nov 2026, 13:05',
-    status: 'Completed',
-    customer: {
-      name: 'Eka Wulandari',
-      email: 'eka.wulandari@email.com',
-      phone: '+62 811-6655-4433',
-      address: 'Jl. Senopati No. 72, Kebayoran Baru, Jakarta Selatan 12190',
-    },
-    payment: {
-      method: 'Virtual Account Mandiri',
-      status: 'Paid',
-      transactionId: 'TRX-4A86D0B9',
-      paidAt: '18 Nov 2026, 13:10',
-    },
-    items: [
-      { id: 1, name: 'Boxy Run Tee', sku: 'SKU RR-LS-020', size: 'M', qty: 1, price: 459000 },
-      { id: 2, name: 'AeroFit Running Tee', sku: 'SKU RR-SS-001', size: 'L', qty: 1, price: 249000 },
-      { id: 3, name: 'Lightweight Run Tee', sku: 'SKU RR-SS-009', size: 'S', qty: 1, price: 219000 },
-      { id: 4, name: 'Seamless Run Tee', sku: 'SKU RR-SS-012', size: 'M', qty: 1, price: 199000 },
-    ],
-  },
-  'RR-20477': {
-    id: '#RR-20477',
-    slug: 'RR-20477',
-    orderDate: '17 Nov 2026, 19:12',
-    status: 'Processing',
-    customer: {
-      name: 'Fajar Ramadhan',
-      email: 'fajar.ramadhan@email.com',
-      phone: '+62 812-5544-3322',
-      address: 'Jl. Margonda Raya No. 210, Beji, Depok 16424',
-    },
-    payment: {
-      method: 'QRIS',
-      status: 'Paid',
-      transactionId: 'TRX-3F75C9A8',
-      paidAt: '17 Nov 2026, 19:15',
-    },
-    items: [
-      { id: 1, name: 'Pace Lite Tee', sku: 'SKU RR-SG-007', size: 'M', qty: 1, price: 279000 },
-      { id: 2, name: 'City Run Tee', sku: 'SKU RR-SG-011', size: 'L', qty: 1, price: 229000 },
-    ],
-  },
-  'RR-20476': {
-    id: '#RR-20476',
-    slug: 'RR-20476',
-    orderDate: '17 Nov 2026, 11:48',
-    status: 'Pending',
-    customer: {
-      name: 'Gita Anjani',
-      email: 'gita.anjani@email.com',
-      phone: '+62 878-1122-3344',
-      address: 'Jl. Cikini Raya No. 54, Menteng, Jakarta Pusat 10330',
-    },
-    payment: {
-      method: 'QRIS',
-      status: 'Paid',
-      transactionId: 'TRX-2E64B897',
-      paidAt: '17 Nov 2026, 11:51',
-    },
-    items: [
-      { id: 1, name: 'Seamless Run Tee', sku: 'SKU RR-SS-012', size: 'S', qty: 1, price: 199000 },
-    ],
-  },
-  'RR-20475': {
-    id: '#RR-20475',
-    slug: 'RR-20475',
-    orderDate: '16 Nov 2026, 15:30',
-    status: 'Completed',
-    customer: {
-      name: 'Hendra Wijaya',
-      email: 'hendra.wijaya@email.com',
-      phone: '+62 819-4433-2211',
-      address: 'Jl. Boulevard Raya Blok QA1 No. 9, Kelapa Gading, Jakarta Utara 14240',
-    },
-    payment: {
-      method: 'Virtual Account BCA',
-      status: 'Paid',
-      transactionId: 'TRX-1D53A786',
-      paidAt: '16 Nov 2026, 15:35',
-    },
-    items: [
-      { id: 1, name: 'City Run Tee', sku: 'SKU RR-SG-011', size: 'L', qty: 1, price: 329000 },
-      { id: 2, name: 'AeroFit Running Tee', sku: 'SKU RR-SS-001', size: 'M', qty: 1, price: 249000 },
-      { id: 3, name: 'Lightweight Run Tee', sku: 'SKU RR-SS-009', size: 'L', qty: 1, price: 217000 },
-    ],
-  },
-};
-
-function formatRupiah(amount) {
-  return `Rp ${Number(amount).toLocaleString('id-ID')}`;
-}
+const FINAL_STATUSES = ['completed', 'cancelled']; // backend menolak perubahan dari status ini
 
 function TshirtThumbIcon() {
   return (
@@ -203,89 +21,161 @@ function TshirtThumbIcon() {
 
 export default function OrderDetail() {
   const { orderId } = useParams();
-  const normalizedSlug = (orderId || 'RR-20482').replace(/^#/, '');
 
-  const [order, setOrder] = useState(() => {
-    const base = SEED_ORDER_DETAILS[normalizedSlug] || SEED_ORDER_DETAILS['RR-20482'];
-    const overrides = JSON.parse(localStorage.getItem('rerun_admin_order_statuses') || '{}');
-    return overrides[base.slug] ? { ...base, status: overrides[base.slug] } : base;
-  });
+  const [raw, setRaw] = useState(null); // data GET /admin/orders/{id}
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [notFound, setNotFound] = useState(false);
 
   const [selectedNextStatus, setSelectedNextStatus] = useState('Processing');
-  const [dropdownOpen, setDropdownOpen] = useState(true);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
   const [updating, setUpdating] = useState(false);
   const [statusNotice, setStatusNotice] = useState('');
-  const [updatedAtText, setUpdatedAtText] = useState('');
+  const [statusError, setStatusError] = useState('');
+
+  // GET /admin/orders/{id}
+  const load = useCallback(async () => {
+    const r = await apiRequest(`/admin/orders/${encodeURIComponent(orderId)}`, { auth: 'admin' });
+    setLoading(false);
+    if (!r.ok) {
+      if (r.status === 404) setNotFound(true);
+      else setLoadError(r.message);
+      return null;
+    }
+    setRaw(r.data);
+    return r.data;
+  }, [orderId]);
 
   useEffect(() => {
-    const base = SEED_ORDER_DETAILS[normalizedSlug] || SEED_ORDER_DETAILS['RR-20482'];
-    const overrides = JSON.parse(localStorage.getItem('rerun_admin_order_statuses') || '{}');
-    const resolvedStatus = overrides[base.slug] || base.status;
-
-    setOrder({ ...base, status: resolvedStatus });
-    setSelectedNextStatus(resolvedStatus === 'Pending' ? 'Processing' : resolvedStatus);
-    setDropdownOpen(true);
+    setLoading(true);
+    setLoadError('');
+    setNotFound(false);
     setStatusNotice('');
+    setStatusError('');
+    load().then((d) => {
+      if (d) {
+        setSelectedNextStatus(nextOption(d.status));
+        setDropdownOpen(!FINAL_STATUSES.includes(d.status));
+      }
+    });
+  }, [load]);
 
-    const token = localStorage.getItem('rerun_admin_token');
-    fetch(`${API_BASE_URL}/admin/orders/${normalizedSlug}`, {
-      headers: {
-        Accept: 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  // Bentuk tampilan dari data API
+  const order = useMemo(() => {
+    if (!raw) return null;
+    const pay = raw.payment || null;
+    const methodKey = pay?.payment_method || raw.payment_method;
+    const histories = [...(raw.histories || [])].sort((x, y) => new Date(x.created_at) - new Date(y.created_at));
+    const firstWith = (status) => histories.find((h) => h.status === status);
+    const lastWith = (status) => [...histories].reverse().find((h) => h.status === status);
+    return {
+      dbId: raw.id,
+      id: `#${raw.order_number}`,
+      orderDate: formatAdminDateTime(raw.created_at),
+      statusKey: raw.status,
+      status: capitalize(raw.status),
+      customer: {
+        name: raw.name,
+        email: raw.email,
+        phone: raw.phone,
+        address: [raw.address, [raw.city, raw.postal_code].filter(Boolean).join(' ')].filter(Boolean).join(', '),
+        notes: raw.notes,
       },
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((json) => {
-        const remote = json?.data || json;
-        if (remote?.id) {
-          setOrder(remote);
-          setSelectedNextStatus(remote.status === 'Pending' ? 'Processing' : remote.status);
-        }
-      })
-      .catch(() => {
-        // Tetap gunakan data lokal saat backend Laravel belum aktif
-      });
-  }, [normalizedSlug]);
+      payment: {
+        method: PAYMENT_METHOD_LABEL[methodKey] || methodKey || '-',
+        statusKey: raw.payment_status,
+        status: PAYMENT_STATUS_LABEL[raw.payment_status] || capitalize(raw.payment_status),
+        transactionId: pay?.midtrans_transaction_id || '-',
+        paidAt: pay?.paid_at ? formatAdminDateTime(pay.paid_at) : '-',
+        paid: Boolean(pay?.paid_at) || raw.payment_status === 'paid',
+      },
+      items: (raw.items || []).map((i) => ({
+        id: i.id,
+        name: i.product_name,
+        sku: `SKU ${productCode(i.variant?.sku, i.variant_size) || '-'}`,
+        size: i.variant_size,
+        qty: i.quantity,
+        price: i.unit_price,
+        image: productImage(i.product),
+      })),
+      subtotal: raw.subtotal,
+      discount: raw.discount_amount,
+      promoCode: raw.promo_code,
+      shipping: raw.shipping_cost,
+      total: raw.grand_total,
+      steps: {
+        processing: firstWith('processing') ? formatAdminDateTime(firstWith('processing').created_at) : null,
+        completed: firstWith('completed') ? formatAdminDateTime(firstWith('completed').created_at) : null,
+        cancelled: lastWith('cancelled')
+          ? { at: formatAdminDateTime(lastWith('cancelled').created_at), note: lastWith('cancelled').note }
+          : null,
+      },
+    };
+  }, [raw]);
 
-  const totalItems = order.items.reduce((sum, item) => sum + item.qty, 0);
-  const totalPrice = order.items.reduce((sum, item) => sum + item.price * item.qty, 0);
+  function nextOption(currentStatus) {
+    return ORDER_STATUS_OPTIONS.find((o) => o.toLowerCase() !== currentStatus) || 'Processing';
+  }
 
   const handleUpdateStatus = async () => {
-    if (updating) return;
-    setUpdating(true);
+    if (updating || !order) return;
     setStatusNotice('');
-
-    try {
-      const token = localStorage.getItem('rerun_admin_token');
-      await fetch(`${API_BASE_URL}/admin/orders/${normalizedSlug}/status`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({ status: selectedNextStatus.toLowerCase() }),
-      });
-    } catch {
-      // Lanjutkan pembaruan pada state & storage lokal
-    } finally {
-      const overrides = JSON.parse(localStorage.getItem('rerun_admin_order_statuses') || '{}');
-      overrides[order.slug ?? normalizedSlug] = selectedNextStatus;
-      localStorage.setItem('rerun_admin_order_statuses', JSON.stringify(overrides));
-
-      const now = new Date();
-      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      setUpdatedAtText(`28 Nov 2026, ${timeStr}`);
-      setOrder((prev) => ({ ...prev, status: selectedNextStatus }));
-      setDropdownOpen(false);
-      setUpdating(false);
-      setStatusNotice(`Order ${order.id} status updated to ${selectedNextStatus}.`);
+    setStatusError('');
+    if (selectedNextStatus === 'Cancelled' && !window.confirm(`Cancel order ${order.id}? The reserved stock will be returned and this cannot be undone.`)) {
+      return;
     }
+    setUpdating(true);
+    // PATCH /admin/orders/{id}/status
+    const r = await apiRequest(`/admin/orders/${order.dbId}/status`, {
+      method: 'PATCH',
+      auth: 'admin',
+      body: { status: selectedNextStatus.toLowerCase() },
+    });
+    if (!r.ok) {
+      setUpdating(false);
+      setDropdownOpen(false);
+      setStatusError(r.message);
+      return;
+    }
+    const fresh = await load();
+    setUpdating(false);
+    setDropdownOpen(false);
+    if (fresh) setSelectedNextStatus(nextOption(fresh.status));
+    setStatusNotice(`Order ${order.id} status updated to ${selectedNextStatus}.`);
   };
 
-  const isProcessingDone = order.status === 'Processing' || order.status === 'Completed';
-  const isCompletedDone = order.status === 'Completed';
-  const isCancelled = order.status === 'Cancelled';
+  if (loading) {
+    return <div className="odet-card" aria-busy="true" style={{ minHeight: 240 }}>Loading order…</div>;
+  }
+  if (notFound) {
+    return (
+      <div className="odet-card">
+        <h3 className="odet-card-title">Order not found</h3>
+        <p>This order does not exist or was removed.</p>
+        <Link to="/admin/orders" className="odet-back-btn" style={{ marginTop: 12 }}><span>Back to Orders</span></Link>
+      </div>
+    );
+  }
+  if (loadError || !order) {
+    return (
+      <div className="odet-card" role="alert">
+        <h3 className="odet-card-title">Unable to load this order</h3>
+        <p>{loadError}</p>
+        <button type="button" className="odet-update-btn" style={{ marginTop: 12, maxWidth: 160 }} onClick={() => { setLoading(true); setLoadError(''); load(); }}>Retry</button>
+      </div>
+    );
+  }
+
+  const isFinal = FINAL_STATUSES.includes(order.statusKey);
+  const isProcessingDone = order.statusKey === 'processing' || order.statusKey === 'completed';
+  const isCompletedDone = order.statusKey === 'completed';
+  const isCancelled = order.statusKey === 'cancelled';
+  const totalItems = order.items.reduce((sum, item) => sum + item.qty, 0);
+  const statusOptions = ORDER_STATUS_OPTIONS.filter((o) => o.toLowerCase() !== order.statusKey);
+  const unpaidWarning =
+    order.payment.statusKey !== 'paid' && ['Processing', 'Completed'].includes(selectedNextStatus)
+      ? 'This order has not been paid yet.'
+      : '';
 
   return (
     <div>
@@ -310,7 +200,7 @@ export default function OrderDetail() {
       <div className="odet-header-row">
         <div className="odet-title-group">
           <h2 className="odet-title">Order {order.id}</h2>
-          <span className={`status-badge status-${order.status.toLowerCase()}`}>
+          <span className={`status-badge status-${order.statusKey}`}>
             <span className="status-dot" />
             {order.status}
           </span>
@@ -363,7 +253,7 @@ export default function OrderDetail() {
               <div>
                 <div className="odet-meta-label">Current Status</div>
                 <div>
-                  <span className={`status-badge status-${order.status.toLowerCase()}`}>
+                  <span className={`status-badge status-${order.statusKey}`}>
                     <span className="status-dot" />
                     {order.status}
                   </span>
@@ -394,6 +284,12 @@ export default function OrderDetail() {
               <div className="odet-meta-label">Shipping Address</div>
               <div className="odet-meta-value">{order.customer.address}</div>
             </div>
+            {order.customer.notes && (
+              <div className="odet-meta-block">
+                <div className="odet-meta-label">Notes</div>
+                <div className="odet-meta-value">{order.customer.notes}</div>
+              </div>
+            )}
           </section>
 
           {/* Card 3: Payment Information */}
@@ -407,7 +303,7 @@ export default function OrderDetail() {
               <div>
                 <div className="odet-meta-label">Payment Status</div>
                 <div>
-                  <span className="status-badge status-paid">
+                  <span className={`status-badge status-${order.payment.statusKey}`}>
                     <span className="status-dot" />
                     {order.payment.status}
                   </span>
@@ -444,8 +340,11 @@ export default function OrderDetail() {
                     <tr key={item.id}>
                       <td>
                         <div className="odet-prod-cell">
-                          <div className="odet-prod-thumb" aria-hidden="true">
+                          <div className="odet-prod-thumb" aria-hidden="true" style={{ position: 'relative', overflow: 'hidden' }}>
                             <TshirtThumbIcon />
+                            {item.image && (
+                              <img src={item.image} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                            )}
                           </div>
                           <div>
                             <div className="odet-prod-name">{item.name}</div>
@@ -468,9 +367,23 @@ export default function OrderDetail() {
                 <span>Total Items</span>
                 <strong>{totalItems}</strong>
               </div>
+              <div className="odet-summary-row">
+                <span>Subtotal</span>
+                <strong>{formatRupiah(order.subtotal)}</strong>
+              </div>
+              {order.discount > 0 && (
+                <div className="odet-summary-row">
+                  <span>Discount{order.promoCode ? ` (${order.promoCode})` : ''}</span>
+                  <strong>&minus;{formatRupiah(order.discount)}</strong>
+                </div>
+              )}
+              <div className="odet-summary-row">
+                <span>Shipping</span>
+                <strong>{order.shipping > 0 ? formatRupiah(order.shipping) : 'Included'}</strong>
+              </div>
               <div className="odet-summary-total">
                 <span>Total Price</span>
-                <span>{formatRupiah(totalPrice)}</span>
+                <span>{formatRupiah(order.total)}</span>
               </div>
             </div>
           </section>
@@ -484,7 +397,7 @@ export default function OrderDetail() {
 
             <div className="odet-status-current-row">
               <span>Current Status</span>
-              <span className={`status-badge status-${order.status.toLowerCase()}`}>
+              <span className={`status-badge status-${order.statusKey}`}>
                 <span className="status-dot" />
                 {order.status}
               </span>
@@ -497,6 +410,7 @@ export default function OrderDetail() {
                 type="button"
                 className={`odet-status-trigger ${dropdownOpen ? 'open' : ''}`}
                 aria-expanded={dropdownOpen}
+                disabled={isFinal}
                 onClick={() => setDropdownOpen((prev) => !prev)}
               >
                 <span className={`status-badge status-${selectedNextStatus.toLowerCase()}`}>
@@ -522,7 +436,7 @@ export default function OrderDetail() {
 
               {dropdownOpen && (
                 <div className="odet-status-menu" role="listbox" aria-label="Select next order status">
-                  {ORDER_STATUS_OPTIONS.map((statusOption) => {
+                  {statusOptions.map((statusOption) => {
                     const isSelected = selectedNextStatus === statusOption;
                     return (
                       <button
@@ -560,10 +474,25 @@ export default function OrderDetail() {
               )}
             </div>
 
+            {isFinal && (
+              <p className="odet-meta-label" style={{ marginTop: 12 }}>
+                {isCancelled ? 'Cancelled' : 'Completed'} orders can no longer be changed.
+              </p>
+            )}
+            {!isFinal && unpaidWarning && (
+              <p className="odet-meta-label" style={{ marginTop: 12, color: 'var(--color-warning)' }}>{unpaidWarning}</p>
+            )}
+            {!isFinal && selectedNextStatus === 'Cancelled' && (
+              <p className="odet-meta-label" style={{ marginTop: 12 }}>Cancelling returns the reserved stock.</p>
+            )}
+            {statusError && (
+              <p role="alert" style={{ marginTop: 12, fontSize: 13, color: 'var(--color-danger)' }}>{statusError}</p>
+            )}
+
             <button
               type="button"
               className="odet-update-btn"
-              disabled={updating}
+              disabled={updating || isFinal}
               onClick={handleUpdateStatus}
             >
               {updating ? 'Updating...' : 'Update Status'}
@@ -589,16 +518,20 @@ export default function OrderDetail() {
               </div>
 
               {/* Step 2: Payment received */}
-              <div className={`odet-timeline-step ${isProcessingDone || isCancelled ? 'done' : ''}`}>
-                <span className="odet-step-circle done" aria-hidden="true">
-                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.4">
-                    <path d="M3.5 8.5L6.5 11.5L12.5 4.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
+              <div className={`odet-timeline-step ${order.payment.paid ? 'done' : ''}`}>
+                <span className={`odet-step-circle ${order.payment.paid ? 'done' : 'pending'}`} aria-hidden="true">
+                  {order.payment.paid && (
+                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.4">
+                      <path d="M3.5 8.5L6.5 11.5L12.5 4.5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  )}
                 </span>
                 <div>
-                  <div className="odet-step-title">Payment received</div>
+                  <div className={`odet-step-title ${!order.payment.paid ? 'muted' : ''}`}>
+                    {order.payment.paid ? 'Payment received' : 'Waiting for payment'}
+                  </div>
                   <div className="odet-step-sub">
-                    {order.payment.paidAt} &middot; {order.payment.method}
+                    {order.payment.paid ? `${order.payment.paidAt} · ${order.payment.method}` : order.payment.status}
                   </div>
                 </div>
               </div>
@@ -612,7 +545,7 @@ export default function OrderDetail() {
                   </span>
                   <div>
                     <div className="odet-step-title">Order cancelled</div>
-                    <div className="odet-step-sub">{updatedAtText || 'Cancelled by store manager'}</div>
+                    <div className="odet-step-sub">{order.steps.cancelled ? `${order.steps.cancelled.at}${order.steps.cancelled.note ? ` · ${order.steps.cancelled.note}` : ''}` : '—'}</div>
                   </div>
                 </div>
               ) : (
@@ -629,7 +562,7 @@ export default function OrderDetail() {
                     <div>
                       <div className={`odet-step-title ${!isProcessingDone ? 'muted' : ''}`}>Processing</div>
                       <div className="odet-step-sub">
-                        {isProcessingDone ? updatedAtText || '19 Nov 2026, 11:00' : '—'}
+                        {order.steps.processing || '—'}
                       </div>
                     </div>
                   </div>
@@ -646,7 +579,7 @@ export default function OrderDetail() {
                     <div>
                       <div className={`odet-step-title ${!isCompletedDone ? 'muted' : ''}`}>Completed</div>
                       <div className="odet-step-sub">
-                        {isCompletedDone ? updatedAtText || '19 Nov 2026, 16:45' : '—'}
+                        {order.steps.completed || '—'}
                       </div>
                     </div>
                   </div>
