@@ -9,6 +9,7 @@ import CustomerResetPassword from './pages/customer/CustomerResetPassword';
 import CustomerPasswordUpdated from './pages/customer/CustomerPasswordUpdated';
 import CustomerHome from './pages/customer/CustomerHome';
 import CustomerShop from './pages/customer/CustomerShop';
+import CustomerAbout from './pages/customer/CustomerAbout';
 import CustomerProductDetail from './pages/customer/CustomerProductDetail';
 import CustomerWishlist from './pages/customer/CustomerWishlist';
 import CustomerCart from './pages/customer/CustomerCart';
@@ -57,21 +58,6 @@ function DocumentTitleManager() {
   return null;
 }
 
-function CustomerPagePlaceholder({ title }) {
-  return (
-    <div className="cust-page">
-      <CustomerNavbar />
-      <main style={{ flex: 1, padding: '64px 24px', textAlign: 'center' }}>
-        <h2 style={{ color: 'var(--color-primary-navy)', marginBottom: '8px' }}>{title}</h2>
-        <p style={{ color: 'var(--color-text-secondary)', fontSize: '14px' }}>
-          Halaman {title} siap dibuat pada tahap berikutnya.
-        </p>
-      </main>
-      <CustomerFooter />
-    </div>
-  );
-}
-
 export default function App() {
   return (
     <BrowserRouter>
@@ -89,7 +75,7 @@ export default function App() {
         {/* Halaman Customer (Logged-In Storefront) */}
         <Route path="/home" element={<CustomerHome />} />
         <Route path="/shop" element={<CustomerShop />} />
-        <Route path="/about" element={<CustomerPagePlaceholder title="About Re-Run" />} />
+        <Route path="/about" element={<CustomerAbout />} />
         <Route path="/product/:id" element={<CustomerProductDetail />} />
         <Route path="/wishlist" element={<CustomerWishlist />} />
         <Route path="/cart" element={<CustomerCart />} />

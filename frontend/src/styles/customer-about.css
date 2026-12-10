@@ -1,0 +1,155 @@
+/* Halaman About / Our Story (customer). Memakai token dari variables.css. */
+.about-hero {
+  background: var(--color-muted-blue);
+  padding: 80px 0;
+}
+
+.about-hero-inner {
+  max-width: 760px;
+  text-align: center;
+}
+
+.about-hero-title {
+  font-family: var(--font-heading);
+  font-size: 40px;
+  line-height: 50px;
+  font-weight: 700;
+  color: var(--color-primary-navy);
+  margin: 8px 0 16px;
+}
+
+.about-hero-desc {
+  font-size: 16px;
+  line-height: 26px;
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.about-story {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 48px;
+  align-items: center;
+}
+
+.about-quote {
+  margin: 0;
+  padding: 32px;
+  background: var(--color-light-gray);
+  border: 1px solid var(--color-border-gray);
+  border-radius: 12px;
+}
+
+.about-quote-text {
+  font-family: var(--font-heading);
+  font-size: 24px;
+  line-height: 34px;
+  font-weight: 600;
+  color: var(--color-primary-navy);
+  margin: 0 0 12px;
+}
+
+.about-quote-sub {
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.about-values-section {
+  background: var(--color-light-gray);
+}
+
+.about-values-heading {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.about-values-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+
+.about-value-card {
+  background: var(--color-white);
+  border: 1px solid var(--color-border-gray);
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.about-value-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: var(--color-muted-blue);
+  color: var(--color-royal-blue);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.about-value-title {
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-primary-navy);
+  margin: 0 0 8px;
+}
+
+.about-value-desc {
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.about-cta {
+  background: var(--color-primary-navy);
+  padding: 64px 0;
+}
+
+.about-cta-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  text-align: center;
+}
+
+.about-cta-title {
+  font-family: var(--font-heading);
+  font-size: 28px;
+  line-height: 38px;
+  font-weight: 700;
+  color: var(--color-white);
+  margin: 0;
+}
+
+@media (max-width: 960px) {
+  .about-story {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .about-values-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .about-hero {
+    padding: 48px 0;
+  }
+  .about-hero-title {
+    font-size: 28px;
+    line-height: 38px;
+  }
+  .about-values-grid {
+    grid-template-columns: 1fr;
+  }
+  .about-cta-title {
+    font-size: 22px;
+    line-height: 30px;
+  }
+}
