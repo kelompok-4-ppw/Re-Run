@@ -39,14 +39,24 @@ class SocialAuthController extends Controller
 
     /**
      * GET /api/auth/google/callback
-     * Menangani callback Google OAuth, auto-create/link akun, & mengembalikan token Sanctum.
+     * Menangani callback Google OAuth, auto-create/link akun, & redirect ke Frontend membawa token Sanctum.
      */
-    public function handleGoogleCallback(): JsonResponse
+    public function handleGoogleCallback(Request $request): JsonResponse|RedirectResponse
     {
+        $frontendLoginUrl = rtrim((string) env('FRONTEND_URL', 'http://localhost:5173'), '/') . '/login';
+
         try {
             $googleUser = Socialite::driver('google')->stateless()->user();
         } catch (\Throwable $e) {
-            return $this->errorResponse('Autentikasi Google gagal atau kode otorisasi tidak valid.', 401);
+            if ($request->wantsJson()) {
+                return $this->errorResponse('Autentikasi Google gagal atau kode otorisasi tidak valid.', 401);
+            }
+
+            $errorQuery = http_build_query([
+                'google_error' => 'Autentikasi Google gagal atau dibatalkan.',
+            ]);
+
+            return redirect()->away("{$frontendLoginUrl}?{$errorQuery}");
         }
 
         $hasGoogleId = Schema::hasColumn('users', 'google_id');
@@ -81,17 +91,25 @@ class SocialAuthController extends Controller
 
         $token = $user->createToken('google_auth_token', ['*'], now()->addDays(7))->plainTextToken;
 
-        return $this->apiResponse([
-            'user' => [
-                'id'        => $user->id,
-                'name'      => $user->name,
-                'email'     => $user->email,
-                'phone'     => $user->phone ?? null,
-                'role'      => $user->role ?? 'customer',
-                'google_id' => $user->google_id ?? null,
-            ],
-            'token'      => $token,
-            'token_type' => 'Bearer',
-        ], 'Login dengan Google berhasil.', 200);
+        if ($request->wantsJson()) {
+            return $this->apiResponse([
+                'user' => [
+                    'id'        => $user->id,
+                    'name'      => $user->name,
+                    'email'     => $user->email,
+                    'phone'     => $user->phone ?? null,
+                    'role'      => $user->role ?? 'customer',
+                    'google_id' => $user->google_id ?? null,
+                ],
+                'token'      => $token,
+                'token_type' => 'Bearer',
+            ], 'Login dengan Google berhasil.', 200);
+        }
+
+        $successQuery = http_build_query([
+            'token' => $token,
+        ]);
+
+        return redirect()->away("{$frontendLoginUrl}?{$successQuery}");
     }
 }
