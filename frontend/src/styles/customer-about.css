@@ -1,21 +1,51 @@
-/* Halaman About / Our Story (customer). Memakai token dari variables.css. */
+/* Halaman About / Our Story (customer), mengikuti frame Figma "About".
+   Memakai token dari variables.css. */
+.about-eyebrow {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-royal-blue);
+}
+
+.about-heading {
+  font-family: var(--font-heading);
+  font-size: 36px;
+  line-height: 44px;
+  font-weight: 700;
+  color: var(--color-primary-navy);
+  margin: 12px 0 20px;
+}
+
+.about-paragraph {
+  font-size: 16px;
+  line-height: 26px;
+  color: var(--color-text-secondary);
+  margin: 0 0 16px;
+}
+
+/* ===== Hero ===== */
 .about-hero {
-  background: var(--color-muted-blue);
-  padding: 80px 0;
+  background: var(--color-light-gray);
+  padding: 68px 0 72px;
 }
 
 .about-hero-inner {
-  max-width: 760px;
-  text-align: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 64px;
+  align-items: center;
 }
 
 .about-hero-title {
   font-family: var(--font-heading);
-  font-size: 40px;
-  line-height: 50px;
+  font-size: 52px;
+  line-height: 56px;
   font-weight: 700;
   color: var(--color-primary-navy);
-  margin: 8px 0 16px;
+  margin: 18px 0 22px;
+  max-width: 520px;
 }
 
 .about-hero-desc {
@@ -23,52 +53,117 @@
   line-height: 26px;
   color: var(--color-text-secondary);
   margin: 0;
+  max-width: 580px;
+}
+
+.about-hero-visual {
+  min-height: 410px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--color-primary-navy) 0%, var(--color-royal-blue) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.about-hero-badge {
+  width: 172px;
+  height: 172px;
+  border-radius: 50%;
+  background: var(--color-white);
+  border: 3px solid var(--color-dark-navy);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--color-primary-navy);
+}
+
+.about-hero-badge span {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: 0.09em;
+  line-height: 1;
+}
+
+/* ===== Brand story ===== */
+.about-story-section {
+  background: var(--color-white);
+  padding: 84px 0;
 }
 
 .about-story {
   display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 48px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 56px;
   align-items: center;
 }
 
+.about-story-visual {
+  min-height: 376px;
+  border-radius: 16px;
+  background: linear-gradient(155deg, #eaeef5 0%, #d2d9e6 100%);
+  color: #bcc7d8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.about-story-text {
+  max-width: 600px;
+}
+
+/* ===== Quote ===== */
+.about-quote-section {
+  background: var(--color-dark-navy);
+  padding: 76px 0;
+}
+
 .about-quote {
-  margin: 0;
-  padding: 32px;
-  background: var(--color-light-gray);
-  border: 1px solid var(--color-border-gray);
-  border-radius: 12px;
+  max-width: 780px;
+  text-align: center;
 }
 
 .about-quote-text {
   font-family: var(--font-heading);
-  font-size: 24px;
-  line-height: 34px;
-  font-weight: 600;
-  color: var(--color-primary-navy);
-  margin: 0 0 12px;
+  font-size: 38px;
+  line-height: 46px;
+  font-weight: 700;
+  color: var(--color-white);
+  margin: 0 0 22px;
 }
 
 .about-quote-sub {
-  font-size: 14px;
-  line-height: 22px;
-  color: var(--color-text-secondary);
+  max-width: 560px;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  font-size: 16px;
+  line-height: 26px;
+  color: #dce2ea;
   margin: 0;
 }
 
+/* ===== Values ===== */
 .about-values-section {
   background: var(--color-light-gray);
+  padding: 76px 0 84px;
 }
 
 .about-values-heading {
-  text-align: center;
-  margin-bottom: 32px;
+  font-family: var(--font-heading);
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 700;
+  color: var(--color-primary-navy);
+  margin: 0 0 32px;
 }
 
 .about-values-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 24px;
+  align-items: start;
 }
 
 .about-value-card {
@@ -79,20 +174,20 @@
 }
 
 .about-value-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 8px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
   background: var(--color-muted-blue);
   color: var(--color-royal-blue);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 
 .about-value-title {
   font-family: var(--font-heading);
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 600;
   color: var(--color-primary-navy);
   margin: 0 0 8px;
@@ -105,9 +200,10 @@
   margin: 0;
 }
 
+/* ===== CTA ===== */
 .about-cta {
   background: var(--color-primary-navy);
-  padding: 64px 0;
+  padding: 76px 0;
 }
 
 .about-cta-inner {
@@ -120,36 +216,73 @@
 
 .about-cta-title {
   font-family: var(--font-heading);
-  font-size: 28px;
-  line-height: 38px;
+  font-size: 38px;
+  line-height: 46px;
   font-weight: 700;
   color: var(--color-white);
   margin: 0;
 }
 
+.about-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 24px;
+  border-radius: 8px;
+  background: var(--color-white);
+  color: var(--color-primary-navy);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.about-cta-btn:hover {
+  background: var(--color-muted-blue);
+}
+
+.about-cta-btn:focus-visible {
+  outline: 2px solid var(--color-white);
+  outline-offset: 3px;
+}
+
 @media (max-width: 960px) {
+  .about-hero-inner,
   .about-story {
     grid-template-columns: 1fr;
     gap: 32px;
   }
+  .about-hero-visual {
+    min-height: 280px;
+  }
+  .about-story-visual {
+    min-height: 260px;
+  }
   .about-values-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 560px) {
   .about-hero {
-    padding: 48px 0;
+    padding: 44px 0;
   }
   .about-hero-title {
+    font-size: 36px;
+    line-height: 42px;
+  }
+  .about-heading,
+  .about-quote-text,
+  .about-cta-title {
     font-size: 28px;
-    line-height: 38px;
+    line-height: 36px;
+  }
+  .about-story-section,
+  .about-quote-section,
+  .about-cta {
+    padding: 48px 0;
   }
   .about-values-grid {
     grid-template-columns: 1fr;
-  }
-  .about-cta-title {
-    font-size: 22px;
-    line-height: 30px;
   }
 }
